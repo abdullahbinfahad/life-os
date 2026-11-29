@@ -368,6 +368,7 @@ html.dark .theme-choice.is-selected { background: color-mix(in srgb, var(--accen
 .sidebar-link .sidebar-icon svg, .mobile-bottom-nav .nav-icon { transition: transform .35s var(--ease-spring); }
 @media (hover: hover) and (pointer: fine) { .sidebar-link:hover .sidebar-icon svg { transform: rotate(-8deg) scale(1.15); } }
 .sidebar-link[aria-current="page"] .sidebar-icon svg { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+.mobile-bottom-nav a[aria-current="page"] .nav-icon { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
 .mobile-bottom-nav a:active .nav-icon { transform: scale(.85); }
 @media (prefers-reduced-motion: no-preference) { .mobile-bottom-nav a[aria-current="page"] .nav-icon { animation: icon-bounce .45s var(--ease-spring); } }
 @keyframes icon-bounce { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-3px) scale(1.12); } 100% { transform: translateY(-1px); } }
