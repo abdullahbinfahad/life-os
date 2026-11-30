@@ -68,8 +68,8 @@ function AccountBox() {
 }
 
 export const NAV = DEFAULT_NAVIGATION;
-/* Bottom bar order: Home, Habits, Schedule, Goals, Projects. Life Library stays in the sidebar/drawer. */
-const PRIMARY_ROUTES = ['/', '/habits', '/schedule', '/goals', '/projects'];
+/* Bottom bar order: Home, Habits, Schedule, Goals, Diary. Projects stays in the sidebar/drawer. */
+const PRIMARY_ROUTES = ['/', '/habits', '/schedule', '/goals', '/journal'];
 
 export default function Layout({ children }: { children: ReactNode }) {
   const ownerAdmin = useOwnerAdmin();
@@ -262,7 +262,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </div>
       <nav className="mobile-bottom-nav lg:hidden" aria-label={tr("Primary navigation")}>
         <span className="nav-pill" aria-hidden="true" style={{ transform: `translateX(${Math.max(bottomNavActive, 0) * 100}%)`, opacity: bottomNavActive < 0 ? 0 : 1 }} />
-        {bottomNavItems.map(({ to, label, icon }) => { const Icon = NAVIGATION_ICONS[icon]; const defaultLabel = DEFAULT_NAVIGATION.find((item) => item.to === to)?.label; const display = label === defaultLabel ? tr(label) : label; return <NavLink key={to} to={to} end={to === '/'} aria-label={display} onTouchStart={() => prefetchRoute(to)} onPointerEnter={() => prefetchRoute(to)} className={({ isActive }) => cx('group flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[9px] font-medium', isActive ? 'text-indigo-700 dark:text-indigo-300' : 'muted')}><Icon className="nav-icon" size={18} /><span className="max-w-full truncate">{to === '/' ? tr('Home') : display}</span></NavLink>; })}
+        {bottomNavItems.map(({ to, label, icon }) => { const Icon = NAVIGATION_ICONS[icon]; const defaultLabel = DEFAULT_NAVIGATION.find((item) => item.to === to)?.label; const display = to === '/journal' ? tr('Diary') : label === defaultLabel ? tr(label) : label; return <NavLink key={to} to={to} end={to === '/'} aria-label={to === '/journal' ? tr('Personal Diary') : display} onTouchStart={() => prefetchRoute(to)} onPointerEnter={() => prefetchRoute(to)} className={({ isActive }) => cx('group flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[9px] font-medium', isActive ? 'text-indigo-700 dark:text-indigo-300' : 'muted')}><Icon className="nav-icon" size={18} /><span className="max-w-full truncate">{to === '/' ? tr('Home') : display}</span></NavLink>; })}
       </nav>
       <Suspense fallback={null}>{canShowPlanner && <PlanningAssistant onAddItems={addPlannedItems} />}</Suspense>
       <QuickAdd />

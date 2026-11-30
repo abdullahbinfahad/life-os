@@ -56,4 +56,15 @@ html.theme-forest .journal-mood-line { stroke: #6ee7b7; }
   .journal-layout.has-current .journal-list { display: none; }
   .journal-layout:not(.has-current) .journal-empty-editor { display: none; }
   .journal-scroll { max-height: none; }
+  /* Compact hero on phones, like the homepage top card: title + one-line
+     stats only. The heatmap, mood trend and prompt chips stay on desktop. */
+  .journal-hero { margin-bottom: .9rem; padding: .85rem .95rem; border-radius: 1.25rem; }
+  .journal-eyebrow { display: none; }
+  .journal-title { margin-top: 0; font-size: 1.55rem; }
+  .journal-stats { margin-top: .7rem; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .4rem; }
+  .journal-stats > div { padding: .5rem .3rem; text-align: center; }
+  .journal-stats span { justify-content: center; font-size: .62rem; }
+  .journal-stats b { margin-top: .1rem; font-size: 1.05rem; }
+  .journal-stats small { font-size: .65rem; }
+  .journal-graphs, .journal-prompts { display: none; }
 }
