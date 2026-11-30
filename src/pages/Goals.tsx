@@ -18,9 +18,9 @@ function SortableRow({ id, children, card = false, goalId, dropTarget = false }:
     const target = event.target as HTMLElement;
     // A milestone row inside a goal card handles its own drag: let the event through so the inner row wins.
     if (card && target.closest('.milestone-row')) return;
-    if (target.closest('button, a, input, textarea, select, [contenteditable="true"]')) event.stopPropagation();
+    if (target.closest('button:not(.milestone-toggle), a, input, textarea, select, [contenteditable="true"]')) event.stopPropagation();
   };
-  return <div ref={setNodeRef} {...attributes} {...listeners} onPointerDownCapture={stopInteractiveDrag} onTouchStartCapture={stopInteractiveDrag} aria-label={tr(card ? 'Drag to reorder goal' : 'Drag to move milestone (to another goal too)')} style={{ transform: CSS.Transform.toString(transform), transition, position: 'relative', zIndex: isDragging ? 40 : undefined, touchAction: card ? 'pan-y' : undefined }} className={cx(card ? 'card relative cursor-grab p-5 pt-6 active:cursor-grabbing' : 'milestone-row group flex cursor-grab items-center gap-0.5 text-sm active:cursor-grabbing', isDragging && (card ? 'opacity-80 shadow-2xl' : 'is-dragging'), dropTarget && 'goal-drop-target')}>
+  return <div ref={setNodeRef} {...attributes} {...listeners} onPointerDownCapture={stopInteractiveDrag} onTouchStartCapture={stopInteractiveDrag} aria-label={tr(card ? 'Drag to reorder goal' : 'Drag to move milestone (to another goal too)')} style={{ transform: CSS.Transform.toString(transform), transition, position: 'relative', zIndex: isDragging ? 40 : undefined, touchAction: 'pan-y' }} className={cx(card ? 'card relative cursor-grab p-5 pt-6 active:cursor-grabbing' : 'milestone-row group flex cursor-grab items-center gap-0.5 text-sm active:cursor-grabbing', isDragging && (card ? 'opacity-80 shadow-2xl' : 'is-dragging'), dropTarget && 'goal-drop-target')}>
     {children}
   </div>;
 }
@@ -45,7 +45,7 @@ function MilestoneRow({ goal, milestone, goals, onToggle, onSave, onDelete, onMo
     </div>
   </div>;
   return <>
-    <button type="button" role="checkbox" aria-checked={milestone.done} title={tr('Tap to tick · tap the pencil to edit')} className={cx('milestone-toggle', milestone.done && 'is-done')} onClick={onToggle}>
+    <button type="button" role="checkbox" aria-checked={milestone.done} title={tr('Tap to tick · long-press to drag · tap the pencil to edit')} className={cx('milestone-toggle', milestone.done && 'is-done')} onClick={onToggle}>
       <span className="milestone-check" aria-hidden="true">{milestone.done ? <CheckCircle2 size={19} /> : <Circle size={19} />}</span>
       <span className="min-w-0 flex-1 text-left"><span className={cx('break-words', milestone.done && 'line-through muted')}>{milestone.title}</span>{milestone.dueDate && <span className="mt-0.5 block text-xs muted">{tr('Due date')}: {fmtDate(milestone.dueDate)}</span>}</span>
     </button>
@@ -183,7 +183,7 @@ export default function Goals() {
                   </div>
                 </div>
                 <div className="mt-4">
-                  <div className="label mb-1"><span>{tr("Milestones")}</span></div>
+                  <div className="label mb-1 flex items-center justify-between"><span>{tr("Milestones")}</span>{g.milestones.length > 0 && <span className="text-[10px] font-normal normal-case tracking-normal opacity-70">{tr('Long-press to drag')}</span>}</div>
                   <SortableContext items={g.milestones.map((m) => `milestone:${m.id}`)} strategy={verticalListSortingStrategy}>
                   {g.milestones.map((m) => (
                     <SortableRow key={m.id} id={`milestone:${m.id}`} goalId={g.id}>
