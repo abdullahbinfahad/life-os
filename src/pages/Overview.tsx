@@ -166,7 +166,9 @@ export default function Overview() {
         {activeGoals.length === 0 ? <div className="min-w-0 rounded-2xl border border-dashed border-slate-300 p-5 text-center dark:border-white/15"><Target className="mx-auto text-indigo-500" size={26} /><p className="mt-2 font-medium">{tr("No active goals yet")}</p><p className="mt-1 text-sm muted">{tr("Add one outcome that matters to you; you can build milestones over time.")}</p><Link to="/goals" className="btn-primary mt-4"><Plus size={15} /> {tr("Add a goal")}</Link></div> : <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">{activeGoals.slice(0, 6).map((g) => { const p = goalProgress(g); return <Link to="/goals" key={g.id} className="block w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 p-3 transition hover:-translate-y-0.5 hover:border-indigo-300 sm:p-4 dark:border-white/[.07]"><div className="flex min-w-0 items-center gap-3"><Ring value={p} size={54} color={catMap[g.categoryId]?.color} /><div className="min-w-0 flex-1"><div className="break-words font-medium leading-snug [overflow-wrap:anywhere]">{g.title}</div><div className="mt-1 min-w-0"><CatBadge cat={catMap[g.categoryId]} /></div></div></div><Progress className="mt-4" value={p} color={catMap[g.categoryId]?.color} /></Link>; })}</div>}
       </section>
 
-      <Suspense fallback={<div className="h-20 animate-pulse rounded-[1.35rem] bg-slate-200/40 dark:bg-white/[.03]" />}><TetrisCard /></Suspense>
+      <div className="lg:hidden">
+        <Suspense fallback={<div className="h-20 animate-pulse rounded-[1.35rem] bg-slate-200/40 dark:bg-white/[.03]" />}><TetrisCard /></Suspense>
+      </div>
     </div>
   );
 }
