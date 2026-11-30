@@ -32,7 +32,6 @@ const Today = lazy(routeImporters['/today']);
 const StudyStudio = lazy(routeImporters['/study']);
 const Contacts = lazy(routeImporters['/contacts']);
 const Schedule = lazy(routeImporters['/schedule']);
-const Tetris = lazy(() => import('./pages/Tetris'));
 
 function LoadingStage({ message, fullscreen = false }: { message: string; fullscreen?: boolean }) {
   return <div className={`loading-stage ${fullscreen ? 'loading-stage-full' : 'loading-stage-route'}`} role="status" aria-live="polite">
@@ -78,7 +77,6 @@ function PrivateRoutes() {
     <Route path="/study/*" element={<StudyStudio />} />
     <Route path="/contacts" element={<Contacts />} />
     <Route path="/schedule" element={<Schedule />} />
-    <Route path="/tetris" element={<Tetris />} />
     <Route path="*" element={<Overview />} />
   </Routes></Layout></Suspense>;
 }
