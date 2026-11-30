@@ -236,16 +236,6 @@ export default function Layout({ children }: { children: ReactNode }) {
   const bottomNavItems = PRIMARY_ROUTES.map((to) => navItems.find((item) => item.to === to)).filter((item): item is NavigationItem => !!item && item.visible);
   const bottomNavActive = bottomNavItems.findIndex((item) => (item.to === '/' ? loc.pathname === '/' : loc.pathname === item.to || loc.pathname.startsWith(`${item.to}/`)));
 
-  /* Full-view Tetris play screen: no sidebar, header, bottom nav or page padding. */
-  if (loc.pathname === '/tetris') {
-    return (
-      <div className="min-h-screen">
-        <Suspense fallback={<RouteSkeleton />}>{children}</Suspense>
-        <Toaster />
-      </div>
-    );
-  }
-
   return (
     <div className={cx('min-h-screen', ownerAdmin && 'owner-premium')}>
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
