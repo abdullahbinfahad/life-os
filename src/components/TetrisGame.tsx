@@ -64,10 +64,12 @@ function emptyBoard(): (string | null)[][] {
   return Array.from({ length: ROWS }, () => Array<string | null>(COLS).fill(null));
 }
 
-export default function TetrisGame() {
+export default function TetrisGame({ full = false }: { full?: boolean }) {
+  const bodyRef = useRef<HTMLDivElement>(null);
   const boardWrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const nextRef = useRef<HTMLCanvasElement>(null);
+  const nextMobileRef = useRef<HTMLCanvasElement>(null);
   const [hud, setHud] = useState({ score: 0, level: 1, lines: 0 });
   const [best, setBest] = useState(() => {
     try { return Number(localStorage.getItem('lifeos-tetris-best') || 0); } catch { return 0; }
@@ -75,7 +77,9 @@ export default function TetrisGame() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [toast, setToast] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
+  const [wrap, setWrap] = useState({ w: 0, h: 0 });
   const [boardW, setBoardW] = useState(280);
+  const [boardH, setBoardH] = useState(560);
 
   const g = useRef({
     board: emptyBoard(),
@@ -102,6 +106,8 @@ export default function TetrisGame() {
 
   phaseRef.current = phase;
   mutedRef.current = muted;
+
+  const narrow = wrap.w > 0 && wrap.w < 640;
 
   // ---------- audio ----------
   const beep = (freq: number, dur: number, type: OscillatorType = 'sine', vol = 0.06) => {
@@ -140,17 +146,42 @@ export default function TetrisGame() {
 
   // ---------- board geometry ----------
   useEffect(() => {
-    const el = boardWrapRef.current;
+    const el = bodyRef.current;
     if (!el) return;
-    const measure = () => setBoardW(Math.max(220, Math.min(320, Math.floor(el.clientWidth))));
+    const measure = () => {
+      const r = el.getBoundingClientRect();
+      setWrap((prev) => (Math.abs(prev.w - r.width) > 1 || Math.abs(prev.h - r.height) > 1 ? { w: r.width, h: r.height } : prev));
+    };
     measure();
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
 
-  const cell = boardW / COLS;
-  const boardH = cell * ROWS;
+  useEffect(() => {
+    if (wrap.w <= 0) return;
+    if (!full) {
+      const w = Math.max(220, Math.min(320, Math.floor(wrap.w)));
+      setBoardW((prev) => (prev === w ? prev : w));
+      setBoardH((prev) => (prev === w * 2 ? prev : w * 2));
+      return;
+    }
+    if (wrap.w < 640) {
+      // phone full view: board fills the whole play area (cells may be non-square, like the original game)
+      const w = Math.max(220, Math.floor(wrap.w));
+      const h = Math.max(320, Math.floor(wrap.h));
+      setBoardW((prev) => (prev === w ? prev : w));
+      setBoardH((prev) => (prev === h ? prev : h));
+      return;
+    }
+    const availH = Math.max(320, Math.floor(wrap.h));
+    const w = Math.max(220, Math.min(460, Math.floor(availH / 2), Math.floor(wrap.w - 260)));
+    setBoardW((prev) => (prev === w ? prev : w));
+    setBoardH((prev) => (prev === w * 2 ? prev : w * 2));
+  }, [wrap, full]);
+
+  const cellW = boardW / COLS;
+  const cellH = boardH / ROWS;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -223,7 +254,7 @@ export default function TetrisGame() {
     let cleared = 0;
     for (let r = ROWS - 1; r >= 0; r--) {
       if (s.board[r].every((c) => c !== null)) {
-        for (let c = 0; c < COLS; c++) spawnParticles((c + 0.5) * cell, (r + 0.5) * cell, s.board[r][c] as string);
+        for (let c = 0; c < COLS; c++) spawnParticles((c + 0.5) * cellW, (r + 0.5) * cellH, s.board[r][c] as string);
         s.board.splice(r, 1);
         s.board.unshift(Array<string | null>(COLS).fill(null));
         cleared++;
@@ -282,6 +313,10 @@ export default function TetrisGame() {
     while (isValid(p.cells, p.row + 1, p.col)) p.row++;
     beep(150, 0.1, 'triangle', 0.1);
     lockPiece();
+  };
+
+  const softDropOnce = () => {
+    if (movePiece(1, 0)) beep(300, 0.05);
   };
 
   const endGame = () => {
@@ -355,14 +390,14 @@ export default function TetrisGame() {
     ctx.strokeStyle = 'rgba(255,255,255,0.05)';
     ctx.lineWidth = 0.5;
     for (let c = 0; c <= COLS; c++) {
-      ctx.beginPath(); ctx.moveTo(c * cell, 0); ctx.lineTo(c * cell, boardH); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(c * cellW, 0); ctx.lineTo(c * cellW, boardH); ctx.stroke();
     }
     for (let r = 0; r <= ROWS; r++) {
-      ctx.beginPath(); ctx.moveTo(0, r * cell); ctx.lineTo(boardW, r * cell); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0, r * cellH); ctx.lineTo(boardW, r * cellH); ctx.stroke();
     }
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
-        if (s.board[r][c] !== null) drawCell(ctx, c, r, s.board[r][c] as string, cell, cell);
+        if (s.board[r][c] !== null) drawCell(ctx, c, r, s.board[r][c] as string, cellW, cellH);
       }
     }
     const p = s.current;
@@ -375,16 +410,16 @@ export default function TetrisGame() {
           const c = p.col + dc;
           if (r >= 0 && r < ROWS && c >= 0 && c < COLS) {
             ctx.fillStyle = 'rgba(255,255,255,0.1)';
-            ctx.fillRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2);
+            ctx.fillRect(c * cellW + 1, r * cellH + 1, cellW - 2, cellH - 2);
             ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-            ctx.strokeRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2);
+            ctx.strokeRect(c * cellW + 1, r * cellH + 1, cellW - 2, cellH - 2);
           }
         }
       }
       for (const [dr, dc] of p.cells) {
         const r = p.row + dr;
         const c = p.col + dc;
-        if (r >= 0 && r < ROWS && c >= 0 && c < COLS) drawCell(ctx, c, r, p.color, cell, cell);
+        if (r >= 0 && r < ROWS && c >= 0 && c < COLS) drawCell(ctx, c, r, p.color, cellW, cellH);
       }
     }
     for (const pt of s.particles) {
@@ -399,8 +434,7 @@ export default function TetrisGame() {
     }
   };
 
-  const drawNext = () => {
-    const canvas = nextRef.current;
+  const drawNextOn = (canvas: HTMLCanvasElement | null) => {
     const ctx = canvas?.getContext('2d');
     if (!canvas || !ctx) return;
     const w = canvas.width;
@@ -428,6 +462,11 @@ export default function TetrisGame() {
       ctx.fillStyle = 'rgba(255,255,255,0.2)';
       ctx.fillRect(x + 1, y + 1, ns - 2, (ns - 2) * 0.3);
     }
+  };
+
+  const drawNext = () => {
+    drawNextOn(nextRef.current);
+    drawNextOn(nextMobileRef.current);
   };
 
   // ---------- main loop ----------
@@ -465,7 +504,7 @@ export default function TetrisGame() {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
       if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventDefault(); rotatePiece(); }
-      else if (e.code === 'ArrowDown') { e.preventDefault(); if (movePiece(1, 0)) beep(300, 0.05); }
+      else if (e.code === 'ArrowDown') { e.preventDefault(); softDropOnce(); }
       else if (e.code === 'ArrowLeft') { e.preventDefault(); if (movePiece(0, -1)) beep(300, 0.05); }
       else if (e.code === 'ArrowRight') { e.preventDefault(); if (movePiece(0, 1)) beep(300, 0.05); }
       else if (e.code === 'KeyD' || e.code === 'KeyS') { e.preventDefault(); hardDrop(); }
@@ -580,9 +619,10 @@ export default function TetrisGame() {
 
   const running = phase === 'running';
   const paused = phase === 'paused';
+  const fullNarrow = full && narrow;
 
   return (
-    <section className="tetris-card" aria-label={tr('Tetris game')}>
+    <section className={`tetris-card${full ? ' tetris-full' : ''}${fullNarrow ? ' tetris-narrow' : ''}`} aria-label={tr('Tetris game')}>
       <div className="tetris-bg" aria-hidden="true">
         <span className="tetris-blob tetris-blob-a" />
         <span className="tetris-blob tetris-blob-b" />
@@ -617,7 +657,7 @@ export default function TetrisGame() {
         </div>
       </div>
 
-      <div className="tetris-body">
+      <div className="tetris-body" ref={bodyRef}>
         <div className="tetris-board-wrap" ref={boardWrapRef}>
           <canvas
             ref={canvasRef}
@@ -629,6 +669,22 @@ export default function TetrisGame() {
             role="img"
             aria-label={tr('Tetris board')}
           />
+          {fullNarrow && (
+            <>
+              <div className="tetris-mobile-hud">
+                <div className="tetris-mobile-stats">
+                  <span><i>{tr('Score')}</i><b>{hud.score}</b></span>
+                  <span><i>{tr('Level')}</i><b>{hud.level}</b></span>
+                  <span><i>{tr('Lines')}</i><b>{hud.lines}</b></span>
+                </div>
+                <div className="tetris-mobile-next"><canvas ref={nextMobileRef} width={60} height={40} /></div>
+              </div>
+              <div className="tetris-mobile-actions">
+                <button type="button" className="tetris-round-btn" aria-label={tr('Soft drop')} onTouchStart={(e) => { e.preventDefault(); e.stopPropagation(); initAudio(); softDropOnce(); }} onClick={(e) => { e.stopPropagation(); softDropOnce(); }}>↓</button>
+                <button type="button" className="tetris-round-btn" aria-label={tr('Hard drop')} onTouchStart={(e) => { e.preventDefault(); e.stopPropagation(); initAudio(); hardDrop(); }} onClick={(e) => { e.stopPropagation(); hardDrop(); }}>⤓</button>
+              </div>
+            </>
+          )}
           {phase === 'idle' && (
             <div className="tetris-overlay">
               <p className="tetris-overlay-title">TETRIS</p>
