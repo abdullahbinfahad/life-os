@@ -186,7 +186,7 @@ html.dark .mobile-app-header.is-scrolled { box-shadow: 0 8px 28px rgba(0,0,0,.35
   backdrop-filter: blur(24px) saturate(180%);
   border: 1px solid rgba(255,255,255,.12);
   box-shadow: 0 4px 18px rgba(76,63,230,.30), inset 0 -1px 0 rgba(255,255,255,.06);
-  pointer-events: none; transition: none;
+  pointer-events: none; transition: transform .38s var(--ease-spring), opacity .2s ease;
 }
 .mobile-bottom-nav a:active { transform: scale(.93); }
 .mobile-bottom-nav a[aria-current="page"] { color: var(--accent); }
@@ -369,6 +369,8 @@ html.dark .theme-choice.is-selected { background: color-mix(in srgb, var(--accen
 @media (hover: hover) and (pointer: fine) { .sidebar-link:hover .sidebar-icon svg { transform: rotate(-8deg) scale(1.15); } }
 .sidebar-link[aria-current="page"] .sidebar-icon svg { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
 .mobile-bottom-nav a[aria-current="page"] .nav-icon { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent)); }
+/* Glow fades across with the pill glide instead of snapping on/off. */
+.mobile-bottom-nav .nav-icon { transition: transform .35s var(--ease-spring), filter .38s ease; }
 .mobile-bottom-nav a:active .nav-icon { transform: scale(.85); }
 @media (prefers-reduced-motion: no-preference) { .mobile-bottom-nav a[aria-current="page"] .nav-icon { animation: icon-bounce .45s var(--ease-spring); } }
 @keyframes icon-bounce { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-3px) scale(1.12); } 100% { transform: translateY(-1px); } }
