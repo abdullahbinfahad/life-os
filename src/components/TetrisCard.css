@@ -26,6 +26,11 @@
 .tetris-mini-card:hover { transform: translateY(-2px); }
 .tetris-mini-card:active { transform: scale(0.98); }
 
+/* Mobile / iOS web only: hidden on desktop (1024px and up). */
+@media (min-width: 1024px) {
+  .tetris-mini-card { display: none; }
+}
+
 .tetris-mini-icon {
   position: relative;
   z-index: 1;
