@@ -12,6 +12,7 @@ import {
 } from '../lib/sharedProjects';
 import { playFeedback } from '../lib/sounds';
 import { notifyPrefs, showAppNotification } from '../lib/notify';
+import { useSharedUnread } from '../lib/navBadges';
 import './SharedMessageAlerts.css';
 
 const messageKind = (kind: string) => kind.startsWith('comment.');
@@ -61,7 +62,7 @@ export default function SharedMessageAlerts() {
   const openNotification = useCallback(async (notification: SharedNotification) => {
     try {
       if (!notification.read_at) await markSharedNotificationRead(notification.id);
-      knownUnreadIds.current.delete(notification.id);
+      knownUnreadIds.current.delete(notification.id); useSharedUnread.getState().set(knownUnreadIds.current.size);
     } catch {
       // Open the discussion even if marking the alert read is temporarily unavailable.
     }
@@ -72,12 +73,12 @@ export default function SharedMessageAlerts() {
   const handleChange = useCallback((notification: SharedNotification) => {
     if (!messageKind(notification.kind)) return;
     if (notification.read_at) {
-      knownUnreadIds.current.delete(notification.id);
+      knownUnreadIds.current.delete(notification.id); useSharedUnread.getState().set(knownUnreadIds.current.size);
       dismissToast(notification.id);
       return;
     }
     const isNew = !knownUnreadIds.current.has(notification.id);
-    knownUnreadIds.current.add(notification.id);
+    knownUnreadIds.current.add(notification.id); useSharedUnread.getState().set(knownUnreadIds.current.size);
     if (isNew) {
       showToast(notification);
       playFeedback('notification');
@@ -98,7 +99,7 @@ export default function SharedMessageAlerts() {
 
   useEffect(() => {
     if (!user?.id) {
-      knownUnreadIds.current.clear();
+      knownUnreadIds.current.clear(); useSharedUnread.getState().set(0);
       activeToast.current = null;
       setToast(null);
       setToastPaused(false);
@@ -119,7 +120,7 @@ export default function SharedMessageAlerts() {
         const createdAt = Date.parse(notification.created_at);
         const predatesHydration = Number.isFinite(createdAt) && createdAt <= hydrationStartedAt;
         if (!notification.read_at && predatesHydration && !knownUnreadIds.current.has(notification.id)) {
-          knownUnreadIds.current.add(notification.id);
+          knownUnreadIds.current.add(notification.id); useSharedUnread.getState().set(knownUnreadIds.current.size);
           return;
         }
         handleChange(notification);
@@ -132,7 +133,7 @@ export default function SharedMessageAlerts() {
         .filter((item) => messageKind(item.kind) && !item.read_at)
         .forEach((item) => {
           const createdAt = Date.parse(item.created_at);
-          if (Number.isFinite(createdAt) && createdAt <= hydrationStartedAt) knownUnreadIds.current.add(item.id);
+          if (Number.isFinite(createdAt) && createdAt <= hydrationStartedAt) knownUnreadIds.current.add(item.id); useSharedUnread.getState().set(knownUnreadIds.current.size);
         });
       drainPendingEvents();
     }).catch(() => {

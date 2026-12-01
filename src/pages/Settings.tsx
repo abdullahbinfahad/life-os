@@ -1,5 +1,5 @@
 import { translate as tr } from '../lib/locales';
-import { Check, Download, ImagePlus, Lock, Plus, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, Bell, Camera, Check, Cloud, CloudSun, Database, Download, Eye, FileSpreadsheet, FileUp, ImagePlus, Keyboard, Lock, Palette, Plus, ShieldCheck, SlidersHorizontal, Sparkles, Tags, Trash2, Upload, UserRound, Wand2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDragSensors } from '../lib/dnd';
@@ -18,6 +18,35 @@ import { APP_LANGUAGES } from '../lib/locales';
 import { playFeedback } from '../lib/sounds';
 import { EARNED_THEMES, isThemeUnlocked } from '../lib/themes';
 import { createClient } from '@supabase/supabase-js';
+import NotificationSettings from '../components/NotificationSettings';
+import { PlacePicker } from '../components/WeatherCard';
+import { notifyPrefs, requestPermission, showAppNotification } from '../lib/notify';
+import { cx } from '../lib/utils';
+import '../components/projects/team/TeamWorkspace.css';
+import './Settings.css';
+
+const SECTIONS = [
+  { id: 'profile', label: 'Profile', icon: UserRound }, { id: 'appearance', label: 'Appearance', icon: Palette },
+  { id: 'preferences', label: 'Preferences', icon: SlidersHorizontal }, { id: 'notifications', label: 'Notifications', icon: Bell },
+  { id: 'weather', label: 'Weather', icon: CloudSun }, { id: 'categories', label: 'Categories', icon: Tags },
+  { id: 'data', label: 'Data & backup', icon: Database }, { id: 'privacy', label: 'Privacy', icon: ShieldCheck }, { id: 'shortcuts', label: 'Shortcuts', icon: Keyboard },
+] as const;
+
+function Section({ id, title, hint, icon: Icon, children }: { id: string; title: string; hint?: string; icon: typeof Bell; children: React.ReactNode }) {
+  return <section id={`st-${id}`} className="st-section" aria-labelledby={`st-${id}-title`}>
+    <header className="st-section-head"><span className="st-section-icon"><Icon size={17} /></span><div className="min-w-0"><h2 id={`st-${id}-title`}>{tr(title)}</h2>{hint && <p>{tr(hint)}</p>}</div></header>
+    <div className="st-section-body">{children}</div>
+  </section>;
+}
+function Row({ label, hint, stacked, children }: { label: string; hint?: string; stacked?: boolean; children: React.ReactNode }) {
+  return <div className={cx('st-row', stacked && 'is-stacked')}><div className="min-w-0 flex-1"><p className="text-sm font-medium">{tr(label)}</p>{hint && <p className="text-xs muted">{tr(hint)}</p>}</div><div className="st-row-control">{children}</div></div>;
+}
+function Switch({ on, onChange, label }: { on: boolean; onChange: (value: boolean) => void; label: string }) {
+  return <button type="button" role="switch" aria-checked={on} aria-label={label} className={cx('ns-switch', on && 'is-on')} onClick={() => onChange(!on)}><span /></button>;
+}
+function ActionCard({ icon: Icon, title, detail, onClick }: { icon: typeof Bell; title: string; detail: string; onClick: () => void }) {
+  return <button type="button" className="st-action" onClick={onClick}><span className="st-action-icon"><Icon size={18} /></span><span className="min-w-0 text-left"><b className="block truncate text-sm">{tr(title)}</b><span className="block text-xs muted">{tr(detail)}</span></span></button>;
+}
 
 function SortableCategoryRow({ category, count, onUpdate, onDelete }: { category: { id: string; icon: string; color: string; name: string }; count: number; onUpdate: (patch: { icon?: string; color?: string; name?: string }) => void; onDelete: () => void }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: category.id });
@@ -63,6 +92,18 @@ export default function Settings() {
   const [eraseBusy, setEraseBusy] = useState(false);
   const [eraseError, setEraseError] = useState('');
   const eraseCancelRef = useRef<HTMLButtonElement>(null);
+  const [active, setActive] = useState<string>('profile');
+  useEffect(() => { if (!msg || backupAction) return; const timer = window.setTimeout(() => setMsg(''), 4000); return () => window.clearTimeout(timer); }, [msg, backupAction]);
+  useEffect(() => {
+    const nodes = SECTIONS.map(({ id }) => document.getElementById(`st-${id}`)).filter(Boolean) as HTMLElement[];
+    const observer = new IntersectionObserver((entries) => {
+      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+      if (visible) setActive(visible.target.id.slice(3));
+    }, { rootMargin: '-20% 0px -65% 0px' });
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => { document.querySelector(`.st-nav-item.is-on`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }, [active]);
   const erasePasswordAccount = Boolean(user && ((user.app_metadata?.providers as string[] | undefined) ?? []).some((provider) => provider === 'email' || provider === 'phone'));
   const eraseCloudAccount = Boolean(user && cloudEnabled);
   const eraseBlocked = eraseCloudAccount && sync !== 'saved';
@@ -288,25 +329,51 @@ export default function Settings() {
     setImportPreview(null);
   };
 
-  return (
-    <div className="max-w-4xl">
-      <PageHeader title={tr("Settings")} subtitle={tr("Templates, imports, exports, privacy")} />
-      {msg && <div className="mb-4 rounded-xl bg-emerald-500/15 px-4 py-3 text-sm text-emerald-600 dark:text-emerald-400">{msg}</div>}
+  const prefs = notifyPrefs(s.settings);
+  const nextTheme = EARNED_THEMES.filter((item) => !isThemeUnlocked(item.id, rewardPoints)).sort((a, b) => a.points - b.points)[0];
+  const prevPoints = EARNED_THEMES.filter((item) => isThemeUnlocked(item.id, rewardPoints)).reduce((max, item) => Math.max(max, item.points), 0);
+  const syncLabel = !cloudEnabled ? tr('This device only') : !user ? tr('Not signed in · saved on this device') : sync === 'error' ? `${tr('Sync failed')}${syncError ? ` · ${syncError}` : ''}` : sync === 'saved' ? `${tr('Synced')}${lastSynced ? ` · ${new Date(lastSynced).toLocaleTimeString(localeForLanguage(s.settings.language), { hour: 'numeric', minute: '2-digit' })}` : ''}` : sync === 'offline' ? tr('Offline · will sync later') : sync === 'saving' ? tr('Saving…') : sync === 'loading' ? tr('Loading…') : tr('Ready');
+  const counts: [string, number][] = [['Library items', s.items.length], ['Goals', s.goals.length], ['Projects', s.projects.length], ['Habits', s.habits.length], ['Diary entries', s.journal.length], ['Albums', s.albums.length], ['Contacts', s.contacts?.length ?? 0], ['Timetables', s.schedules?.length ?? 0]];
+  const enableNotifications = async (enabled: boolean) => {
+    if (!enabled) { s.updateSettings({ browserNotifications: false }); setMsg(tr('Device notifications are off.')); return; }
+    const result = await requestPermission();
+    if (result === 'granted') { s.updateSettings({ browserNotifications: true }); await showAppNotification({ title: `✅ ${tr('Notifications are on')}`, body: tr('Life OS will remind you about due work, classes, habits and people.'), tag: 'lifeos-test', url: '/settings' }); setMsg(tr('Notifications are on for this device.')); }
+    else setMsg(tr(result === 'unsupported' ? 'This browser does not support notifications here. On iPhone, add Life OS to the Home Screen first.' : 'Notifications are blocked. Allow them in your browser or system settings.'));
+  };
 
-      <section className="card mb-6 p-6">
-        <h3 className="mb-4 font-semibold">{tr("Profile & preferences")}</h3>
-        <div className="mb-5"><ProfilePhotoControl settings={s.settings} userId={user?.id} updateSettings={s.updateSettings} /></div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div><label className="label">{tr("Your name")}</label><input className="input" value={s.settings.name} onChange={(e) => s.updateSettings({ name: e.target.value })} /></div>
-          <div><label className="label">{tr("Profile photo URL")}</label><input className="input" type="url" placeholder={tr("https://…")} value={s.settings.avatarUrl ?? ''} onChange={(e) => s.updateSettings({ avatarUrl: e.target.value || undefined })} /><p className="mt-1 text-xs muted">{tr("Optional external-image fallback. Private uploads are shown first.")}</p></div>
-          <div className="min-w-0"><label className="label">{tr("Birthday")}</label><input className="input min-w-0 max-w-full min-h-11" type="date" value={s.settings.birthday ?? ''} onChange={(e) => s.updateSettings({ birthday: e.target.value || undefined })} /></div>
-          <div><label className="label">{tr("Location")}</label><input className="input" placeholder={tr("City, country")} value={s.settings.location ?? ''} onChange={(e) => s.updateSettings({ location: e.target.value || undefined })} /></div>
-          <div><label className="label">{tr("Week starts")}</label><select className="input" value={s.settings.weekStartsMonday ? 'mon' : 'sun'} onChange={(e) => s.updateSettings({ weekStartsMonday: e.target.value === 'mon' })}><option value="mon">{tr("Monday")}</option><option value="sun">{tr("Sunday")}</option></select></div>
-          <div><label className="label" htmlFor="system-language">{tr("System language")}</label><select id="system-language" className="input" value={s.settings.language ?? 'en'} onChange={(e) => s.updateSettings({ language: e.target.value as NonNullable<SettingsData['language']> })}>{APP_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.native} · {language.label}</option>)}</select><p className="mt-1 text-xs muted">{tr("The interface changes immediately. Your entries stay in the language you wrote them.")}</p></div>
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 px-3 py-2 dark:border-white/10"><label htmlFor="interaction-sounds" className="min-w-0"><span className="block text-sm font-medium">{tr("Soft interaction sounds")}</span><span className="block text-xs muted">{tr("Optional focus, countdown, stopwatch-minute, submit, error, and notification sounds.")}</span></label><input id="interaction-sounds" type="checkbox" className="h-5 w-5 shrink-0 accent-indigo-600" checked={s.settings.sounds ?? false} onChange={(e) => { const enabled = e.target.checked; s.updateSettings({ sounds: enabled }); if (enabled) window.setTimeout(() => playFeedback('confirm'), 0); }} /></div>
-          <div className="sm:col-span-3">
-            <div className="mb-2"><span className="label">{tr("Appearance")}</span><p className="text-xs muted">{tr("Choose your look here. The sidebar stays focused on navigation.")}</p></div>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+  return (
+    <div className="st-page tw-root">
+      <header className="st-hero">
+        <span className="st-hero-glow" aria-hidden="true" />
+        <ProfilePhotoControl settings={s.settings} userId={user?.id} updateSettings={s.updateSettings} />
+        <div className="min-w-0 flex-1">
+          <input className="st-name" value={s.settings.name} onChange={(e) => s.updateSettings({ name: e.target.value })} placeholder={tr('Your name')} aria-label={tr('Your name')} />
+          <p className="truncate text-sm opacity-75">{user?.email ?? user?.phone ?? tr('Guest · data stays on this device')}</p>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <span className={cx('st-pill', sync === 'error' ? 'is-bad' : sync === 'saved' ? 'is-good' : '')}>{sync === 'error' ? <AlertTriangle size={12} /> : <Cloud size={12} />}{syncLabel}</span>
+            <span className="st-pill"><Sparkles size={12} />{rewardPoints.toLocaleString(localeForLanguage(s.settings.language))} {tr('points')}</span>
+            {ownerAdmin && <span className="st-pill is-good"><ShieldCheck size={12} />{tr('Owner')}</span>}
+          </div>
+        </div>
+      </header>
+      {msg && <div className="st-toast" role="status"><Check size={15} /><span className="min-w-0 flex-1">{msg}</span><button type="button" onClick={() => setMsg('')} aria-label={tr('Dismiss')}><X size={14} /></button></div>}
+
+      <div className="st-layout">
+        <nav className="st-nav" aria-label={tr('Settings sections')}>
+          {SECTIONS.map(({ id, label, icon: Icon }) => <a key={id} href={`#st-${id}`} onClick={(event) => { event.preventDefault(); document.getElementById(`st-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); setActive(id); }} className={cx('st-nav-item', active === id && 'is-on')} aria-current={active === id ? 'true' : undefined}><Icon size={16} /><span>{tr(label)}</span></a>)}
+        </nav>
+
+        <div className="st-sections">
+          <Section id="profile" title="Profile" icon={UserRound} hint="How you appear in Life OS and shared projects.">
+            <Row label="Birthday"><input className="st-input" type="date" value={s.settings.birthday ?? ''} onChange={(e) => s.updateSettings({ birthday: e.target.value || undefined })} /></Row>
+            <Row label="Location"><input className="st-input" placeholder={tr('City, country')} value={s.settings.location ?? ''} onChange={(e) => s.updateSettings({ location: e.target.value || undefined })} /></Row>
+            <Row label="Short bio" stacked><textarea className="input min-h-20" placeholder={tr('What matters to you?')} value={s.settings.bio ?? ''} onChange={(e) => s.updateSettings({ bio: e.target.value || undefined })} /></Row>
+            <details className="st-advanced"><summary>{tr('Use a photo link instead')}</summary><input className="input mt-2" type="url" placeholder={tr('https://…')} value={s.settings.avatarUrl ?? ''} onChange={(e) => s.updateSettings({ avatarUrl: e.target.value || undefined })} /><p className="mt-1 text-xs muted">{tr('Optional external-image fallback. Private uploads are shown first.')}</p></details>
+          </Section>
+
+          <Section id="appearance" title="Appearance" icon={Palette} hint="Pick a look. Premium themes unlock as you earn points.">
+            {nextTheme && !ownerAdmin && <div className="st-progress"><div className="flex items-center justify-between gap-2 text-xs"><span><b>{tr(nextTheme.title)}</b> {tr('unlocks at')} {nextTheme.points.toLocaleString(localeForLanguage(s.settings.language))}</span><span className="tabular-nums muted">{rewardPoints.toLocaleString(localeForLanguage(s.settings.language))} / {nextTheme.points.toLocaleString(localeForLanguage(s.settings.language))}</span></div><span className="st-bar"><i style={{ width: `${Math.min(100, Math.max(2, (rewardPoints - prevPoints) / Math.max(1, nextTheme.points - prevPoints) * 100))}%` }} /></span></div>}
+            <div className="st-themes">
               {([
                 { value: 'dark', title: 'Night glass', detail: 'Original dark theme', preview: 'linear-gradient(135deg,#182131,#0b0d12 62%,#253344)' },
                 { value: 'light', title: 'Clean light', detail: 'Original bright theme', preview: 'linear-gradient(135deg,#dbeafe,#ffffff 52%,#d1fae5)' },
@@ -316,89 +383,80 @@ export default function Settings() {
                 const milestone = EARNED_THEMES.find((item) => item.id === choice.value);
                 const locked = !ownerAdmin && !isThemeUnlocked(choice.value, rewardPoints) && !selected;
                 const detail = milestone ? ownerAdmin ? tr('Owner access') : `${tr(locked ? 'Unlock at' : 'Unlocked')} · ${milestone.points.toLocaleString(localeForLanguage(s.settings.language))} ${tr('points')}` : tr(choice.detail);
-                return <button key={choice.value} type="button" aria-pressed={selected} aria-disabled={locked} title={locked ? `${tr('Unlock at')} ${milestone?.points.toLocaleString(localeForLanguage(s.settings.language))} ${tr('points')}` : undefined} disabled={locked} onClick={() => s.updateSettings({ theme: choice.value }, ownerAdmin)}
-                  className={`theme-choice min-w-0 rounded-2xl border p-3 text-left transition duration-200 disabled:cursor-not-allowed disabled:opacity-65 ${selected ? 'is-selected border-indigo-500 ring-2 ring-indigo-500/25' : 'border-slate-200 hover:border-indigo-400/70 dark:border-white/10'}`}>
-                  <span className="theme-preview relative mb-3 flex h-14 items-end gap-1.5 overflow-hidden rounded-xl border border-black/5 p-2 dark:border-white/10" style={{ background: choice.preview }} aria-hidden="true">
-                    <span className="h-2/3 w-[17%] rounded-t bg-white/15 backdrop-blur-sm" />
-                    <span className="h-full w-[17%] rounded-t bg-emerald-400/65" />
-                    <span className="h-1/2 w-[17%] rounded-t bg-white/20" />
-                    <span className="mb-1 h-1 w-[28%] rounded-full bg-white/55" />
-                    {milestone && <span className="theme-preview-glow absolute -right-4 -top-5 h-16 w-16 rounded-full bg-indigo-300/35 blur-xl" />}
-                  </span>
-                  <span className="flex items-center justify-between gap-2 text-sm font-semibold"><span>{tr(choice.title)}</span>{selected && <Check size={16} className="shrink-0 text-indigo-500" aria-label={tr("Selected")} />}</span>
-                  <span className="mt-1 block text-xs leading-5 muted">{detail}</span>
+                return <button key={choice.value} type="button" aria-pressed={selected} aria-disabled={locked} disabled={locked} onClick={() => s.updateSettings({ theme: choice.value }, ownerAdmin)} className={cx('theme-choice st-theme', selected && 'is-selected')}>
+                  <span className="st-theme-preview" style={{ background: choice.preview }} aria-hidden="true"><span /><span /><span />{locked && <i><Lock size={14} /></i>}{selected && <b><Check size={14} /></b>}</span>
+                  <span className="block truncate text-sm font-semibold">{tr(choice.title)}</span>
+                  <span className="block truncate text-[11px] muted">{detail}</span>
                 </button>;
               })}
             </div>
-          </div>
-          <div className="sm:col-span-3"><label className="label">{tr("Short bio")}</label><textarea className="input min-h-20" placeholder={tr("What matters to you?")} value={s.settings.bio ?? ''} onChange={(e) => s.updateSettings({ bio: e.target.value || undefined })} /></div>
-        </div>
-      </section>
+          </Section>
 
-      <section className="card mb-6 p-6">
-        <h3 className="mb-1 font-semibold">{tr("Categories")}</h3>
-        <p className="mb-4 text-sm muted">{tr("Organize your life areas. Deleting a category moves its items to another.")}</p>
-        <DndContext sensors={categorySensors} collisionDetection={closestCenter} onDragEnd={reorderCategory}>
-          <SortableContext items={s.categories.map((category) => category.id)} strategy={rectSortingStrategy}>
-            <div className="grid gap-2 sm:grid-cols-2">{s.categories.map((category) => <SortableCategoryRow key={category.id} category={category} count={s.items.filter((item) => item.categoryId === category.id).length} onUpdate={(patch) => s.updateCategory(category.id, patch)} onDelete={() => confirm(`Delete category "${category.name}"?`) && s.deleteCategory(category.id)} />)}</div>
-          </SortableContext>
-        </DndContext>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <input className="input !w-16 shrink-0 text-center" value={newCat.icon} onChange={(e) => setNewCat({ ...newCat, icon: e.target.value })} aria-label={tr("New category icon")} />
-          <input type="color" className="h-10 w-10 shrink-0 cursor-pointer rounded-xl" value={newCat.color} onChange={(e) => setNewCat({ ...newCat, color: e.target.value })} aria-label={tr("New category color")} />
-          <input className="input min-w-[120px] flex-1 basis-32" placeholder={tr("New category name")} value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} />
-          <button className="btn-primary shrink-0" aria-label={tr("Add category")} onClick={() => { if (newCat.name.trim()) { s.addCategory(newCat); setNewCat({ name: '', icon: '⭐', color: '#6366f1' }); } }}><Plus size={16} /></button>
-        </div>
-      </section>
+          <Section id="preferences" title="Preferences" icon={SlidersHorizontal} hint="Language, calendar and feedback.">
+            <Row label="System language" hint="Your own entries stay in the language you wrote them."><select id="system-language" className="st-input" value={s.settings.language ?? 'en'} onChange={(e) => s.updateSettings({ language: e.target.value as NonNullable<SettingsData['language']> })}>{APP_LANGUAGES.map((language) => <option key={language.code} value={language.code}>{language.native} · {language.label}</option>)}</select></Row>
+            <Row label="Week starts on"><div className="tw-seg">{([['mon', 'Monday'], ['sun', 'Sunday']] as const).map(([value, label]) => <button key={value} type="button" className={cx((s.settings.weekStartsMonday ? 'mon' : 'sun') === value && 'is-on')} onClick={() => s.updateSettings({ weekStartsMonday: value === 'mon' })}>{tr(label)}</button>)}</div></Row>
+            <Row label="Soft interaction sounds" hint="Focus, timers, submit and notification sounds."><Switch on={s.settings.sounds ?? false} label={tr('Soft interaction sounds')} onChange={(enabled) => { s.updateSettings({ sounds: enabled }); if (enabled) window.setTimeout(() => playFeedback('confirm'), 0); }} /></Row>
+            <Row label="Temperature units"><div className="tw-seg">{([['metric', '°C'], ['imperial', '°F']] as const).map(([value, label]) => <button key={value} type="button" className={cx((s.settings.weather?.units ?? 'metric') === value && 'is-on')} onClick={() => s.updateSettings({ weather: { ...(s.settings.weather ?? {}), units: value } })}>{label}</button>)}</div></Row>
+          </Section>
 
-      <section className="card mb-6 p-6">
-        <h3 className="mb-1 font-semibold">{tr("Import & export")}</h3>
-        <p className="mb-4 text-sm muted">{tr("CSV import accepts a header row with:")}<code>title, category, status, priority, horizon, dueDate, tags, notes</code> {tr("— or just one title per line.")}</p>
-        <div className="flex flex-wrap gap-2">
-          <button className="btn-outline" onClick={() => beginBackup('json-export')}><Download size={16} /> {tr("Full backup (JSON)")}</button>
-          <button className="btn-outline" onClick={() => beginBackup('csv-export')}><Download size={16} /> {tr("Library (CSV)")}</button>
-          <button className="btn-outline" onClick={() => beginBackup('json-import')}><Upload size={16} /> {tr("Restore backup")}</button>
-          <button className="btn-outline" onClick={() => beginBackup('csv-import')}><Upload size={16} /> {tr("Import CSV")}</button>
-          <button className="btn-outline" onClick={() => { s.loadDemo(); setMsg('Demo data added.'); }}>{tr("Load demo data")}</button>
-          <input ref={fileRef} type="file" accept=".json" hidden onChange={(e) => e.target.files?.[0] && importJSON(e.target.files[0])} />
-          <input ref={csvRef} type="file" accept=".csv,.txt" hidden onChange={(e) => e.target.files?.[0] && importCSV(e.target.files[0])} />
-        </div>
-      </section>
+          <Section id="notifications" title="Notifications" icon={Bell} hint="What reaches your phone or computer, and when.">
+            <NotificationSettings onEnable={(enabled) => void enableNotifications(enabled)} />
+            <Row label="Weather alerts" hint="Heads-up before rain, storms, heat or cold, with advice."><Switch on={prefs.weather} label={tr('Weather alerts')} onChange={(weather) => s.updateSettings({ notify: { ...(s.settings.notify ?? {}), weather } })} /></Row>
+            {prefs.weather && <Row label="Heat / cold thresholds" hint="Feels-like temperature in °C."><div className="flex items-center gap-2"><label className="st-mini">🥵<input type="number" value={prefs.hotAt} onChange={(e) => s.updateSettings({ notify: { ...(s.settings.notify ?? {}), hotAt: Number(e.target.value) || 33 } })} aria-label={tr('Hot at')} /></label><label className="st-mini">🥶<input type="number" value={prefs.coldAt} onChange={(e) => s.updateSettings({ notify: { ...(s.settings.notify ?? {}), coldAt: Number(e.target.value) } })} aria-label={tr('Cold at')} /></label></div></Row>}
+          </Section>
 
-      <section className="card mb-6 flex min-w-0 flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5" aria-label={tr("Trash")}>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-300"><Trash2 size={16} /></span>
-            <h3 className="font-semibold">{tr("Trash")}</h3>
-          </div>
-          <p className="mt-2 text-sm muted">{tr("Deleted items stay here until you restore them or permanently remove them.")}</p>
-          <p className="mt-1 max-w-3xl text-xs muted">{tr("The summary shows only the count. Open Trash to review titles, types, and deletion dates, restore items or permanently delete them.")}</p>
-        </div>
-        <button className="btn-outline min-h-11 shrink-0 self-start sm:self-center" aria-label={`${tr("Trash")} · ${s.trash.length} ${tr("items")}`} title={tr("Trash")} onClick={() => navigate('/trash')}><Trash2 size={15} /><span className="tabular-nums">{s.trash.length}</span></button>
-      </section>
+          <Section id="weather" title="Weather" icon={CloudSun} hint={s.settings.weather?.lat !== undefined ? `${tr('Current location')}: ${s.settings.weather?.name ?? tr('My location')}` : 'Choose where your forecast and alerts come from.'}>
+            <PlacePicker />
+          </Section>
 
-      <section className="card mb-6 p-6">
-        <h3 className="mb-2 flex items-center gap-2 font-semibold"><Lock size={16} /> {tr("Privacy")}</h3>
-        <p className="text-sm muted">{user && cloudEnabled
-          ? 'Your signed-in record is isolated from other user accounts by database row-level security. A verified system owner can access and edit account records for service administration. Uploaded photos are stored in a private bucket and shown with signed URLs. A copy also stays in this browser for offline use. Do not store passwords, payment details, government-ID numbers, or other secrets here.'
-          : cloudEnabled
-            ? 'Your data is saved on this device until you sign in. Cloud records are isolated by account, but a verified system owner can access and edit account records. Direct photo uploads require sign-in so they are never embedded in local JSON. Do not store passwords, payment details, government-ID numbers, or other secrets here.'
-            : 'Your data is stored only in this browser. Configure cloud authentication to protect it in an account and sync across devices. Direct photo uploads require a private signed-in cloud account; external image URLs still work. Export a backup regularly.'}</p>
-        {cloudEnabled && user && <div className={`mt-3 text-xs ${sync === 'error' ? 'text-rose-500' : 'muted'}`} role="status">
-          {sync === 'error' ? `Cloud sync failed: ${syncError || 'Please retry.'}` : sync === 'saved' ? `Synced${lastSynced ? ` · ${new Date(lastSynced).toLocaleString(localeForLanguage(s.settings.language))}` : ''}` : sync === 'offline' ? 'Offline · changes remain on this device and will sync when connected.' : sync === 'saving' ? 'Saving to your private cloud account…' : sync === 'loading' ? 'Loading your private cloud data…' : 'Cloud sync is ready.'}
-        </div>}
-        <div className="mt-3 text-xs muted">{s.items.length} {tr("items ·")}{s.goals.length} {tr("goals ·")}{s.projects.length} {tr("projects ·")}{s.habits.length} {tr("habits ·")}{s.journal.length} {tr("journal entries ·")}{s.albums.length} {tr("albums")}</div>
-        <button className="btn-danger mt-4" type="button" disabled={eraseBlocked || eraseBusy} title={eraseBlocked ? tr('Wait until cloud sync is saved before resetting your personal snapshot.') : undefined} onClick={openEraseDialog}><Trash2 size={16} /> {tr("Erase all data")}</button>
-      </section>
+          <Section id="categories" title="Categories" icon={Tags} hint="Your life areas. Drag to reorder; deleting moves items to another category.">
+            <DndContext sensors={categorySensors} collisionDetection={closestCenter} onDragEnd={reorderCategory}>
+              <SortableContext items={s.categories.map((category) => category.id)} strategy={rectSortingStrategy}>
+                <div className="grid gap-2 sm:grid-cols-2">{s.categories.map((category) => <SortableCategoryRow key={category.id} category={category} count={s.items.filter((item) => item.categoryId === category.id).length} onUpdate={(patch) => s.updateCategory(category.id, patch)} onDelete={() => confirm(`Delete category "${category.name}"?`) && s.deleteCategory(category.id)} />)}</div>
+              </SortableContext>
+            </DndContext>
+            <form className="st-newcat" onSubmit={(event) => { event.preventDefault(); if (newCat.name.trim()) { s.addCategory(newCat); setNewCat({ name: '', icon: '⭐', color: '#6366f1' }); } }}>
+              <input className="w-10 rounded-lg bg-transparent text-center text-lg outline-none" value={newCat.icon} onChange={(e) => setNewCat({ ...newCat, icon: e.target.value })} aria-label={tr('New category icon')} />
+              <input type="color" className="h-8 w-8 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent" value={newCat.color} onChange={(e) => setNewCat({ ...newCat, color: e.target.value })} aria-label={tr('New category color')} />
+              <input className="min-w-0 flex-1 bg-transparent text-sm outline-none" placeholder={tr('New category name')} value={newCat.name} onChange={(e) => setNewCat({ ...newCat, name: e.target.value })} />
+              <button className="btn-primary !min-h-9 shrink-0 !px-3" type="submit" disabled={!newCat.name.trim()} aria-label={tr('Add category')}><Plus size={16} /></button>
+            </form>
+          </Section>
 
-      <section className="card p-6">
-        <h3 className="mb-3 font-semibold">{tr("Keyboard shortcuts")}</h3>
-        <div className="grid gap-2 text-sm sm:grid-cols-2">
-          {[['N', 'Quick add'], ['⌘/Ctrl + K', 'Search & command palette'], ['G then O/T/L/G/P/C/H/I/J/S', 'Go to page'], ['⌘/Ctrl + Enter', 'Submit quick add']].map(([k, v]) => (
-            <div key={k} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 rounded-lg bg-slate-100 px-3 py-2 dark:bg-white/[.04]"><span className="min-w-0 break-words">{v}</span><kbd className="break-words text-right text-xs font-mono muted">{k}</kbd></div>
-          ))}
+          <Section id="data" title="Data & backup" icon={Database} hint="Everything you store, and copies you can keep.">
+            <div className="st-counts">{counts.map(([label, value]) => <div key={label}><b>{value}</b><span>{tr(label)}</span></div>)}</div>
+            <div className="st-actions">
+              <ActionCard icon={Download} title="Full backup" detail="Everything, as a JSON file" onClick={() => beginBackup('json-export')} />
+              <ActionCard icon={Upload} title="Restore backup" detail="Review, then merge or replace" onClick={() => beginBackup('json-import')} />
+              <ActionCard icon={FileSpreadsheet} title="Export Library" detail="Spreadsheet (CSV)" onClick={() => beginBackup('csv-export')} />
+              <ActionCard icon={FileUp} title="Import CSV" detail="title, category, status, priority, dueDate, tags, notes" onClick={() => beginBackup('csv-import')} />
+              <ActionCard icon={Trash2} title={`${tr('Trash')} · ${s.trash.length}`} detail="Restore or permanently delete" onClick={() => navigate('/trash')} />
+              <ActionCard icon={Wand2} title="Load demo data" detail="Sample items to explore with" onClick={() => { s.loadDemo(); setMsg(tr('Demo data added.')); }} />
+            </div>
+            <input ref={fileRef} type="file" accept=".json" hidden onChange={(e) => e.target.files?.[0] && importJSON(e.target.files[0])} />
+            <input ref={csvRef} type="file" accept=".csv,.txt" hidden onChange={(e) => e.target.files?.[0] && importCSV(e.target.files[0])} />
+          </Section>
+
+          <Section id="privacy" title="Privacy & security" icon={ShieldCheck} hint="Where your data lives and who can see it.">
+            <ul className="st-facts">
+              <li><Lock size={15} />{user && cloudEnabled ? tr('Your account data is isolated from other users by row-level security, and a copy stays on this device for offline use.') : cloudEnabled ? tr('Saved on this device until you sign in. Signing in keeps it in your private cloud account.') : tr('Stored only in this browser. Export a backup regularly.')}</li>
+              <li><ImagePlus size={15} />{tr('Uploaded photos are kept in a private bucket and shown with short-lived signed links.')}</li>
+              <li><Eye size={15} />{tr('A verified system owner can access account records for service administration.')}</li>
+              <li><AlertTriangle size={15} />{tr('Do not store passwords, payment details, government-ID numbers or other secrets here.')}</li>
+            </ul>
+            <div className="st-danger">
+              <div className="min-w-0 flex-1"><p className="font-semibold text-rose-600 dark:text-rose-400">{tr('Erase all data')}</p><p className="text-xs muted">{tr('Resets your personal snapshot after verifying it is you. Shared projects and public posts are not affected.')}</p></div>
+              <button className="btn-danger shrink-0" type="button" disabled={eraseBlocked || eraseBusy} title={eraseBlocked ? tr('Wait until cloud sync is saved before resetting your personal snapshot.') : undefined} onClick={openEraseDialog}><Trash2 size={16} />{tr('Erase')}</button>
+            </div>
+          </Section>
+
+          <Section id="shortcuts" title="Keyboard shortcuts" icon={Keyboard} hint="For laptops and tablets with a keyboard.">
+            <div className="grid gap-2 sm:grid-cols-2">
+              {[['N', 'Quick add'], ['⌘/Ctrl + K', 'Search & command palette'], ['G then O/T/L/G/P/C/H/I/J/S', 'Go to page'], ['⌘/Ctrl + Enter', 'Submit quick add']].map(([k, v]) => <div key={k} className="st-key"><span className="min-w-0 break-words text-sm">{tr(v)}</span><kbd>{k}</kbd></div>)}
+            </div>
+          </Section>
         </div>
-      </section>
+      </div>
       {backupAction && <div className="fixed inset-0 z-[100] grid place-items-center bg-slate-950/55 p-4 backdrop-blur-sm" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setBackupAction(null); }}>
         <section role="dialog" aria-modal="true" aria-labelledby="backup-verify-title" className="card w-full max-w-md p-5 shadow-2xl">
           <h2 id="backup-verify-title" className="text-lg font-semibold">{tr('Verify it is you')}</h2>
@@ -554,11 +612,13 @@ function ProfilePhotoControl({ settings, userId, updateSettings }: { settings: S
     setBusy(false);
   };
 
-  return <div className="grid min-w-0 grid-cols-[5rem_minmax(0,1fr)] items-center gap-4 rounded-2xl border border-slate-200 p-4 dark:border-white/[.08] sm:flex">
-    <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-indigo-500/15 text-indigo-500">{preview && !imageFailed ? <img src={preview} alt={tr("Profile preview")} onError={() => { setImageFailed(true); setStatusIsError(true); setStatus('Photo could not be displayed. Check your connection, reload the page, or upload again.'); }} className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : <ImagePlus size={24} />}</div>
-    <div className="min-w-0 sm:flex-1"><div className="font-medium">{tr("Profile photo")}</div><p className="mt-1 text-sm leading-5 muted">{tr("Choose a photo from your phone. JPEG, PNG, WebP, and browser-supported HEIC/HEIF are compressed on this device, then stored privately in your account.")}</p>{status && <p className={`mt-2 break-words text-xs ${statusIsError ? 'text-rose-600 dark:text-rose-400' : 'muted'}`} role={statusIsError ? 'alert' : 'status'}>{status}</p>}</div>
+  return <div className="st-avatar-wrap">
+    <button type="button" className="st-avatar" disabled={busy} onClick={() => input.current?.click()} aria-label={tr('Change profile photo')} title={tr('Change profile photo')}>
+      {preview && !imageFailed ? <img src={preview} alt={tr('Profile preview')} onError={() => { setImageFailed(true); setStatusIsError(true); setStatus('Photo could not be displayed. Check your connection, reload the page, or upload again.'); }} referrerPolicy="no-referrer" /> : <span className="st-avatar-initial">{(settings.name || '?').trim().slice(0, 1).toUpperCase()}</span>}
+      <span className={cx('st-avatar-cam', busy && 'is-busy')}><Camera size={14} /></span>
+    </button>
     <input ref={input} type="file" accept="image/*,.heic,.heif" hidden onChange={(e) => upload(e.target.files?.[0])} />
-    <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-2 sm:col-auto"><button type="button" className="btn-outline" disabled={busy} onClick={() => input.current?.click()}><Upload size={16} /> {busy ? 'Saving…' : 'Save profile photo'}</button>
-    {(settings.avatarPath || settings.avatarUrl) && <button type="button" className="btn-ghost text-rose-600 dark:text-rose-400" disabled={busy} onClick={remove} title={tr("Remove profile photo")}><Trash2 size={16} /> <span>{tr("Remove")}</span></button>}</div>
+    {(settings.avatarPath || settings.avatarUrl) && !busy && <button type="button" className="st-avatar-remove" onClick={remove}>{tr('Remove')}</button>}
+    {status && <p className={cx('st-avatar-status', statusIsError && 'is-error')} role={statusIsError ? 'alert' : 'status'}>{status}</p>}
   </div>;
 }

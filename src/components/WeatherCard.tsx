@@ -30,7 +30,7 @@ export function useWeather() {
   return { data, error, loading, reload: () => void load(true), place };
 }
 
-function PlacePicker({ onDone }: { onDone?: () => void }) {
+export function PlacePicker({ onDone }: { onDone?: () => void }) {
   const settings = useStore((state) => state.settings);
   const updateSettings = useStore((state) => state.updateSettings);
   const [query, setQuery] = useState('');

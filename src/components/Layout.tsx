@@ -3,6 +3,7 @@ import { BarChart3, Cloud, CloudOff, Crown, LogIn, LogOut, RefreshCw, BookOpen, 
 import { ReactNode, Suspense, lazy, useEffect, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../lib/store';
+import { badgeText, useNavBadges } from '../lib/navBadges';
 import { cx, today, uid } from '../lib/utils';
 import QuickAdd from './QuickAdd';
 import type { PlannerProposal } from './PlanningAssistant';
@@ -196,6 +197,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   const sidebarItems = navItems.filter((item) => item.visible);
   const sidebarActive = sidebarItems.findIndex((item) => (item.to === '/' ? loc.pathname === '/' : loc.pathname === item.to || loc.pathname.startsWith(`${item.to}/`)));
 
+  const badges = useNavBadges();
   const sidebar = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex min-w-0 items-center gap-3 px-2 pb-4 pt-1">
@@ -221,7 +223,8 @@ export default function Layout({ children }: { children: ReactNode }) {
               'sidebar-link group relative flex h-11 items-center gap-2.5 rounded-xl px-2 py-1.5 text-[13px] font-medium leading-tight transition duration-200',
               isActive ? 'text-white' : 'text-slate-600 hover:translate-x-0.5 hover:bg-slate-100/90 dark:text-slate-300 dark:hover:bg-white/[.055]',
             )}>
-            <span className="sidebar-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg transition duration-200"><Icon size={17} className="transition-transform duration-200 group-hover:scale-110" /></span><span className="min-w-0">{label === DEFAULT_NAVIGATION.find((item) => item.to === to)?.label ? tr(label) : label}</span>
+            <span className="sidebar-icon grid h-8 w-8 shrink-0 place-items-center rounded-lg transition duration-200"><Icon size={17} className="transition-transform duration-200 group-hover:scale-110" /></span><span className="min-w-0 truncate">{label === DEFAULT_NAVIGATION.find((item) => item.to === to)?.label ? tr(label) : label}</span>
+            {badges[to] && <span className={cx('nav-badge ml-auto', badges[to].tone === 'alert' && 'is-alert')} aria-label={`${badges[to].count} ${tr('need attention')}`}>{badgeText(badges[to].count)}</span>}
           </NavLink>
           );
         })}
@@ -272,7 +275,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       </div>
       <nav className="mobile-bottom-nav lg:hidden" aria-label={tr("Primary navigation")}>
         <span className="nav-pill" aria-hidden="true" style={{ transform: `translateX(${Math.max(bottomNavActive, 0) * 100}%)`, opacity: bottomNavActive < 0 ? 0 : 1 }} />
-        {bottomNavItems.map(({ to, label, icon }) => { const Icon = NAVIGATION_ICONS[icon]; const defaultLabel = DEFAULT_NAVIGATION.find((item) => item.to === to)?.label; const display = to === '/journal' ? tr('Diary') : label === defaultLabel ? tr(label) : label; return <NavLink key={to} to={to} end={to === '/'} aria-label={to === '/journal' ? tr('Personal Diary') : display} onTouchStart={() => prefetchRoute(to)} onPointerEnter={() => prefetchRoute(to)} className={({ isActive }) => cx('group flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[9px] font-medium', isActive ? 'text-indigo-700 dark:text-indigo-300' : 'muted')}><Icon className="nav-icon" size={18} /><span className="max-w-full truncate">{to === '/' ? tr('Home') : display}</span></NavLink>; })}
+        {bottomNavItems.map(({ to, label, icon }) => { const Icon = NAVIGATION_ICONS[icon]; const defaultLabel = DEFAULT_NAVIGATION.find((item) => item.to === to)?.label; const display = to === '/journal' ? tr('Diary') : label === defaultLabel ? tr(label) : label; return <NavLink key={to} to={to} end={to === '/'} aria-label={to === '/journal' ? tr('Personal Diary') : display} onTouchStart={() => prefetchRoute(to)} onPointerEnter={() => prefetchRoute(to)} className={({ isActive }) => cx('group flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[9px] font-medium', isActive ? 'text-indigo-700 dark:text-indigo-300' : 'muted')}><span className="relative"><Icon className="nav-icon" size={18} />{badges[to] && <span className={cx('nav-badge nav-badge-dot', badges[to].tone === 'alert' && 'is-alert')} aria-hidden="true">{badgeText(badges[to].count)}</span>}</span><span className="max-w-full truncate">{to === '/' ? tr('Home') : display}</span></NavLink>; })}
       </nav>
       <Suspense fallback={null}>{canShowPlanner && <PlanningAssistant onAddItems={addPlannedItems} />}</Suspense>
       <QuickAdd />
