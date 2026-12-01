@@ -186,7 +186,8 @@ export interface RewardEvent {
 
 /* ---------------- Network / contacts ---------------- */
 export type ContactGroup = 'friend' | 'family' | 'work' | 'client' | 'mentor' | 'business' | 'school' | 'service' | 'other';
-export type SocialPlatform = 'linkedin' | 'x' | 'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'github' | 'telegram' | 'whatsapp' | 'wechat' | 'snapchat' | 'discord' | 'website' | 'other';
+export type SocialPlatform = 'linkedin' | 'x' | 'instagram' | 'facebook' | 'tiktok' | 'youtube' | 'github' | 'telegram' | 'whatsapp' | 'wechat' | 'snapchat' | 'discord' | 'website' | 'other'
+  | 'qq' | 'weibo' | 'douyin' | 'xiaohongshu' | 'bilibili' | 'zhihu' | 'kuaishou' | 'dingtalk' | 'feishu';
 export interface ContactField { id: string; label: string; value: string }
 export interface ContactSocial { id: string; platform: SocialPlatform; value: string }
 export interface ContactInteraction { id: string; date: string; kind: 'call' | 'message' | 'meeting' | 'email' | 'note'; note: string }

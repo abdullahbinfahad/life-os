@@ -21,7 +21,7 @@ export const CADENCES: { days: number; label: string }[] = [
   { days: 90, label: 'Every 3 months' }, { days: 180, label: 'Every 6 months' }, { days: 365, label: 'Every year' },
 ];
 
-export const SOCIALS: { id: SocialPlatform; label: string; color: string; placeholder: string }[] = [
+export const SOCIALS: { id: SocialPlatform; label: string; color: string; placeholder: string; region?: 'cn'; short?: string }[] = [
   { id: 'linkedin', label: 'LinkedIn', color: '#0a66c2', placeholder: 'username or profile link' },
   { id: 'instagram', label: 'Instagram', color: '#e1306c', placeholder: '@username' },
   { id: 'x', label: 'X / Twitter', color: '#64748b', placeholder: '@username' },
@@ -31,7 +31,16 @@ export const SOCIALS: { id: SocialPlatform; label: string; color: string; placeh
   { id: 'github', label: 'GitHub', color: '#6e7681', placeholder: 'username' },
   { id: 'telegram', label: 'Telegram', color: '#229ed9', placeholder: '@username' },
   { id: 'whatsapp', label: 'WhatsApp', color: '#25d366', placeholder: 'number with country code' },
-  { id: 'wechat', label: 'WeChat', color: '#07c160', placeholder: 'WeChat ID' },
+  { id: 'wechat', label: 'WeChat 微信', color: '#07c160', placeholder: 'WeChat ID (微信号)', region: 'cn', short: '微' },
+  { id: 'qq', label: 'QQ', color: '#12b7f5', placeholder: 'QQ number', region: 'cn', short: 'QQ' },
+  { id: 'weibo', label: 'Weibo 微博', color: '#e6162d', placeholder: 'nickname or weibo.com link', region: 'cn', short: '博' },
+  { id: 'douyin', label: 'Douyin 抖音', color: '#1f1f1f', placeholder: 'Douyin ID (抖音号) or link', region: 'cn', short: '抖' },
+  { id: 'xiaohongshu', label: 'Xiaohongshu 小红书', color: '#ff2442', placeholder: 'RED ID (小红书号) or link', region: 'cn', short: '红' },
+  { id: 'bilibili', label: 'Bilibili 哔哩哔哩', color: '#00a1d6', placeholder: 'UID or space.bilibili.com link', region: 'cn', short: 'B' },
+  { id: 'zhihu', label: 'Zhihu 知乎', color: '#0066ff', placeholder: 'username or link', region: 'cn', short: '知' },
+  { id: 'kuaishou', label: 'Kuaishou 快手', color: '#ff4906', placeholder: 'Kuaishou ID or link', region: 'cn', short: '快' },
+  { id: 'dingtalk', label: 'DingTalk 钉钉', color: '#0089ff', placeholder: 'DingTalk ID / phone', region: 'cn', short: '钉' },
+  { id: 'feishu', label: 'Feishu / Lark 飞书', color: '#3370ff', placeholder: 'Feishu ID / email', region: 'cn', short: '飞' },
   { id: 'snapchat', label: 'Snapchat', color: '#eab308', placeholder: 'username' },
   { id: 'discord', label: 'Discord', color: '#5865f2', placeholder: 'username' },
   { id: 'website', label: 'Website', color: '#0ea5e9', placeholder: 'example.com' },
@@ -60,6 +69,11 @@ export function socialUrl(social: Pick<ContactSocial, 'platform' | 'value'>): st
     case 'telegram': return `https://t.me/${h}`;
     case 'whatsapp': return digits(value) ? `https://wa.me/${digits(value)}` : null;
     case 'snapchat': return `https://snapchat.com/add/${h}`;
+    case 'weibo': return /^\d+$/.test(handle(value)) ? `https://weibo.com/u/${h}` : `https://weibo.com/n/${h}`;
+    case 'bilibili': return /^\d+$/.test(handle(value)) ? `https://space.bilibili.com/${h}` : `https://search.bilibili.com/upuser?keyword=${h}`;
+    case 'zhihu': return `https://www.zhihu.com/people/${h}`;
+    case 'xiaohongshu': return /^[0-9a-f]{24}$/i.test(handle(value)) ? `https://www.xiaohongshu.com/user/profile/${h}` : null;
+    case 'douyin': case 'kuaishou': case 'qq': case 'dingtalk': case 'feishu': case 'wechat': return null; // ID only: copy it into the app
     case 'website': return `https://${value.replace(/^\/+/, '')}`;
     default: return /\.[a-z]{2,}/i.test(value) ? `https://${value}` : null;
   }
@@ -151,16 +165,22 @@ export function resizePhoto(file: Blob, size = 192): Promise<string> {
 export function parseContactText(text: string): Partial<Contact> {
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const emails = [...new Set(text.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g) ?? [])];
-  const phones = [...new Set((text.match(/(?:\+|00)?\d[\d\s().-]{6,}\d/g) ?? []).map((phone) => phone.trim()).filter((phone) => phone.replace(/\D/g, '').length >= 7))];
+  const phoneSource = text.split(/\r?\n/).filter((line) => !/(?:qq|wechat|weixin|微信|wx)\s*(?:号|id)?\s*[:：]/i.test(line)).join('\n').replace(/(?:https?:\/\/)?(?:www\.)?[\w-]+(?:\.[\w-]+)+\/[^\s,;]*/gi, ' ');
+  const phones = [...new Set((phoneSource.match(/(?:\+|00)?\d[\d\s().-]{6,}\d/g) ?? []).map((phone) => phone.trim()).filter((phone) => phone.replace(/\D/g, '').length >= 7))];
   const urls = [...new Set(text.match(/(?:https?:\/\/)?(?:www\.)?[\w-]+(?:\.[\w-]+)+(?:\/[^\s,;]*)?/gi) ?? [])].filter((url) => !emails.some((email) => email.includes(url.replace(/^https?:\/\//, ''))));
   const socials: ContactSocial[] = [];
   for (const url of urls) {
     const lower = url.toLowerCase();
     const platform: SocialPlatform | null = lower.includes('linkedin.') ? 'linkedin' : lower.includes('instagram.') ? 'instagram' : /(twitter|x)\.com/.test(lower) ? 'x'
       : lower.includes('facebook.') ? 'facebook' : lower.includes('tiktok.') ? 'tiktok' : lower.includes('youtube.') ? 'youtube' : lower.includes('github.') ? 'github'
-      : lower.includes('t.me') ? 'telegram' : /\.[a-z]{2,}/.test(lower) && !/^\d/.test(lower) ? 'website' : null;
+      : lower.includes('t.me') ? 'telegram' : lower.includes('weibo.') ? 'weibo' : lower.includes('douyin.') ? 'douyin' : /xiaohongshu\.|xhslink\./.test(lower) ? 'xiaohongshu' : /bilibili\.|b23\.tv/.test(lower) ? 'bilibili' : lower.includes('zhihu.') ? 'zhihu' : /kuaishou\.|gifshow\./.test(lower) ? 'kuaishou' : /\.[a-z]{2,}/.test(lower) && !/^\d/.test(lower) ? 'website' : null;
     if (platform) socials.push({ id: uid(), platform, value: /^https?:/i.test(url) ? url : platform === 'website' ? url : `https://${url}` });
   }
+  const idAfter = (pattern: RegExp) => pattern.exec(text)?.[1]?.trim();
+  const wechat = idAfter(/(?:wechat|weixin|微信(?:号)?|wx)\s*(?:id)?\s*[:：]\s*([\w-]{3,40})/i);
+  if (wechat) socials.push({ id: uid(), platform: 'wechat', value: wechat });
+  const qq = idAfter(/\bqq\s*(?:号)?\s*[:：]\s*(\d{5,12})/i);
+  if (qq) socials.push({ id: uid(), platform: 'qq', value: qq });
   const handles = text.match(/(?:^|\s)@[\w.]{2,}/g)?.map((value) => value.trim()) ?? [];
   if (handles.length && !socials.some((social) => social.platform === 'instagram')) socials.push({ id: uid(), platform: 'instagram', value: handles[0] });
   const plain = lines.filter((line) => !emails.some((email) => line.includes(email)) && !phones.some((phone) => line.includes(phone)) && !/https?:|www\.|\.com\b/i.test(line));

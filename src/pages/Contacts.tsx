@@ -144,14 +144,17 @@ function ContactEditor({ initial, contacts, onSave, onClose, onOpenExisting }: {
           <textarea className="input mt-2 min-h-16 min-w-0" value={draft.canHelpWith ?? ''} onChange={(event) => set({ canHelpWith: event.target.value || undefined })} placeholder={tr('Expertise — what can they help with? (e.g. visas, investing, design)')} aria-label={tr('Can help with')} />
         </Section>
 
-        <Section title="Social & web" icon={<AtSign size={15} />} open={open.social} onToggle={() => toggle('social')} hint={draft.socials.length ? draft.socials.map((social) => socialMeta(social.platform).label).join(', ') : tr('LinkedIn, Instagram, X, website…')}>
+        <Section title="Social & web" icon={<AtSign size={15} />} open={open.social} onToggle={() => toggle('social')} hint={draft.socials.length ? draft.socials.map((social) => socialMeta(social.platform).label).join(', ') : tr('LinkedIn, Instagram, WeChat, Weibo, Douyin, 小红书…')}>
           <div className="grid gap-2">
             {draft.socials.map((social) => <div key={social.id} className="ct-field-row">
               <PillSelect className="ct-label-pill" value={social.platform} ariaLabel={tr('Network')} onChange={(platform) => set({ socials: draft.socials.map((item) => item.id === social.id ? { ...item, platform } : item) })} options={SOCIALS.map((item) => ({ value: item.id, label: item.label }))} />
               <input className="input min-w-0 flex-1" value={social.value} autoCapitalize="off" autoCorrect="off" placeholder={socialMeta(social.platform).placeholder} onChange={(event) => set({ socials: draft.socials.map((item) => item.id === social.id ? { ...item, value: event.target.value } : item) })} aria-label={socialMeta(social.platform).label} />
               <button type="button" className="tap-action !opacity-60" aria-label={tr('Remove')} onClick={() => set({ socials: draft.socials.filter((item) => item.id !== social.id) })}><X size={15} /></button>
             </div>)}
-            <div className="flex flex-wrap gap-1.5">{SOCIALS.filter((item) => !draft.socials.some((social) => social.platform === item.id) || item.id === 'other' || item.id === 'website').slice(0, 9).map((item) => <button key={item.id} type="button" className="tw-chip !min-h-8" onClick={() => set({ socials: [...draft.socials, { id: uid(), platform: item.id, value: '' }] })}><Plus size={12} />{item.label}</button>)}</div>
+            {([['Global', SOCIALS.filter((item) => !item.region)], ['China 中国', SOCIALS.filter((item) => item.region === 'cn')]] as const).map(([group, rows]) => <div key={group}>
+              <p className="mb-1 text-[11px] font-semibold uppercase tracking-wide muted">{tr(group)}</p>
+              <div className="flex flex-wrap gap-1.5">{rows.filter((item) => !draft.socials.some((social) => social.platform === item.id) || item.id === 'other' || item.id === 'website').map((item) => <button key={item.id} type="button" className="tw-chip !min-h-8" onClick={() => set({ socials: [...draft.socials, { id: uid(), platform: item.id, value: '' }] })}>{item.short ? <b className="ct-chip-badge" style={{ background: item.color }}>{item.short}</b> : <Plus size={12} />}{item.label}</button>)}</div>
+            </div>)}
           </div>
         </Section>
 
@@ -286,7 +289,7 @@ function ContactDetail({ contact, language, onBack, onEdit, onDelete, onNotice }
 
       {contact.socials.length > 0 && <section className="tw-panel">
         <header><h3>{tr('Social & web')}</h3></header>
-        <div className="ct-socials">{contact.socials.map((social) => { const meta = socialMeta(social.platform); const url = socialUrl(social); const Icon = SOCIAL_ICON[social.platform] ?? Globe; const body = <><span className="ct-social-icon" style={{ background: meta.color }}><Icon size={15} /></span><span className="min-w-0 flex-1"><b className="block text-xs">{meta.label}</b><span className="block truncate text-xs muted">{social.value.replace(/^https?:\/\/(www\.)?/, '')}</span></span></>;
+        <div className="ct-socials">{contact.socials.map((social) => { const meta = socialMeta(social.platform); const url = socialUrl(social); const Icon = SOCIAL_ICON[social.platform] ?? Globe; const body = <><span className="ct-social-icon" style={{ background: meta.color }}>{meta.short && !SOCIAL_ICON[social.platform] ? <b className="text-[11px] leading-none">{meta.short}</b> : <Icon size={15} />}</span><span className="min-w-0 flex-1"><b className="block text-xs">{meta.label}</b><span className="block truncate text-xs muted">{social.value.replace(/^https?:\/\/(www\.)?/, '')}</span></span></>;
           return url ? <a key={social.id} href={url} target="_blank" rel="noreferrer" className="ct-social">{body}</a> : <button key={social.id} type="button" className="ct-social" onClick={() => copy(social.value, meta.label)}>{body}<Copy size={13} className="muted" /></button>; })}</div>
       </section>}
 

@@ -101,3 +101,4 @@ html.dark .ct-dupe { color: #fcd34d; }
 html.dark .ct-tag-input { color: #f1f5f9; }
 .ct-tag-suggest { border-radius: 999px; padding: .1rem .45rem; font-size: .7rem; color: var(--tw-soft); background: var(--tw-surface-3); }
 @media (max-width: 1023px) { .ct-m-hide { display: none !important; } .ct-toast { top: calc(4.9rem + env(safe-area-inset-top)); bottom: auto; } }
+.ct-chip-badge { display: inline-grid; place-items: center; min-width: 1.15rem; height: 1.15rem; border-radius: .35rem; padding: 0 .15rem; font-size: .62rem; line-height: 1; color: #fff; }
