@@ -97,3 +97,7 @@ select.st-input option { color: #0f172a; }
 .st-key kbd { border-radius: .45rem; border: 1px solid var(--tw-line); background: var(--tw-surface); padding: .1rem .45rem; font-family: ui-monospace, monospace; font-size: .72rem; }
 /* The notification panel sits inside a section: drop its own card chrome. */
 .st-section .ns-card { margin: 0; border: 0; background: transparent; padding: 0; }
+.st-safe { display: flex; align-items: center; gap: .8rem; margin-bottom: .9rem; border: 1px solid rgba(16, 185, 129, .3); border-radius: 1rem; background: linear-gradient(135deg, rgba(16, 185, 129, .14), rgba(99, 102, 241, .08)); padding: .8rem .9rem; }
+.st-safe-icon { display: grid; flex: none; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: .85rem; background: rgba(16, 185, 129, .18); color: rgb(16 185 129); }
+.st-facts li b { font-weight: 650; }
+.st-facts li:first-child svg, .st-facts li:nth-child(2) svg, .st-facts li:nth-child(3) svg { color: rgb(16 185 129); }
