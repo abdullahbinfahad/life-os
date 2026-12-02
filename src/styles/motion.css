@@ -693,6 +693,17 @@ html .sidebar-link .nav-badge.is-alert, html .mobile-bottom-nav .nav-badge.is-al
   html.theme-monochrome .mobile-app-header, html.theme-monochrome .mobile-bottom-nav { background: rgba(9, 9, 9, .98) !important; }
   .mobile-drawer-panel { background: rgb(250, 250, 253) !important; }
   html.dark .mobile-drawer-panel { background: rgb(15, 17, 28) !important; }
+  /* Planning assistant panel: live blur is off on phones, and the dark card
+     gradient underneath is nearly see-through, so page text showed through
+     the panel. Paint the panel itself nearly solid, like the bars and
+     drawer, and let the inner card go transparent over it. */
+  .planner-panel { background: rgba(250, 250, 253, .97) !important; border: 1px solid rgba(226, 232, 240, .9) !important; }
+  html.dark .planner-panel { background: linear-gradient(180deg, rgba(27, 29, 52, .98), rgba(15, 17, 28, .98)) !important; border-color: rgba(255, 255, 255, .10) !important; }
+  html.theme-paper .planner-panel { background: rgba(246, 241, 230, .98) !important; }
+  html.theme-forest .planner-panel { background: rgba(7, 18, 13, .98) !important; border-color: rgba(166, 208, 180, .13) !important; }
+  html.theme-sapphire .planner-panel { background: rgba(8, 15, 29, .98) !important; }
+  html.theme-monochrome .planner-panel { background: rgba(9, 9, 9, .98) !important; }
+  .planner-panel > .card { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
   .modal-backdrop { background: rgba(2, 6, 23, .72) !important; }
   html.dark .card:not(.modal-panel) { background: linear-gradient(135deg, rgba(148,163,255,.10), rgba(255,255,255,.04)); }
 }
