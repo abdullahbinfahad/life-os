@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Globe2, Lock, Save } from 'lucide-react';
+import { BookOpen, Check, Globe2, Lock, Moon, Save } from 'lucide-react';
+import './DailyWrapUp.css';
 import { Link } from 'react-router-dom';
 import { translate } from '../lib/locales';
 import { useStore } from '../lib/store';
@@ -58,83 +59,51 @@ export function DailyWrapUp({ compact = false }: DailyWrapUpProps) {
     setSavedMessage(true);
   };
 
-  const status = isDirty
-    ? translate('Unsaved changes')
-    : savedMessage
-      ? translate('Saved to your personal diary')
-      : '';
+  // Grow the box with the text instead of a fixed tall area.
+  useEffect(() => {
+    const box = textareaRef.current;
+    if (!box) return;
+    box.style.height = 'auto';
+    box.style.height = `${Math.min(box.scrollHeight, 320)}px`;
+  }, [draft]);
+
+  const insertStarter = (phrase: string) => {
+    appendStarter(translate(phrase));
+    requestAnimationFrame(() => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+      textarea.focus();
+      textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+    });
+  };
 
   return (
-    <section className={compact ? 'mt-4 border-t border-slate-200 pt-4 dark:border-white/10' : 'card p-4 sm:p-5'} aria-labelledby="daily-wrap-up-heading">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h2 id="daily-wrap-up-heading" className="font-semibold">{translate('End-of-day reflection')}</h2>
-          <p className="mt-0.5 text-xs muted">{fmtDate(date, settings.language)}</p>
-          <p className="mt-1 text-sm muted">
-            {translate(compact
-              ? 'Capture what you did today in your own words.'
-              : 'Write what you did today—not just what you checked off. Add the work, moments, effort, and small wins you want to remember.')}
-          </p>
+    <section className={compact ? 'dw dw-compact' : 'dw card'} aria-labelledby="daily-wrap-up-heading">
+      <header className="dw-head">
+        <span className="dw-icon" aria-hidden="true"><Moon size={15} /></span>
+        <div className="min-w-0 flex-1">
+          <h2 id="daily-wrap-up-heading" className="dw-title">{translate('Evening reflection')}</h2>
+          <p className="dw-meta">{fmtDate(date, settings.language)} · {isPublic ? <Globe2 size={11} aria-hidden="true" /> : <Lock size={11} aria-hidden="true" />}{translate(isPublic ? 'Public' : 'Private')}</p>
         </div>
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-xs muted">
-          {isPublic ? <Globe2 size={14} aria-hidden="true" /> : <Lock size={14} aria-hidden="true" />}
-          {translate(isPublic ? 'Public diary entry' : 'Private diary entry')}
-        </span>
-      </div>
-
-      <div className="pr-14 md:pr-0">
-        <label htmlFor="daily-wrap-up-content" className="mb-1.5 mt-4 block text-sm font-medium">
-          {translate('What did you do today?')}
-        </label>
-        <textarea
-          id="daily-wrap-up-content"
-          ref={textareaRef}
-          className="input min-h-28 w-full resize-y"
-          rows={compact ? 3 : 5}
-          placeholder={translate('Write a few lines about your day…')}
-          value={draft}
-          onChange={(event) => { setDraft(event.target.value); setSavedMessage(false); }}
-        />
-
-        {!compact && (
-          <div className="mt-2 flex flex-wrap gap-2">
-            {STARTERS.map((phrase) => (
-              <button
-                key={phrase}
-                type="button"
-                className="btn-outline min-h-10 px-3 text-xs"
-                onClick={() => {
-                  appendStarter(translate(phrase));
-                  requestAnimationFrame(() => {
-                    const textarea = textareaRef.current;
-                    if (!textarea) return;
-                    textarea.focus();
-                    textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-                  });
-                }}
-              >
-                {translate(phrase)}
-              </button>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          <p className="min-h-5 text-sm muted" aria-live="polite" role="status">
-            {status}
-          </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <Link to="/journal" className="btn-outline min-h-11 px-3 text-sm">{translate('Open personal diary')}</Link>
-            <button
-              type="button"
-              className="btn-primary min-h-11 px-3 text-sm"
-              onClick={save}
-              disabled={isEmpty || !isDirty}
-            >
-              <Save size={16} aria-hidden="true" />{translate('Save reflection')}
-            </button>
-          </div>
+        <Link to="/journal" className="dw-link" aria-label={translate('Open personal diary')} title={translate('Open personal diary')}><BookOpen size={16} /></Link>
+      </header>
+      <textarea
+        id="daily-wrap-up-content"
+        ref={textareaRef}
+        className="dw-input"
+        rows={2}
+        aria-label={translate('What did you do today?')}
+        placeholder={translate('How did today go? A few lines is enough…')}
+        value={draft}
+        onChange={(event) => { setDraft(event.target.value); setSavedMessage(false); }}
+      />
+      <div className="dw-foot">
+        <div className="dw-starters" aria-label={translate('Sentence starters')}>
+          {STARTERS.map((phrase) => <button key={phrase} type="button" className="dw-chip" onClick={() => insertStarter(phrase)}>{translate(phrase)}</button>)}
         </div>
+        {savedMessage && !isDirty
+          ? <span className="dw-saved" role="status"><Check size={14} />{translate('Saved')}</span>
+          : <button type="button" className="dw-save" onClick={save} disabled={isEmpty || !isDirty}><Save size={14} aria-hidden="true" />{translate('Save')}</button>}
       </div>
     </section>
   );

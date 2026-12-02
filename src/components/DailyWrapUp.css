@@ -1,0 +1,21 @@
+.dw { display: grid; gap: .55rem; min-width: 0; padding: .8rem .85rem; }
+.dw-compact { margin-top: .85rem; border-top: 1px solid rgba(148, 163, 184, .16); padding: .85rem 0 0; }
+.dw-head { display: flex; min-width: 0; align-items: center; gap: .6rem; }
+.dw-icon { display: grid; flex: none; place-items: center; width: 2rem; height: 2rem; border-radius: .7rem; background: rgba(139, 92, 246, .14); color: rgb(139 92 246); }
+html.dark .dw-icon { color: #c4b5fd; }
+.dw-title { font-size: .92rem; font-weight: 700; line-height: 1.2; }
+.dw-meta { display: flex; align-items: center; gap: .25rem; margin-top: .1rem; font-size: .7rem; opacity: .6; }
+.dw-link { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .7rem; opacity: .6; }
+.dw-link:hover { background: rgba(148, 163, 184, .14); opacity: 1; }
+.dw-input { width: 100%; min-height: 3.4rem; resize: none; overflow: hidden; border: 1px solid rgba(148, 163, 184, .22); border-radius: .9rem; background: rgba(148, 163, 184, .06); padding: .6rem .75rem; font-size: 16px; line-height: 1.45; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
+html.dark .dw-input { background: rgba(255, 255, 255, .035); border-color: rgba(255, 255, 255, .09); }
+.dw-input:focus { border-color: color-mix(in srgb, var(--accent) 55%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 16%, transparent); }
+.dw-foot { display: flex; min-width: 0; align-items: center; gap: .5rem; }
+.dw-starters { display: flex; min-width: 0; flex: 1; gap: .35rem; overflow-x: auto; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+.dw-starters::-webkit-scrollbar { display: none; }
+.dw-chip { flex: none; min-height: 1.9rem; border: 1px solid rgba(148, 163, 184, .25); border-radius: 999px; padding: 0 .65rem; font-size: .72rem; white-space: nowrap; opacity: .85; }
+.dw-chip:hover { border-color: var(--accent); color: var(--accent); opacity: 1; }
+.dw-save { display: inline-flex; flex: none; align-items: center; gap: .3rem; min-height: 2.1rem; border-radius: 999px; background: var(--accent); padding: 0 .85rem; font-size: .78rem; font-weight: 700; color: #fff; transition: opacity .15s ease, transform .12s ease; }
+.dw-save:disabled { opacity: .35; }
+.dw-save:not(:disabled):active { transform: scale(.96); }
+.dw-saved { display: inline-flex; flex: none; align-items: center; gap: .25rem; font-size: .76rem; font-weight: 700; color: rgb(16 185 129); }

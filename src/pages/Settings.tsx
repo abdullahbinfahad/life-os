@@ -1,5 +1,5 @@
 import { translate as tr } from '../lib/locales';
-import { AlertTriangle, Bell, Camera, Check, Cloud, CloudSun, Database, Download, Eye, FileSpreadsheet, FileUp, ImagePlus, Keyboard, Lock, Palette, Plus, ShieldCheck, SlidersHorizontal, Sparkles, Tags, Trash2, Upload, UserRound, Wand2, X } from 'lucide-react';
+import { AlertTriangle, Bell, Camera, Check, Cloud, CloudSun, Database, Download, FileSpreadsheet, FileUp, ImagePlus, Keyboard, Lock, Palette, Plus, ShieldCheck, SlidersHorizontal, Sparkles, Tags, Trash2, Upload, UserRound, Wand2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDragSensors } from '../lib/dnd';
@@ -25,12 +25,6 @@ import { cx } from '../lib/utils';
 import '../components/projects/team/TeamWorkspace.css';
 import './Settings.css';
 
-const SECTIONS = [
-  { id: 'profile', label: 'Profile', icon: UserRound }, { id: 'appearance', label: 'Appearance', icon: Palette },
-  { id: 'preferences', label: 'Preferences', icon: SlidersHorizontal }, { id: 'notifications', label: 'Notifications', icon: Bell },
-  { id: 'weather', label: 'Weather', icon: CloudSun }, { id: 'categories', label: 'Categories', icon: Tags },
-  { id: 'data', label: 'Data & backup', icon: Database }, { id: 'privacy', label: 'Privacy', icon: ShieldCheck }, { id: 'shortcuts', label: 'Shortcuts', icon: Keyboard },
-] as const;
 
 function Section({ id, title, hint, icon: Icon, children }: { id: string; title: string; hint?: string; icon: typeof Bell; children: React.ReactNode }) {
   return <section id={`st-${id}`} className="st-section" aria-labelledby={`st-${id}-title`}>
@@ -93,18 +87,7 @@ export default function Settings() {
   const [eraseBusy, setEraseBusy] = useState(false);
   const [eraseError, setEraseError] = useState('');
   const eraseCancelRef = useRef<HTMLButtonElement>(null);
-  const [active, setActive] = useState<string>('profile');
   useEffect(() => { if (!msg || backupAction) return; const timer = window.setTimeout(() => setMsg(''), 4000); return () => window.clearTimeout(timer); }, [msg, backupAction]);
-  useEffect(() => {
-    const nodes = SECTIONS.map(({ id }) => document.getElementById(`st-${id}`)).filter(Boolean) as HTMLElement[];
-    const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
-      if (visible) setActive(visible.target.id.slice(3));
-    }, { rootMargin: '-20% 0px -65% 0px' });
-    nodes.forEach((node) => observer.observe(node));
-    return () => observer.disconnect();
-  }, []);
-  useEffect(() => { document.querySelector(`.st-nav-item.is-on`)?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); }, [active]);
   const erasePasswordAccount = Boolean(user && ((user.app_metadata?.providers as string[] | undefined) ?? []).some((provider) => provider === 'email' || provider === 'phone'));
   const eraseCloudAccount = Boolean(user && cloudEnabled);
   const eraseBlocked = eraseCloudAccount && sync !== 'saved';
@@ -360,9 +343,6 @@ export default function Settings() {
       {msg && <div className="st-toast" role="status"><Check size={15} /><span className="min-w-0 flex-1">{msg}</span><button type="button" onClick={() => setMsg('')} aria-label={tr('Dismiss')}><X size={14} /></button></div>}
 
       <div className="st-layout">
-        <nav className="st-nav" aria-label={tr('Settings sections')}>
-          {SECTIONS.map(({ id, label, icon: Icon }) => <a key={id} href={`#st-${id}`} onClick={(event) => { event.preventDefault(); document.getElementById(`st-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); setActive(id); }} className={cx('st-nav-item', active === id && 'is-on')} aria-current={active === id ? 'true' : undefined}><Icon size={16} /><span>{tr(label)}</span></a>)}
-        </nav>
 
         <div className="st-sections">
           <Section id="profile" title="Profile" icon={UserRound} hint="How you appear in Life OS and shared projects.">

@@ -3,6 +3,8 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { useStore } from './store';
 import { cloudEnabled, supabase } from './supabase';
+import { mergeSnapshots } from './syncMerge';
+import { clearBase, clearDirty, isDirty, loadBase, markDirty, saveBase } from './syncBase';
 
 export type SyncStatus = 'off' | 'loading' | 'saving' | 'saved' | 'error' | 'offline';
 
@@ -57,6 +59,7 @@ let syncGeneration = 0;
 let changeRevision = 0;
 let syncedRevision = 0;
 let pushPromise: Promise<boolean> | null = null;
+let refreshInterval = 0;
 
 function syncErrorMessage(error: unknown) {
   const message = error instanceof Error ? error.message : String((error as any)?.message ?? error ?? 'Unknown error');
@@ -67,6 +70,39 @@ function syncErrorMessage(error: unknown) {
   return message;
 }
 
+type RemoteRow = { data: Record<string, unknown>; updated_at: string };
+const hasStudy = (data: Record<string, unknown>) => !!data.study && typeof data.study === 'object' && !Array.isArray(data.study);
+// An older app version may send no study data: keep this device's instead of wiping it.
+const withLocalStudy = (data: Record<string, unknown>) => (hasStudy(data) ? data : { ...data, study: useStore.getState().study });
+const hasLocalContent = () => { const s = useStore.getState(); return s.items.length + s.goals.length + s.projects.length + s.habits.length + s.journal.length + s.contacts.length > 0; };
+
+async function fetchRemote(userId: string, signal?: AbortSignal): Promise<RemoteRow | null> {
+  let query = supabase!.from('life_data').select('data, updated_at').eq('user_id', userId);
+  if (signal) query = query.abortSignal(signal);
+  const { data, error } = await query.maybeSingle();
+  if (error) throw error;
+  return data && data.data && Object.keys(data.data).length ? (data as RemoteRow) : null;
+}
+
+function applySnapshot(data: Record<string, unknown>) {
+  applyingRemote = true;
+  try { useStore.getState().importAll(data as Parameters<ReturnType<typeof useStore.getState>['importAll']>[0]); } finally { applyingRemote = false; }
+}
+
+/** Merge a newer cloud version into this device's unsaved work (nothing is overwritten). */
+async function mergeRemoteIn(userId: string, remote: RemoteRow) {
+  const base = await loadBase(userId);
+  const merged = mergeSnapshots(base?.data ?? null, snapshot() as Record<string, unknown>, withLocalStudy(remote.data));
+  applySnapshot(merged);
+  // The cloud version is now the agreed base; the merged result still has to be saved.
+  await saveBase(userId, { updatedAt: remote.updated_at, data: remote.data });
+}
+
+/**
+ * Save this device's snapshot. A save only replaces the exact cloud version this
+ * device last saw; if another device saved in between, its changes are merged in
+ * first and the save is retried, so one device can never wipe out another's work.
+ */
 async function pushNow() {
   if (!supabase || !currentUserId || cloudHydratedUserId !== currentUserId) return false;
   if (!navigator.onLine) { useAuth.setState({ sync: 'offline' }); return false; }
@@ -75,17 +111,44 @@ async function pushNow() {
   pushPromise = (async () => {
     useAuth.setState({ sync: 'saving', syncError: undefined });
     try {
-      do {
+      for (let attempt = 0; attempt < 5; attempt++) {
         const revision = changeRevision;
-        const { error } = await supabase!
-          .from('life_data')
-          .upsert({ user_id: owner, data: snapshot(), updated_at: new Date().toISOString() });
-        if (error) throw error;
-        syncedRevision = revision;
+        const payload = snapshot();
+        const base = await loadBase(owner);
+        const stampNow = new Date().toISOString();
+        let saved: string | null = null;
+        if (base) {
+          const { data, error } = await supabase!.from('life_data')
+            .update({ data: payload, updated_at: stampNow })
+            .eq('user_id', owner).eq('updated_at', base.updatedAt)
+            .select('updated_at');
+          if (error) throw error;
+          saved = data?.[0]?.updated_at ?? null;
+        } else {
+          const { data, error } = await supabase!.from('life_data')
+            .insert({ user_id: owner, data: payload, updated_at: stampNow })
+            .select('updated_at');
+          if (error && error.code !== '23505') throw error; // 23505: a row already exists → merge below
+          saved = error ? null : data?.[0]?.updated_at ?? null;
+        }
         if (currentUserId !== owner) return false;
-      } while (changeRevision !== syncedRevision);
-      useAuth.setState({ sync: 'saved', lastSynced: new Date().toISOString(), syncError: undefined });
-      return true;
+        if (saved) {
+          await saveBase(owner, { updatedAt: saved, data: payload as Record<string, unknown> });
+          syncedRevision = revision;
+          if (changeRevision === syncedRevision) {
+            clearDirty(owner);
+            useAuth.setState({ sync: 'saved', lastSynced: saved, syncError: undefined });
+            return true;
+          }
+          continue; // more edits arrived while saving
+        }
+        // Another device saved first: bring its changes in, then save the merge.
+        const remote = await fetchRemote(owner);
+        if (currentUserId !== owner) return false;
+        if (remote) await mergeRemoteIn(owner, remote);
+        else await clearBase(owner).then(() => markDirty(owner)); // the row vanished: insert again
+      }
+      throw new Error('Your data changed on another device while saving. It will retry automatically.');
     } catch (error) {
       const message = syncErrorMessage(error);
       if (currentUserId === owner) useAuth.setState({ sync: 'error', syncError: message });
@@ -101,6 +164,7 @@ async function pushNow() {
 function schedulePush() {
   if (applyingRemote) return;
   changeRevision += 1;
+  if (currentUserId) markDirty(currentUserId);
   if (timer) clearTimeout(timer);
   timer = setTimeout(pushNow, 1200);
 }
@@ -109,7 +173,38 @@ export async function syncNow() {
   if (timer) { clearTimeout(timer); timer = null; }
   if (!currentUserId) return false;
   if (cloudHydratedUserId !== currentUserId) return startSync(currentUserId);
+  if (changeRevision === syncedRevision && !isDirty(currentUserId)) { await refreshFromCloud(); return useAuth.getState().sync !== 'error'; }
   return pushNow();
+}
+
+let refreshing: Promise<void> | null = null;
+/** Pick up changes made on other devices (on resume, reconnect, live update, and every minute). */
+async function refreshFromCloud() {
+  if (!supabase || !currentUserId || cloudHydratedUserId !== currentUserId || !navigator.onLine) return;
+  if (refreshing) return refreshing;
+  const owner = currentUserId;
+  const generation = syncGeneration;
+  refreshing = (async () => {
+    try {
+      const { data, error } = await supabase!.from('life_data').select('updated_at').eq('user_id', owner).maybeSingle();
+      if (error || generation !== syncGeneration || currentUserId !== owner) return;
+      const base = await loadBase(owner);
+      const dirty = changeRevision !== syncedRevision || isDirty(owner);
+      if (data?.updated_at && base?.updatedAt === data.updated_at) { if (dirty) await pushNow(); return; }
+      if (dirty || pushPromise) { await pushNow(); return; } // a save merges the newer version in
+      const remote = await fetchRemote(owner);
+      if (!remote || generation !== syncGeneration || currentUserId !== owner || changeRevision !== syncedRevision) return;
+      applySnapshot(withLocalStudy(remote.data));
+      await saveBase(owner, { updatedAt: remote.updated_at, data: remote.data });
+      useAuth.setState({ sync: 'saved', lastSynced: remote.updated_at, syncError: undefined });
+      if (!hasStudy(remote.data)) { changeRevision += 1; markDirty(owner); void pushNow(); }
+    } catch (error) {
+      console.warn('Live sync refresh failed:', syncErrorMessage(error));
+    } finally {
+      refreshing = null;
+    }
+  })();
+  return refreshing;
 }
 
 async function startSync(userId: string): Promise<boolean> {
@@ -126,14 +221,9 @@ async function startSync(userId: string): Promise<boolean> {
   try {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 10000);
-    let result;
-    try {
-      result = await supabase.from('life_data').select('data, updated_at').eq('user_id', userId).abortSignal(controller.signal).maybeSingle();
-    } finally {
-      window.clearTimeout(timeout);
-    }
+    let remote: RemoteRow | null;
+    try { remote = await fetchRemote(userId, controller.signal); } finally { window.clearTimeout(timeout); }
     if (generation !== syncGeneration || currentUserId !== userId) return false;
-    if (result.error) throw result.error;
 
     // A successful read (including no row for a new account) is the only point
     // at which writes are allowed. This prevents a transient read failure from
@@ -142,47 +232,38 @@ async function startSync(userId: string): Promise<boolean> {
     useAuth.setState({ cloudHydrated: true });
     let localOwner: string | null = null;
     try { localOwner = localStorage.getItem('life-circle-owner'); } catch { /* Storage may be unavailable in private browsing. */ }
+    if (localOwner && localOwner !== userId) { useStore.getState().resetAll(); await clearBase(userId); }
+    const unsaved = localOwner === userId && isDirty(userId);   // edits made here that never reached the cloud
+    const guestWork = !localOwner && hasLocalContent();          // used without an account, now signing in
 
-    if (result.data?.data && Object.keys(result.data.data).length) {
-      if (localOwner && localOwner !== userId) useStore.getState().resetAll();
-      const hasStudySnapshot = !!result.data.data.study && typeof result.data.data.study === 'object' && !Array.isArray(result.data.data.study);
-      const importData = hasStudySnapshot ? result.data.data : { ...result.data.data, study: localOwner === userId ? useStore.getState().study : undefined };
-      applyingRemote = true;
-      try { useStore.getState().importAll(importData); } finally { applyingRemote = false; }
-      if (hasStudySnapshot) {
-        useAuth.setState({ sync: 'saved', lastSynced: result.data.updated_at, syncError: undefined });
-      } else {
+    if (remote) {
+      if (unsaved || guestWork) {
+        // Keep this device's unsaved work AND everything in the cloud.
+        await mergeRemoteIn(userId, remote);
+        if (guestWork) await saveBase(userId, { updatedAt: remote.updated_at, data: remote.data });
+        changeRevision = 1; markDirty(userId);
         await pushNow();
+      } else {
+        applySnapshot(withLocalStudy(remote.data));
+        await saveBase(userId, { updatedAt: remote.updated_at, data: remote.data });
+        useAuth.setState({ sync: 'saved', lastSynced: remote.updated_at, syncError: undefined });
+        if (!hasStudy(remote.data)) { changeRevision = 1; markDirty(userId); await pushNow(); }
       }
     } else {
-      // First sign-in for this account: keep guest data from this device (if it isn't someone else's).
-      if (localOwner && localOwner !== userId) useStore.getState().resetAll();
+      // First sign-in for this account: keep this device's work.
+      await clearBase(userId);
+      changeRevision = 1; markDirty(userId);
       await pushNow();
     }
     if (generation !== syncGeneration || currentUserId !== userId) return false;
     try { localStorage.setItem('life-circle-owner', userId); } catch { /* Cloud ownership remains authoritative. */ }
     unsubscribe = useStore.subscribe(schedulePush);
     realtimeChannel = supabase.channel(`life-data-${userId}`)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'life_data', filter: `user_id=eq.${userId}` }, async () => {
-        // Don't replace newer local work with a concurrent remote snapshot.
-        if (generation !== syncGeneration || currentUserId !== userId || changeRevision !== syncedRevision || applyingRemote) return;
-        try {
-          const { data: latest, error: latestError } = await supabase!.from('life_data').select('data, updated_at').eq('user_id', userId).maybeSingle();
-          if (latestError || !latest?.data || generation !== syncGeneration || currentUserId !== userId || changeRevision !== syncedRevision) return;
-          const hasStudySnapshot = !!latest.data.study && typeof latest.data.study === 'object' && !Array.isArray(latest.data.study);
-          const importData = hasStudySnapshot ? latest.data : { ...latest.data, study: useStore.getState().study };
-          applyingRemote = true;
-          try { useStore.getState().importAll(importData); } finally { applyingRemote = false; }
-          if (hasStudySnapshot) useAuth.setState({ sync: 'saved', lastSynced: latest.updated_at, syncError: undefined, cloudHydrated: true });
-          else await pushNow();
-        } catch (error) {
-          applyingRemote = false;
-          console.warn('Live sync refresh failed:', syncErrorMessage(error));
-        }
-      })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'life_data', filter: `user_id=eq.${userId}` }, () => { void refreshFromCloud(); })
       .subscribe((status) => {
-        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('Live sync is temporarily unavailable; changes will still save when this device syncs.');
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') console.warn('Live sync is temporarily unavailable; changes still merge when this device syncs.');
       });
+    refreshInterval = window.setInterval(() => { if (document.visibilityState === 'visible') void refreshFromCloud(); }, 60000);
     return true;
   } catch (error) {
     if (generation !== syncGeneration || currentUserId !== userId) return false;
@@ -206,6 +287,8 @@ function stopSync() {
   realtimeChannel = null;
   if (timer) clearTimeout(timer);
   timer = null;
+  window.clearInterval(refreshInterval);
+  refreshInterval = 0;
   currentUserId = null;
   useAuth.setState({ cloudHydrated: false });
 }
@@ -234,9 +317,11 @@ export function initAuth() {
   });
   window.addEventListener('online', () => {
     if (!currentUserId) return;
-    if (cloudHydratedUserId === currentUserId) void pushNow();
+    if (cloudHydratedUserId === currentUserId) void refreshFromCloud();
     else void startSync(currentUserId);
   });
+  // Coming back to the app (phone unlocked, tab switched back): pick up other devices' changes.
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && currentUserId && cloudHydratedUserId === currentUserId) void refreshFromCloud(); });
   window.addEventListener('beforeunload', () => { if (timer) pushNow(); });
 }
 
@@ -293,8 +378,11 @@ export const auth = {
   async signOut() {
     const saved = await syncNow();
     if (!saved) throw new Error(useAuth.getState().syncError || 'Could not save your latest changes. Please retry sync before signing out.');
-    const { error } = await supabase!.auth.signOut();
+    const userId = currentUserId;
+    // Sign out on this device only; other devices stay signed in.
+    const { error } = await supabase!.auth.signOut({ scope: 'local' });
     if (error) throw error;
+    if (userId) await clearBase(userId);
     // Remove this account's data from the device so the next person can't see it.
     useStore.getState().resetAll();
     localStorage.removeItem('life-circle-owner');

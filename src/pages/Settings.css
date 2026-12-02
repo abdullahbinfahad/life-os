@@ -27,12 +27,12 @@
 .st-avatar-status { position: absolute; top: 100%; left: 0; z-index: 3; width: 15rem; margin-top: .35rem; border-radius: .6rem; background: rgba(2, 6, 23, .85); padding: .4rem .55rem; font-size: .7rem; line-height: 1.35; color: #e2e8f0; }
 .st-avatar-status.is-error { background: rgba(190, 18, 60, .92); color: #fff; }
 
-.st-toast { position: fixed; left: 50%; bottom: calc(5.6rem + env(safe-area-inset-bottom)); z-index: 90; width: min(30rem, calc(100vw - 2rem)); transform: translateX(-50%); box-shadow: 0 14px 34px rgba(2, 6, 23, .3); display: flex; align-items: center; gap: .5rem; border-radius: 1rem; border: 1px solid rgba(16, 185, 129, .35); background: color-mix(in srgb, #10b981 14%, var(--tw-surface)); padding: .6rem .8rem; font-size: .85rem; color: #047857; animation: tw-in .2s ease both; }
+.st-toast { position: fixed; left: 0; right: 0; margin: 0 auto; bottom: calc(5.6rem + env(safe-area-inset-bottom)); z-index: 90; width: min(30rem, calc(100vw - 2rem)); box-shadow: 0 14px 34px rgba(2, 6, 23, .3); display: flex; align-items: center; gap: .5rem; border-radius: 1rem; border: 1px solid rgba(16, 185, 129, .35); background: color-mix(in srgb, #10b981 14%, var(--tw-surface)); padding: .6rem .8rem; font-size: .85rem; color: #047857; animation: tw-in .2s ease both; }
 html.dark .st-toast { color: #6ee7b7; }
 @media (min-width: 1024px) { .st-toast { bottom: 1.5rem; } }
 
 .st-layout { display: grid; min-width: 0; gap: 1rem; align-items: start; }
-@media (min-width: 1024px) { .st-layout { grid-template-columns: 13rem minmax(0, 1fr); gap: 1.5rem; } }
+@media (min-width: 1024px) { .st-layout { max-width: 52rem; } }
 .st-nav { position: sticky; top: calc(4.55rem + env(safe-area-inset-top)); z-index: 12; display: flex; gap: .3rem; overflow-x: auto; margin: 0 -.25rem; padding: .3rem .25rem; scrollbar-width: none; background: color-mix(in srgb, var(--tw-surface) 94%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-radius: 1rem; }
 .st-nav::-webkit-scrollbar { display: none; }
 @media (min-width: 1024px) { .st-nav { top: 1rem; flex-direction: column; overflow: visible; margin: 0; padding: .35rem; border: 1px solid var(--tw-line); background: var(--tw-surface); } }
