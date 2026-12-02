@@ -63,6 +63,7 @@ function SortableCategoryRow({ category, count, onUpdate, onDelete }: { category
 }
 
 export default function Settings() {
+  const [showAllCats, setShowAllCats] = useState(false);
   const s = useStore();
   const navigate = useNavigate();
   const { user, sync, syncError, lastSynced } = useAuth();
@@ -412,9 +413,10 @@ export default function Settings() {
           <Section id="categories" title="Categories" icon={Tags} hint="Your life areas. Drag to reorder; deleting moves items to another category.">
             <DndContext sensors={categorySensors} collisionDetection={closestCenter} onDragEnd={reorderCategory}>
               <SortableContext items={s.categories.map((category) => category.id)} strategy={rectSortingStrategy}>
-                <div className="grid gap-2 sm:grid-cols-2">{s.categories.map((category) => <SortableCategoryRow key={category.id} category={category} count={s.items.filter((item) => item.categoryId === category.id).length} onUpdate={(patch) => s.updateCategory(category.id, patch)} onDelete={() => confirm(`Delete category "${category.name}"?`) && s.deleteCategory(category.id)} />)}</div>
+                <div className="grid gap-2 sm:grid-cols-2">{(showAllCats ? s.categories : s.categories.slice(0, 12)).map((category) => <SortableCategoryRow key={category.id} category={category} count={s.items.filter((item) => item.categoryId === category.id).length} onUpdate={(patch) => s.updateCategory(category.id, patch)} onDelete={() => confirm(`Delete category "${category.name}"?`) && s.deleteCategory(category.id)} />)}</div>
               </SortableContext>
             </DndContext>
+            {s.categories.length > 12 && <button type="button" className="tw-link-btn mt-2" onClick={() => setShowAllCats((value) => !value)}>{showAllCats ? tr('Show fewer') : `${tr('Show all')} ${s.categories.length}`}</button>}
             <form className="st-newcat" onSubmit={(event) => { event.preventDefault(); if (newCat.name.trim()) { s.addCategory(newCat); setNewCat({ name: '', icon: '⭐', color: '#6366f1' }); } }}>
               <input className="w-10 rounded-lg bg-transparent text-center text-lg outline-none" value={newCat.icon} onChange={(e) => setNewCat({ ...newCat, icon: e.target.value })} aria-label={tr('New category icon')} />
               <input type="color" className="h-8 w-8 shrink-0 cursor-pointer rounded-lg border-0 bg-transparent" value={newCat.color} onChange={(e) => setNewCat({ ...newCat, color: e.target.value })} aria-label={tr('New category color')} />

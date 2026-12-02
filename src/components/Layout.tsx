@@ -261,7 +261,7 @@ export default function Layout({ children }: { children: ReactNode }) {
 
   return (
     <div className={cx('min-h-screen', ownerAdmin && 'owner-premium')}>
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div className="app-ambient pointer-events-none fixed inset-0 -z-10 overflow-hidden">
         <div className="ambient-orb absolute -top-40 left-1/3 h-[500px] w-[500px] rounded-full bg-indigo-500/10 blur-3xl" />
         <div className="ambient-orb absolute bottom-0 right-0 h-[400px] w-[400px] rounded-full bg-fuchsia-500/10 blur-3xl" />
         <div className="ambient-orb ambient-orb-3 absolute left-[-8rem] top-1/2 h-[340px] w-[340px] rounded-full bg-cyan-400/[.07] blur-3xl" />

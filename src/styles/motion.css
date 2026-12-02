@@ -665,22 +665,42 @@ html.dark .sidebar-link .nav-badge { background: rgba(165, 180, 252, .18) !impor
 html .sidebar-link .nav-badge.is-alert, html .mobile-bottom-nav .nav-badge.is-alert, html.dark .sidebar-link .nav-badge.is-alert { background: #f43f5e !important; color: #fff !important; }
 .mobile-bottom-nav .nav-badge-dot:not(.is-alert) { background: #6366f1 !important; color: #fff !important; }
 
-/* ---------- Phones & tablets: smooth scrolling ----------
-   A frosted blur on every card made the phone re-blur the whole screen on each
-   scroll frame — worse while the background glow was moving. On touch screens the
-   glow stays still and cards keep their tint without the live blur. The header,
-   bottom bar and dialogs keep a lighter blur. */
-@media (max-width: 1023px), (pointer: coarse) {
-  .ambient-orb, .ambient-orb-3, html.theme-forest .ambient-orb { animation: none !important; }
-  .card:not(.modal-panel), html .card:not(.modal-panel), html.dark .card:not(.modal-panel),
-  html.theme-paper .card:not(.modal-panel), html.theme-forest .card:not(.modal-panel),
-  html.theme-sapphire .card:not(.modal-panel), html.theme-monochrome .card:not(.modal-panel),
-  .btn-ghost, .btn-outline, .input {
-    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  }
-  html.dark .card:not(.modal-panel) { background: linear-gradient(135deg, rgba(148,163,255,.13), rgba(255,255,255,.055)); }
-  .mobile-app-header, .mobile-bottom-nav {
-    -webkit-backdrop-filter: blur(16px) saturate(160%) !important; backdrop-filter: blur(16px) saturate(160%) !important;
-  }
-  .app-main > * { animation-duration: .2s !important; }
+/* ---------- Phones & tablets: lightweight mode ----------
+   iPhones kill a page that runs out of graphics memory ("A problem repeatedly
+   occurred"). Live blur, blurred glows and endless animations each hold big
+   offscreen buffers, and fast scrolling re-draws them all. On touch screens the
+   look stays the same but everything is painted flat: no live blur, a painted
+   background glow instead of blurred circles, and no decorative loops. */
+@media (pointer: coarse), (max-width: 1023px) {
+  *, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  .ambient-orb, .ambient-grid { display: none !important; }
+  .brand-mark-image { filter: none !important; }
+  /* Decorative loops run once; spinners, skeletons and loaders keep moving. */
+  *:not(.animate-spin):not(.animate-pulse):not(.animate-ping):not([class*="skel"]):not([class*="spin"]):not([class*="loading"]):not(.boot-arc):not(.is-busy),
+  *::before, *::after { animation-iteration-count: 1 !important; }
+  /* Large decorative motion: off entirely on phones. */
+  .dash-hero-art span, .brand-mark-orbit, .brand-mark-image, .study-studio .study-welcome::after, .study-studio--focus::before, .study-focus-drift, .albums-empty-art span, .tetris-mini-card, .tetris-mini-card * { animation: none !important; }
+  .dash-hero-art span:nth-child(3), .loading-halo { filter: none !important; }
+  .app-main > * { animation: none !important; }
+  .card, .btn, .td-card, .tw-card { will-change: auto !important; }
+
+  /* Bars: nearly solid instead of frosted. */
+  .mobile-app-header, .mobile-bottom-nav { background: rgba(250, 250, 253, .97) !important; }
+  html.dark .mobile-app-header, html.dark .mobile-bottom-nav { background: linear-gradient(180deg, rgba(27, 29, 52, .98), rgba(15, 17, 28, .98)) !important; }
+  html.theme-paper .mobile-app-header, html.theme-paper .mobile-bottom-nav { background: rgba(246, 241, 230, .98) !important; }
+  html.theme-forest .mobile-app-header, html.theme-forest .mobile-bottom-nav { background: rgba(7, 18, 13, .98) !important; }
+  html.theme-sapphire .mobile-app-header, html.theme-sapphire .mobile-bottom-nav { background: rgba(8, 15, 29, .98) !important; }
+  html.theme-monochrome .mobile-app-header, html.theme-monochrome .mobile-bottom-nav { background: rgba(9, 9, 9, .98) !important; }
+  .mobile-drawer-panel { background: rgb(250, 250, 253) !important; }
+  html.dark .mobile-drawer-panel { background: rgb(15, 17, 28) !important; }
+  .modal-backdrop { background: rgba(2, 6, 23, .72) !important; }
+  html.dark .card:not(.modal-panel) { background: linear-gradient(135deg, rgba(148,163,255,.10), rgba(255,255,255,.04)); }
+}
+@media (pointer: coarse), (max-width: 1023px) {
+  /* No fixed full-screen background layer on phones: it forced everything above
+     it onto separate graphics layers. The glow is painted on the page itself. */
+  .app-ambient { display: none !important; }
+  html body { background-attachment: scroll !important; }
+  .page-header::before { filter: none !important; }
+  .fab::before, .fab::after, .fab-primary::before, .fab-primary::after { animation: none !important; }
 }
