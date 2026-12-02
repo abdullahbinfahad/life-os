@@ -8,6 +8,7 @@ import { toast } from './Toaster';
 import { playFeedback } from '../lib/sounds';
 import type { Horizon, Priority, ItemType } from '../lib/types';
 import { useLocation } from 'react-router-dom';
+import { requestPageAdd } from '../lib/pageAdd';
 
 /**
  * Quick add with smart syntax:
@@ -47,8 +48,9 @@ export default function QuickAdd() {
   const location = useLocation();
   const page = location.pathname;
   const quickKind = page === '/goals' ? 'goal' : page === '/projects' ? 'project' : page === '/habits' ? 'habit' : page === '/journal' ? 'journal' : page === '/albums' ? 'album' : page === '/today' ? 'today' : page === '/calendar' ? 'calendar' : 'library';
-  const canQuickAdd = !page.startsWith('/public') && !['/trash', '/settings', '/admin', '/insights', '/notifications', '/productivity'].includes(page);
-  const actionLabel = ({ goal: 'Add a goal', project: 'Create project', habit: 'Add habit', journal: 'New diary entry', album: 'Create album', today: 'Add to today', calendar: 'Add calendar entry', library: 'Add to your Life Library' } as const)[quickKind];
+  const canQuickAdd = !page.startsWith('/public') && !page.startsWith('/study') && !['/trash', '/settings', '/admin', '/insights', '/notifications', '/productivity', '/tetris'].includes(page);
+  const pageLabel = page === '/contacts' ? 'Add contact' : page === '/schedule' ? 'Add to schedule' : '';
+  const actionLabel = pageLabel || ({ goal: 'Add a goal', project: 'Create project', habit: 'Add habit', journal: 'New diary entry', album: 'Create album', today: 'Add to today', calendar: 'Add calendar entry', library: 'Add to your Life Library' } as const)[quickKind];
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [title, setTitle] = useState('');
@@ -72,6 +74,8 @@ export default function QuickAdd() {
 
   const openQuickAdd = () => {
     if (!canQuickAdd) return;
+    // Pages with their own editor (Contacts, Schedule, Diary…) claim the + button.
+    if (requestPageAdd()) return;
     if (quickKind === 'calendar') { setDueDate(today()); setScheduledTime(''); }
     setOpen(true);
   };

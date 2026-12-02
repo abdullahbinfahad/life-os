@@ -1,4 +1,4 @@
-const CACHE = 'life-circle-static-v6';
+const CACHE = 'life-circle-static-v7';
 const SHELL = new URL('./', self.location.href).href;
 
 self.addEventListener('install', (event) => {
@@ -31,7 +31,10 @@ self.addEventListener('fetch', (event) => {
       let cache;
       try { cache = await caches.open(CACHE); } catch { /* Continue with network when storage is unavailable. */ }
       try {
-        const response = await fetch(request);
+        // Always ask the server for the newest page (never a stale browser-cached copy
+        // that points at page files an update has removed — that showed a blank screen).
+        let response;
+        try { response = await fetch(request, { cache: 'no-cache' }); } catch (error) { if (navigator.onLine === false) throw error; response = await fetch(request); }
         // A query can contain OAuth codes or other transient credentials; never persist it.
         if (cache && response.ok && !url.search) {
           try { await cache.put(request, response.clone()); } catch { /* A cache quota must not block navigation. */ }

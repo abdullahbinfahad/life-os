@@ -1,25 +1,27 @@
 // One place for route importers so pages can be lazy-loaded *and* warmed up
 // before the user taps them (hover, touch, or idle time after first paint).
+import { withRetry } from './chunkRecovery';
+
 export const routeImporters = {
-  '/': () => import('../pages/Overview'),
-  '/today': () => import('../pages/Today'),
-  '/library': () => import('../pages/Library'),
-  '/goals': () => import('../pages/Goals'),
-  '/projects': () => import('../pages/Projects'),
-  '/productivity': () => import('../pages/Productivity'),
-  '/notifications': () => import('../pages/Notifications'),
-  '/calendar': () => import('../pages/Calendar'),
-  '/habits': () => import('../pages/Habits'),
-  '/insights': () => import('../pages/Insights'),
-  '/journal': () => import('../pages/Journal'),
-  '/albums': () => import('../pages/Albums'),
-  '/settings': () => import('../pages/Settings'),
-  '/trash': () => import('../pages/Trash'),
-  '/admin': () => import('../pages/AdminConsole'),
-  '/study': () => import('../pages/StudyStudio'),
-  '/contacts': () => import('../pages/Contacts'),
-  '/schedule': () => import('../pages/Schedule'),
-  '/public': () => import('../pages/PublicJournalIndex'),
+  '/': withRetry(() => import('../pages/Overview')),
+  '/today': withRetry(() => import('../pages/Today')),
+  '/library': withRetry(() => import('../pages/Library')),
+  '/goals': withRetry(() => import('../pages/Goals')),
+  '/projects': withRetry(() => import('../pages/Projects')),
+  '/productivity': withRetry(() => import('../pages/Productivity')),
+  '/notifications': withRetry(() => import('../pages/Notifications')),
+  '/calendar': withRetry(() => import('../pages/Calendar')),
+  '/habits': withRetry(() => import('../pages/Habits')),
+  '/insights': withRetry(() => import('../pages/Insights')),
+  '/journal': withRetry(() => import('../pages/Journal')),
+  '/albums': withRetry(() => import('../pages/Albums')),
+  '/settings': withRetry(() => import('../pages/Settings')),
+  '/trash': withRetry(() => import('../pages/Trash')),
+  '/admin': withRetry(() => import('../pages/AdminConsole')),
+  '/study': withRetry(() => import('../pages/StudyStudio')),
+  '/contacts': withRetry(() => import('../pages/Contacts')),
+  '/schedule': withRetry(() => import('../pages/Schedule')),
+  '/public': withRetry(() => import('../pages/PublicJournalIndex')),
 } as const;
 
 type RoutePath = keyof typeof routeImporters;

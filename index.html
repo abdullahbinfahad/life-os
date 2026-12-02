@@ -67,5 +67,26 @@
         if (t === 'forest') document.documentElement.classList.add('boot-forest'); } catch (e) {}
     </script>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      /* Safety net: if the app code never starts (bad network, or an old cached
+         page after an update), reload once; after that, offer a Reload button
+         instead of an endless loading screen. */
+      setTimeout(function () {
+        if (window.__lifeosBooted || !document.getElementById('boot')) return;
+        var key = 'lifeos:boot-reload-at', last = 0;
+        try { last = Number(sessionStorage.getItem(key) || 0); } catch (e) {}
+        if (Date.now() - last > 60000 && navigator.onLine !== false) {
+          try { sessionStorage.setItem(key, String(Date.now())); } catch (e) {}
+          location.reload(); return;
+        }
+        var boot = document.getElementById('boot');
+        if (!boot || boot.querySelector('button')) return;
+        var b = document.createElement('button');
+        b.textContent = navigator.onLine === false ? 'Offline — tap to retry' : 'Tap to reload';
+        b.style.cssText = 'position:relative;margin-top:.5rem;padding:.6rem 1.2rem;border:0;border-radius:999px;background:#6366f1;color:#fff;font:600 14px Inter,system-ui,sans-serif';
+        b.onclick = function () { location.reload(); };
+        boot.appendChild(b);
+      }, 12000);
+    </script>
   </body>
 </html>

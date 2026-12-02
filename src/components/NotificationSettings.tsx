@@ -32,24 +32,27 @@ export default function NotificationSettings({ onEnable }: { onEnable: (enabled:
   const ios = isIOS(); const installed = isStandalone(); const android = isAndroid();
   const time = (value: string, onChange: (value: string) => void, label: string) => <label className="ns-time"><span>{tr(label)}</span><input type="time" value={value} onChange={(event) => event.target.value && onChange(event.target.value)} /></label>;
 
-  return <section className="ns-card" aria-label={tr('Notification settings')}>
-    <div className="flex min-w-0 flex-wrap items-center gap-3">
-      <span className={cx('ns-big-icon', active && 'is-on')}>{active ? <BellRing size={20} /> : <BellOff size={20} />}</span>
+  const onCount = [prefs.digest, prefs.due, prefs.schedule, prefs.habits, prefs.contacts, prefs.team, prefs.badge, prefs.vibrate].filter(Boolean).length;
+  const status = active ? tr('On for this device') : perm === 'denied' ? tr('Blocked — allow it in browser settings') : ios && !installed ? tr('Add Life OS to Home Screen first') : tr('Off');
+
+  return <section className={cx('ns-card', active && 'is-active')} aria-label={tr('Notification settings')}>
+    <div className="ns-head">
+      <span className={cx('ns-big-icon', active && 'is-on')}>{active ? <BellRing size={18} /> : <BellOff size={18} />}</span>
       <div className="min-w-0 flex-1">
-        <p className="font-semibold">{tr(active ? 'Notifications are on' : 'Notifications are off')}</p>
-        <p className="text-xs muted">{active ? tr('Digest, due work, classes, habits and people — on this device.') : perm === 'denied' ? tr('Blocked in browser settings. Allow notifications for this site, then turn them on.') : ios && !installed ? tr('iPhone/iPad: add Life OS to your Home Screen first.') : tr('Get reminded even when you are in another app or tab.')}</p>
+        <p className="ns-title">{tr('Notifications')}</p>
+        <p className="ns-status">{status}</p>
       </div>
-      <div className="flex flex-wrap gap-2">
-        {active && <button type="button" className="btn-outline !min-h-10" onClick={() => void showAppNotification({ title: `🔔 ${tr('Test from Life OS')}`, body: tr('If you can see this, reminders will reach you here.'), tag: 'lifeos-test', url: '/notifications', reminderId: undefined }).then((ok) => setTestMsg(tr(ok ? 'Test sent — check your notifications.' : 'This device did not accept the test notification.')))}><Bell size={15} />{tr('Send test')}</button>}
-        <button type="button" className={active ? 'btn-ghost !min-h-10' : 'btn-primary !min-h-10'} onClick={() => onEnable(!active)}>{tr(active ? 'Turn off' : 'Turn on')}</button>
-      </div>
+      <Toggle on={active} onChange={(value) => onEnable(value)} label={tr(active ? 'Turn off notifications' : 'Turn on notifications')} />
+    </div>
+    <div className="ns-chips">
+      {active && <button type="button" className="ns-chip" onClick={() => void showAppNotification({ title: `🔔 ${tr('Test from Life OS')}`, body: tr('If you can see this, reminders will reach you here.'), tag: 'lifeos-test', url: '/notifications', reminderId: undefined }).then((ok) => setTestMsg(tr(ok ? 'Test sent — check your notifications.' : 'This device did not accept the test notification.')))}><Bell size={13} />{tr('Test')}</button>}
+      <button type="button" className={cx('ns-chip', open && 'is-open')} aria-expanded={open} onClick={() => setOpen((value) => !value)}><ListChecks size={13} />{tr('Alerts')} <span className="ns-chip-count">{onCount}/8</span><ChevronDown size={13} className={cx('transition-transform', open && 'rotate-180')} /></button>
     </div>
     {testMsg && <p className="mt-2 text-xs muted" role="status">{testMsg}</p>}
 
     {ios && !installed && <div className="ns-tip"><Smartphone size={16} /><p>{tr('On iPhone and iPad, Apple only allows notifications for apps on the Home Screen: tap')} <b>{tr('Share')}</b> → <b>{tr('Add to Home Screen')}</b>{tr(', open Life OS from there, then tap Turn on.')}</p></div>}
     {android && !installed && <div className="ns-tip"><Smartphone size={16} /><p>{tr('Tip: install Life OS (browser menu → Install app / Add to Home screen) so alerts show with the app icon and a badge count.')}</p></div>}
 
-    <button type="button" className="ns-more" aria-expanded={open} onClick={() => setOpen((value) => !value)}>{tr('Choose what to be notified about')}<ChevronDown size={15} className={cx('transition-transform', open && 'rotate-180')} /></button>
     {open && <div className="ns-list">
       <Row icon={<Sun size={16} />} title="Morning digest" hint="One calm summary of today: due work, classes, birthdays." on={prefs.digest} onChange={(digest) => set({ digest })}>{time(prefs.digestTime, (digestTime) => set({ digestTime }), 'At')}</Row>
       <Row icon={<ListChecks size={16} />} title="Due & overdue work" hint="Tasks, plans and goals due today, with a ✓ Mark done button." on={prefs.due} onChange={(due) => set({ due })} />
@@ -62,7 +65,7 @@ export default function NotificationSettings({ onEnable }: { onEnable: (enabled:
       <Row icon={<Moon size={16} />} title="Quiet hours" hint="No alerts during these hours (they wait until morning)." on={Boolean(prefs.quietStart && prefs.quietEnd && prefs.quietStart !== prefs.quietEnd)} onChange={(on) => set(on ? { quietStart: '22:30', quietEnd: '07:00' } : { quietStart: '00:00', quietEnd: '00:00' })}>{time(prefs.quietStart, (quietStart) => set({ quietStart }), 'From')}{time(prefs.quietEnd, (quietEnd) => set({ quietEnd }), 'To')}</Row>
       <Row icon={<BadgeCheck size={16} />} title="App icon badge" hint="Show how many things are due on the installed app's icon." on={prefs.badge} onChange={(badge) => set({ badge })} />
       <Row icon={<Vibrate size={16} />} title="Vibrate" hint="Short vibration on phones that support it." on={prefs.vibrate} onChange={(vibrate) => set({ vibrate })} />
+      <p className="ns-foot">{tr('Alerts arrive while Life OS is open or in the background. Fully closing the app pauses them.')}</p>
     </div>}
-    <p className="mt-3 text-[11px] leading-4 muted">{tr('Alerts are sent while Life OS is open or running in the background on this device. Closing the app completely pauses them until you open it again.')}</p>
   </section>;
 }

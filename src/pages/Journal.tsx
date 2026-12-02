@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { CountUp, Empty, Modal } from '../components/ui';
 import './Journal.css';
 import { useStore } from '../lib/store';
+import { usePageAdd } from '../lib/pageAdd';
 import type { JournalEntry } from '../lib/types';
 import { cx, fmtDate, toISODate, today, uid } from '../lib/utils';
 import { supabase } from '../lib/supabase';
@@ -87,6 +88,7 @@ export default function Journal() {
   }, [journal, user?.id]);
 
   const newEntry = (prompt?: string) => { setSel(null); setStatusMessage(''); setStatusTone('success'); setDraft({ id: uid(), date: today(), title: '', content: prompt ? prompt + '\n\n' : '', mood: 3, tags: [], visibility: 'private' }); };
+  usePageAdd(() => { newEntry(); requestAnimationFrame(() => document.querySelector<HTMLElement>('[data-journal-title]')?.focus()); });
   const publish = async (value: JournalEntry) => {
     if (!user || !supabase || value.visibility !== 'public' || !value.id) return false;
     const slug = `${user.id.slice(0, 8)}-${value.id}`;
@@ -276,7 +278,7 @@ export default function Journal() {
                 </button>
                   {entry && !draft && <button className="btn-ghost ml-auto text-rose-500" title={tr('Delete entry?')} aria-label={tr('Delete entry?')} onClick={() => setDeleteReview(entry)}><Trash2 size={15} /></button>}
               </div>
-              <input className="mb-3 w-full bg-transparent text-2xl font-bold outline-none placeholder:text-slate-400" placeholder={tr("Title…")} value={current.title} onChange={(e) => edit({ title: e.target.value })} />
+              <input data-journal-title className="mb-3 w-full bg-transparent text-2xl font-bold outline-none placeholder:text-slate-400" placeholder={tr("Title…")} value={current.title} onChange={(e) => edit({ title: e.target.value })} />
               <textarea aria-label={tr('Diary entry text')} className="min-h-[340px] w-full resize-y bg-transparent leading-relaxed outline-none placeholder:text-slate-400" placeholder={tr("Write freely…")} value={current.content} onChange={(e) => edit({ content: e.target.value })} />
               <div className="mt-1 flex items-center justify-end gap-1.5 text-xs muted"><Hash size={13}/>{wordCount} {tr('words')} <span aria-hidden="true">·</span>{(current.content ?? '').length} {tr('characters')}</div>
               <input className="input mt-3" placeholder={tr("Tags, comma separated")} value={(current.tags ?? []).join(', ')} onChange={(e) => edit({ tags: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />

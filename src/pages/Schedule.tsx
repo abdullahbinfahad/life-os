@@ -3,6 +3,7 @@ import { Bell, BellOff, BookOpen, CalendarDays, CalendarPlus, Check, ChevronLeft
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store';
+import { usePageAdd } from '../lib/pageAdd';
 import { addDays, cx, localeForLanguage, today, uid } from '../lib/utils';
 import {
   ALERT_OPTIONS, CAL_COLORS, KINDS, academicWeek, courseKey, coursesOf, dayStart, defaultTermStart, expand, fmtTime, localDayKey, manualEvent, parseIcs, ruleText,
@@ -160,6 +161,7 @@ export default function Schedule() {
   const [occOpen, setOccOpen] = useState<Occurrence | null>(null);
   const [dragOver, setDragOver] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  usePageAdd(() => { if (schedules.length) setPlanning({ date: day }); else setManual(true); });
   const { data: weather } = useWeather();
   useEffect(() => { try { localStorage.setItem('lifeos:schedule-view', view); } catch { /* ignore */ } }, [view]);
   useEffect(() => { if (!notice) return; const timer = setTimeout(() => setNotice(''), 3200); return () => clearTimeout(timer); }, [notice]);

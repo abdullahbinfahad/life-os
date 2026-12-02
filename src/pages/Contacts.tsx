@@ -3,6 +3,7 @@ import { ArrowLeft, AtSign, Briefcase, Building2, Cake, Calendar, Check, Chevron
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store';
+import { usePageAdd } from '../lib/pageAdd';
 import type { Contact, ContactField, ContactGroup, ContactInteraction, SocialPlatform } from '../lib/types';
 import { addDays, cx, localeForLanguage, today, uid } from '../lib/utils';
 import {
@@ -352,6 +353,7 @@ export default function Contacts() {
   const [tag, setTag] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>(() => { try { return (localStorage.getItem('lifeos:contacts-sort') as Sort) || 'name'; } catch { return 'name'; } });
   const [editor, setEditor] = useState<Draft | null>(null);
+  usePageAdd(() => setEditor(blankDraft()));
   const [menu, setMenu] = useState(false);
   const [notice, setNotice] = useState('');
   const importRef = useRef<HTMLInputElement>(null);

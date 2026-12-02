@@ -8,9 +8,11 @@ import { cloudEnabled } from './lib/supabase';
 import { useStore } from './lib/store';
 import { preloadAppLanguage, type AppLanguage } from './lib/locales';
 import { routeImporters } from './lib/routeModules';
+import { withRetry } from './lib/chunkRecovery';
+import ErrorBoundary from './components/ErrorBoundary';
 
-const AuthPage = lazy(() => import('./pages/Auth'));
-const SetNewPassword = lazy(() => import('./pages/Auth').then((module) => ({ default: module.SetNewPassword })));
+const AuthPage = lazy(withRetry(() => import('./pages/Auth')));
+const SetNewPassword = lazy(() => withRetry(() => import('./pages/Auth'))().then((module) => ({ default: module.SetNewPassword })));
 const Albums = lazy(routeImporters['/albums']);
 const AdminConsole = lazy(routeImporters['/admin']);
 const Calendar = lazy(routeImporters['/calendar']);
@@ -23,16 +25,16 @@ const Overview = lazy(routeImporters['/']);
 const Projects = lazy(routeImporters['/projects']);
 const Productivity = lazy(routeImporters['/productivity']);
 const Notifications = lazy(routeImporters['/notifications']);
-const PublicJournal = lazy(() => import('./pages/PublicJournal'));
+const PublicJournal = lazy(withRetry(() => import('./pages/PublicJournal')));
 const PublicJournalIndex = lazy(routeImporters['/public']);
-const PublicProduct = lazy(() => import('./pages/PublicProduct'));
+const PublicProduct = lazy(withRetry(() => import('./pages/PublicProduct')));
 const Settings = lazy(routeImporters['/settings']);
 const Trash = lazy(routeImporters['/trash']);
 const Today = lazy(routeImporters['/today']);
 const StudyStudio = lazy(routeImporters['/study']);
 const Contacts = lazy(routeImporters['/contacts']);
 const Schedule = lazy(routeImporters['/schedule']);
-const Tetris = lazy(() => import('./pages/Tetris'));
+const Tetris = lazy(withRetry(() => import('./pages/Tetris')));
 
 function LoadingStage({ message, fullscreen = false }: { message: string; fullscreen?: boolean }) {
   return <div className={`loading-stage ${fullscreen ? 'loading-stage-full' : 'loading-stage-route'}`} role="status" aria-live="polite">
@@ -131,7 +133,7 @@ export default function App() {
   const direct = rawPath.match(/^(.*?)(\/(?:about(?:\/.*)?|public(?:\/.*)?|study(?:\/.*)?))$/);
   if (direct) {
     const routes = <Routes><Route path="/about" element={<PublicProduct />} /><Route path="/about/" element={<PublicProduct />} /><Route path="*" element={<RouteContent key={language} />} /></Routes>;
-    return <BrowserRouter basename={direct[1] || undefined}>{routes}</BrowserRouter>;
+    return <ErrorBoundary scope="app"><BrowserRouter basename={direct[1] || undefined}>{routes}</BrowserRouter></ErrorBoundary>;
   }
-  return <HashRouter><RouteContent key={language} /></HashRouter>;
+  return <ErrorBoundary scope="app"><HashRouter><RouteContent key={language} /></HashRouter></ErrorBoundary>;
 }

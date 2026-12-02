@@ -6,6 +6,8 @@ import { useStore } from '../lib/store';
 import { badgeText, useNavBadges } from '../lib/navBadges';
 import { cx, today, uid } from '../lib/utils';
 import QuickAdd from './QuickAdd';
+import ErrorBoundary from './ErrorBoundary';
+import { withRetry } from '../lib/chunkRecovery';
 import type { PlannerProposal } from './PlanningAssistant';
 import { prefetchLikelyRoutes, prefetchRoute } from '../lib/routeModules';
 import { installDelight } from '../lib/delight';
@@ -20,10 +22,10 @@ import { useOwnerAdmin } from '../lib/admin';
 import { playFeedback } from '../lib/sounds';
 import { DEFAULT_NAVIGATION, NAVIGATION_ICONS, normalizeNavigationItems, upgradeLegacyDefaultNavigation, type NavigationItem } from '../lib/navigation';
 import { StudyFocusWidget } from './study/StudyFocusWidget';
-const PlanningAssistant = lazy(() => import('./PlanningAssistant'));
-const CommandPalette = lazy(() => import('./CommandPalette'));
-const SharedMessageAlerts = lazy(() => import('./SharedMessageAlerts'));
-const NotificationEngine = lazy(() => import('./NotificationEngine'));
+const PlanningAssistant = lazy(withRetry(() => import('./PlanningAssistant')));
+const CommandPalette = lazy(withRetry(() => import('./CommandPalette')));
+const SharedMessageAlerts = lazy(withRetry(() => import('./SharedMessageAlerts')));
+const NotificationEngine = lazy(withRetry(() => import('./NotificationEngine')));
 
 function AccountBox() {
   const { user, sync, syncError, guest, setGuest } = useAuth();
@@ -243,7 +245,7 @@ export default function Layout({ children }: { children: ReactNode }) {
   if (loc.pathname === '/tetris') {
     return (
       <div className="min-h-screen">
-        <Suspense fallback={<RouteSkeleton />}>{children}</Suspense>
+        <ErrorBoundary scope="page" resetKey={loc.pathname}><Suspense fallback={<RouteSkeleton />}>{children}</Suspense></ErrorBoundary>
         <Toaster />
       </div>
     );
@@ -271,19 +273,19 @@ export default function Layout({ children }: { children: ReactNode }) {
           <button type="button" className="btn-ghost ml-auto !p-2" aria-label={tr('Search')} title={tr('Search')} onClick={() => setPalette(true)}><Search size={18} /></button>
         </header>
         <div className="mobile-header-spacer lg:hidden" aria-hidden="true" />
-        <div className="app-main mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10"><div key={pageKey} className="page-enter"><Suspense fallback={<RouteSkeleton />}>{children}</Suspense></div></div>
+        <div className="app-main mx-auto max-w-7xl px-4 py-6 md:px-8 md:py-10"><div key={pageKey} className="page-enter"><ErrorBoundary scope="page" resetKey={loc.pathname}><Suspense fallback={<RouteSkeleton />}>{children}</Suspense></ErrorBoundary></div></div>
       </div>
       <nav className="mobile-bottom-nav lg:hidden" aria-label={tr("Primary navigation")}>
         <span className="nav-pill" aria-hidden="true" style={{ transform: `translateX(${Math.max(bottomNavActive, 0) * 100}%)`, opacity: bottomNavActive < 0 ? 0 : 1 }} />
         {bottomNavItems.map(({ to, label, icon }) => { const Icon = NAVIGATION_ICONS[icon]; const defaultLabel = DEFAULT_NAVIGATION.find((item) => item.to === to)?.label; const display = to === '/journal' ? tr('Diary') : label === defaultLabel ? tr(label) : label; return <NavLink key={to} to={to} end={to === '/'} aria-label={to === '/journal' ? tr('Personal Diary') : display} onTouchStart={() => prefetchRoute(to)} onPointerEnter={() => prefetchRoute(to)} className={({ isActive }) => cx('group flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[9px] font-medium', isActive ? 'text-indigo-700 dark:text-indigo-300' : 'muted')}><span className="relative"><Icon className="nav-icon" size={18} />{badges[to] && <span className={cx('nav-badge nav-badge-dot', badges[to].tone === 'alert' && 'is-alert')} aria-hidden="true">{badgeText(badges[to].count)}</span>}</span><span className="max-w-full truncate">{to === '/' ? tr('Home') : display}</span></NavLink>; })}
       </nav>
-      <Suspense fallback={null}>{canShowPlanner && <PlanningAssistant onAddItems={addPlannedItems} />}</Suspense>
+      <ErrorBoundary scope="quiet"><Suspense fallback={null}>{canShowPlanner && <PlanningAssistant onAddItems={addPlannedItems} />}</Suspense></ErrorBoundary>
       <QuickAdd />
       {!isPublicPage && <StudyFocusWidget />}
-      <Suspense fallback={null}>{paletteLoaded && <CommandPalette open={palette} onClose={() => setPalette(false)} navigation={navItems} />}</Suspense>
+      <ErrorBoundary scope="quiet"><Suspense fallback={null}>{paletteLoaded && <CommandPalette open={palette} onClose={() => setPalette(false)} navigation={navItems} />}</Suspense></ErrorBoundary>
       <Toaster />
-      <Suspense fallback={null}><SharedMessageAlerts /></Suspense>
-      <Suspense fallback={null}><NotificationEngine /></Suspense>
+      <ErrorBoundary scope="quiet"><Suspense fallback={null}><SharedMessageAlerts /></Suspense></ErrorBoundary>
+      <ErrorBoundary scope="quiet"><Suspense fallback={null}><NotificationEngine /></Suspense></ErrorBoundary>
     </div>
   );
 }

@@ -29,6 +29,7 @@ export default function Notifications() {
     ...sharedTasks.map((task) => ({ id: `shared-task:${task.id}`, kind: 'shared-task' as const, title: task.title, dueDate: task.due_date ?? undefined, route: '/projects', overdue: Boolean(task.due_date && task.due_date < today()), sharedTaskId: task.id, detail: `${task.project_title} · ${tr('Shared project')}` })),
   ], [state.items, state.goals, state.projects, state.habits, state.contacts, sharedTasks]);
   const [permissionMessage, setPermissionMessage] = useState('');
+  useEffect(() => { if (!permissionMessage) return; const timer = setTimeout(() => setPermissionMessage(''), 4000); return () => clearTimeout(timer); }, [permissionMessage]);
   const todayKey = today();
 
   useEffect(() => {

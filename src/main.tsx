@@ -5,8 +5,12 @@ import './index.css';
 import './lib/themes.css';
 import './styles/motion.css';
 import { initAuth } from './lib/auth';
+import { reloadForNewVersion } from './lib/chunkRecovery';
 
 document.documentElement.classList.add('js-enabled');
+(window as Window & { __lifeosBooted?: boolean }).__lifeosBooted = true;
+// Vite reports a page file that vanished after an update; reload once for the new version.
+window.addEventListener('vite:preloadError', (event) => { if (navigator.onLine !== false && reloadForNewVersion()) event.preventDefault(); });
 initAuth();
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

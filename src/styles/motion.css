@@ -664,3 +664,23 @@ html.dark .nav-badge-dot { --nav-badge-ring: #0b0d12; background: #6366f1; color
 html.dark .sidebar-link .nav-badge { background: rgba(165, 180, 252, .18) !important; color: #e0e7ff !important; }
 html .sidebar-link .nav-badge.is-alert, html .mobile-bottom-nav .nav-badge.is-alert, html.dark .sidebar-link .nav-badge.is-alert { background: #f43f5e !important; color: #fff !important; }
 .mobile-bottom-nav .nav-badge-dot:not(.is-alert) { background: #6366f1 !important; color: #fff !important; }
+
+/* ---------- Phones & tablets: smooth scrolling ----------
+   A frosted blur on every card made the phone re-blur the whole screen on each
+   scroll frame — worse while the background glow was moving. On touch screens the
+   glow stays still and cards keep their tint without the live blur. The header,
+   bottom bar and dialogs keep a lighter blur. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .ambient-orb, .ambient-orb-3, html.theme-forest .ambient-orb { animation: none !important; }
+  .card:not(.modal-panel), html .card:not(.modal-panel), html.dark .card:not(.modal-panel),
+  html.theme-paper .card:not(.modal-panel), html.theme-forest .card:not(.modal-panel),
+  html.theme-sapphire .card:not(.modal-panel), html.theme-monochrome .card:not(.modal-panel),
+  .btn-ghost, .btn-outline, .input {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  }
+  html.dark .card:not(.modal-panel) { background: linear-gradient(135deg, rgba(148,163,255,.13), rgba(255,255,255,.055)); }
+  .mobile-app-header, .mobile-bottom-nav {
+    -webkit-backdrop-filter: blur(16px) saturate(160%) !important; backdrop-filter: blur(16px) saturate(160%) !important;
+  }
+  .app-main > * { animation-duration: .2s !important; }
+}
