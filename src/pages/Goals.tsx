@@ -3,11 +3,12 @@ import { useDragSensors } from '../lib/dnd';
 import { DndContext, closestCenter, pointerWithin, type CollisionDetection, type DragEndEvent, type DragOverEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy, rectSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { CalendarDays, Check, CheckCircle2, Circle, Pencil, Plus, Target, Trash2, X } from 'lucide-react';
+import { CalendarDays, Check, Share2, CheckCircle2, Circle, Pencil, Plus, Target, Trash2, X } from 'lucide-react';
 import { dragHaptic } from '../lib/dnd';
 import type { Milestone } from '../lib/types';
 import { useState } from 'react';
 import { CatBadge, Empty, Modal, PageHeader, Progress, Ring } from '../components/ui';
+import { openShareCard } from '../lib/share';
 import { useCategoryMap, useStore } from '../lib/store';
 import type { Goal } from '../lib/types';
 import { cx, daysBetween, fmtDate, pct, today, uid } from '../lib/utils';
@@ -204,6 +205,7 @@ export default function Goals() {
                   </div>
                 )}
                 <div className="mt-3 flex justify-end gap-1">
+                  <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => openShareCard({ kind: g.status === 'done' ? tr('Goal achieved') : tr('Goal'), emoji: g.status === 'done' ? '🎯' : c?.icon || '🎯', theme: g.status === 'done' ? 'midnight' : 'aurora', title: g.title, subtitle: g.description || undefined, progress: p, progressLabel: g.milestones.length ? `${g.milestones.filter((m) => m.done).length}/${g.milestones.length} ${tr('milestones done')}` : tr('complete'), items: g.milestones.map((m) => ({ text: m.title, done: m.done })) })}><Share2 size={13} />{tr("Share")}</button>
                   <button className="btn-ghost !px-2 !py-1 text-xs" onClick={() => setEdit(g)}>{tr("Edit")}</button>
                   <button className="btn-ghost !px-2 !py-1 text-xs text-rose-500" onClick={() => confirm('Delete goal?') && deleteGoal(g.id)}>{tr("Delete")}</button>
                 </div>

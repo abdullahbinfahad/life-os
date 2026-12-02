@@ -440,14 +440,13 @@ export default function Settings() {
           <Section id="privacy" title="Privacy & security" icon={ShieldCheck} hint="Where your data lives and who can see it.">
             <div className="st-safe">
               <span className="st-safe-icon"><ShieldCheck size={22} /></span>
-              <div className="min-w-0"><p className="font-semibold">{tr(cloudEnabled ? 'Your data is encrypted and private' : 'Your data stays on this device')}</p><p className="text-xs muted">{tr(cloudEnabled ? 'Protected on the way, protected in storage, and visible only to your account.' : 'Nothing is uploaded anywhere. Export a backup regularly.')}</p></div>
+              <div className="min-w-0"><p className="font-semibold">{tr(cloudEnabled ? 'Your data is encrypted and private' : 'Your data stays on this device')}</p><p className="text-xs muted">{tr(cloudEnabled ? 'Encrypted on the way, encrypted in storage, and locked to your account.' : 'Nothing is uploaded anywhere. Export a backup regularly.')}</p></div>
             </div>
             <ul className="st-facts">
               <li><Lock size={15} /><span><b>{tr('Encrypted on the way')}</b> — {tr('everything Life OS sends or receives travels over secure HTTPS (TLS 1.2+).')}</span></li>
               <li><Database size={15} /><span><b>{tr('Encrypted in storage')}</b> — {cloudEnabled ? tr('your cloud data, backups and photos are stored with AES-256 encryption.') : tr('in this version your data stays only in this browser. Export a backup regularly.')}</span></li>
-              <li><ShieldCheck size={15} /><span><b>{tr('Only you can see it')}</b> — {user && cloudEnabled ? tr('row-level security locks every record to your account; other users can never read or change your data.') : tr('sign in to keep your data in your own locked cloud account.')}</span></li>
+              <li><ShieldCheck size={15} /><span><b>{tr('Locked to your account')}</b> — {user && cloudEnabled ? tr('row-level security locks every record to your account; other users can never read or change your data.') : tr('sign in to keep your data in your own locked cloud account.')}</span></li>
               <li><ImagePlus size={15} /><span><b>{tr('Private photos')}</b> — {tr('kept in a private bucket and opened only with short-lived secure links.')}</span></li>
-              <li><Eye size={15} /><span><b>{tr('Owner access')}</b> — {tr('only the verified Life OS owner can open account records, and only for support and keeping the service running.')}</span></li>
               <li><AlertTriangle size={15} /><span><b>{tr('Keep secrets out')}</b> — {tr('don’t save passwords, card numbers or ID numbers here, and lock your phone: a copy is kept on this device for offline use.')}</span></li>
             </ul>
             <div className="st-danger">

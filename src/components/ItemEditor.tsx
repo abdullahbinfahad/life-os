@@ -1,7 +1,8 @@
 import { translate as tr } from '../lib/locales';
-import { CheckSquare, Copy, ExternalLink, Plus, Square, Star, Sunrise, Trash2, X } from 'lucide-react';
+import { CheckSquare, Copy, Share2, ExternalLink, Plus, Square, Star, Sunrise, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../lib/store';
+import { openShareCard } from '../lib/share';
 import type { LifeItem } from '../lib/types';
 import { addDays, cx, fmtDate, today, uid } from '../lib/utils';
 import { toast } from './Toaster';
@@ -186,6 +187,7 @@ export default function ItemEditor({ item, onClose }: { item: LifeItem | null; o
         <div className="flex gap-2">
           <button className="btn-ghost text-rose-500" onClick={remove}><Trash2 size={15} /> {tr("Delete")}</button>
           <button className="btn-ghost" onClick={() => { duplicateItems([d.id]); onClose(); toast('Item duplicated'); }}><Copy size={15} /> {tr("Duplicate")}</button>
+          <button className="btn-ghost" onClick={() => openShareCard({ kind: d.status === 'done' ? tr('Done') : tr((TYPE_META[d.type] ?? 'Plan').replace(/^\S+\s/, '').replace('Other', 'Plan')), emoji: d.status === 'done' ? '✅' : (TYPE_META[d.type] ?? '✨').split(' ')[0].replace('•', '✨'), theme: d.status === 'done' ? 'emerald' : 'aurora', title: d.title, subtitle: d.dueDate ? `${tr('Due')} ${fmtDate(d.dueDate)}` : undefined, text: d.notes?.trim() || undefined, progress: d.checklist?.length ? Math.round((d.checklist.filter((c) => c.done).length / d.checklist.length) * 100) : undefined, progressLabel: d.checklist?.length ? tr('of the checklist done') : undefined, items: d.checklist?.map((c) => ({ text: c.title, done: c.done })) })}><Share2 size={15} /> {tr("Share")}</button>
         </div>
         <div className="flex gap-2"><button className="btn-ghost" onClick={close}>{tr("Cancel")}</button><button className="btn-primary" onClick={save}>{tr("Save")}<kbd className="text-[10px] opacity-70">⌘↵</kbd></button></div>
       </div>

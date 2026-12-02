@@ -1,5 +1,5 @@
 import { translate as tr } from '../../../lib/locales';
-import { ArrowDown, AtSign, Check, CheckCheck, ClipboardList, Clock, Copy, EyeOff, Hash, MoreHorizontal, Pencil, SendHorizontal, X } from 'lucide-react';
+import { ArrowDown, Lock, AtSign, Check, CheckCheck, ClipboardList, Clock, Copy, EyeOff, Hash, MoreHorizontal, Pencil, SendHorizontal, X } from 'lucide-react';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cx, localeForLanguage } from '../../../lib/utils';
 import type { SharedComment, SharedCommentReceipt, SharedMember, SharedTask } from '../../../lib/sharedProjects';
@@ -123,9 +123,10 @@ export default function TeamChat({ messages, members, currentUserId, tasks, lang
   return <section className="tw-chat card" style={fitHeight ? { height: fitHeight } : undefined} aria-label={tr('Project discussion')}>
     <header className="tw-chat-head">
       <AvatarStack ids={members.map((member) => member.user_id)} members={members} currentUserId={currentUserId} max={4} size={26} />
-      <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{tr('Team chat')}</p><p className="truncate text-xs muted">{members.map((member) => memberLabel(member.user_id, members, currentUserId)).join(', ')}</p></div>
+      <div className="min-w-0 flex-1"><p className="flex items-center gap-1.5 truncate text-sm font-semibold">{tr('Team chat')}<span className="tw-crypt-badge" title={tr('Messages are encrypted in transit and in storage.')}><Lock size={10} />{tr('Encrypted')}</span></p><p className="truncate text-xs muted">{members.map((member) => memberLabel(member.user_id, members, currentUserId)).join(', ')}</p></div>
     </header>
     <div ref={scroller} className="tw-chat-scroll" onScroll={onScroll} aria-live="polite">
+      {<div className="tw-crypt"><Lock size={12} /><span>{tr('Messages are encrypted in transit and in storage. Only members of this project can read them.')}</span></div>}
       {hasMore && <div className="flex justify-center py-2"><button type="button" className="tw-chip" disabled={loading} onClick={() => { if (scroller.current) prevHeight.current = scroller.current.scrollHeight; onLoadOlder(); }}>{loading ? tr('Loading…') : tr('Load older messages')}</button></div>}
       {loading && !ordered.length && <div className="tw-chat-skeleton">{[0, 1, 2].map((index) => <span key={index} className={cx(index === 1 && 'is-own')} />)}</div>}
       {!loading && !ordered.length && <div className="tw-chat-empty"><span>💬</span><p className="font-semibold">{tr('Start the conversation')}</p><p className="text-sm muted">{tr('Share an update, ask a question or @mention a teammate.')}</p></div>}

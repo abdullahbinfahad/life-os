@@ -3,10 +3,11 @@ import { useDragSensors } from '../lib/dnd';
 import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Archive, CheckCircle2, Circle, Flame, Pencil, Plus, Repeat, Trash2, Trophy } from 'lucide-react';
+import { Archive, Share2, CheckCircle2, Circle, Flame, Pencil, Plus, Repeat, Trash2, Trophy } from 'lucide-react';
 import { useState } from 'react';
 import { CatBadge, Empty, Modal, PageHeader } from '../components/ui';
 import { useCategoryMap, useStore } from '../lib/store';
+import { openShareCard } from '../lib/share';
 import type { Habit } from '../lib/types';
 import { addDays, bestStreak, cx, pct, streak, today, weekCount } from '../lib/utils';
 
@@ -51,6 +52,12 @@ export default function Habits() {
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<HabitForm>(blankForm);
   const [showArchived, setShowArchived] = useState(false);
+  const shareHabit = (h: (typeof habits)[number]) => openShareCard({
+    kind: tr('Habit'), emoji: catMap[h.categoryId]?.icon || '🔥', theme: 'sunset', title: h.title, subtitle: h.why || undefined,
+    stats: h.frequency === 'daily'
+      ? [{ label: tr('Day streak'), value: `🔥 ${streak(h.log)}` }, { label: tr('Best streak'), value: bestStreak(h.log) }, { label: tr('Consistency'), value: `${adherence(h)}%` }, { label: tr('Check-ins'), value: h.log.length }]
+      : [{ label: tr('This week'), value: `${weekCount(h.log, t, settings.weekStartsMonday)}/${h.targetPerWeek}` }, { label: tr('Consistency'), value: `${adherence(h)}%` }, { label: tr('Check-ins'), value: h.log.length }],
+  });
   const t = today();
   const week = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6));
   const heat = Array.from({ length: 84 }, (_, i) => addDays(t, i - 83));
@@ -134,6 +141,7 @@ export default function Habits() {
                     <span className="mt-1 flex flex-wrap items-center gap-1.5"><CatBadge cat={catMap[h.categoryId]} /><span className="chip bg-slate-100 text-slate-700 dark:bg-white/[.06] dark:text-slate-300">{h.frequency === 'daily' ? 'Daily' : `${h.targetPerWeek}× / week`}</span></span>
                   </button>
                   <div className="flex shrink-0 gap-1">
+                    <button className="btn-ghost !p-2" title={tr("Share")} aria-label={`${tr('Share')} ${h.title}`} onClick={() => shareHabit(h)}><Share2 size={15} /></button>
                     <button className="btn-ghost !p-2" title={tr("Edit habit")} aria-label={`Edit ${h.title}`} onClick={() => openEdit(h)}><Pencil size={15} /></button>
                     <button className="btn-ghost !p-2" title={showArchived ? 'Restore habit' : 'Archive habit'} aria-label={showArchived ? 'Restore habit' : 'Archive habit'} onClick={() => updateHabit(h.id, { archived: !h.archived })}><Archive size={15} /></button>
                     <button className="btn-ghost !p-2 text-rose-500" title={tr("Move habit to Trash")} aria-label={tr("Move habit to Trash")} onClick={() => remove(h)}><Trash2 size={15} /></button>
@@ -182,7 +190,7 @@ export default function Habits() {
                   {week.map((d) => { const logged = h.log.includes(d); return <td key={d} className="px-1 py-2 text-center"><button onClick={() => toggleHabit(h.id, d)} aria-label={`${logged ? 'Uncheck' : 'Check'} ${h.title} for ${d}`} className={cx('h-8 w-8 rounded-lg transition', logged ? 'shadow-md' : 'bg-slate-100 hover:bg-slate-200 dark:bg-white/[.05] dark:hover:bg-white/10')} style={logged ? { background: catMap[h.categoryId]?.color ?? '#22c55e' } : {}}>{logged && <span className="text-white">✓</span>}</button></td>; })}
                   <td className="p-2 text-center">{h.frequency === 'daily' ? <span className="inline-flex items-center gap-1 font-semibold text-orange-500"><Flame size={14} />{streak(h.log)}</span> : <span className="font-semibold text-indigo-600 dark:text-indigo-300">{weekCount(h.log, t, settings.weekStartsMonday)}/{h.targetPerWeek}</span>}</td>
                   <td className="p-2 text-center text-xs muted">{h.frequency === 'daily' ? bestStreak(h.log) : 'weekly goal'}</td><td className="p-2 text-center text-xs font-semibold">{adherence(h)}%</td>
-                  <td className="p-2"><div className="flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"><button className="btn-ghost !p-1.5" title={tr("Edit")} onClick={() => openEdit(h)}><Pencil size={14} /></button><button className="btn-ghost !p-1.5" title={showArchived ? 'Restore' : 'Archive'} onClick={() => updateHabit(h.id, { archived: !h.archived })}><Archive size={14} /></button><button className="btn-ghost !p-1.5 text-rose-500" title={tr("Move to Trash")} onClick={() => remove(h)}><Trash2 size={14} /></button></div></td>
+                  <td className="p-2"><div className="flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100"><button className="btn-ghost !p-1.5" title={tr("Share")} onClick={() => shareHabit(h)}><Share2 size={14} /></button><button className="btn-ghost !p-1.5" title={tr("Edit")} onClick={() => openEdit(h)}><Pencil size={14} /></button><button className="btn-ghost !p-1.5" title={showArchived ? 'Restore' : 'Archive'} onClick={() => updateHabit(h.id, { archived: !h.archived })}><Archive size={14} /></button><button className="btn-ghost !p-1.5 text-rose-500" title={tr("Move to Trash")} onClick={() => remove(h)}><Trash2 size={14} /></button></div></td>
                 </SortableHabitRow>)}</SortableContext></tbody>
               </table>
             </div>

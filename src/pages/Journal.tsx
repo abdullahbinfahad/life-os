@@ -1,5 +1,5 @@
 import { translate as tr } from '../lib/locales';
-import { ArrowLeft, BookOpen, CalendarDays, Flame, Globe2, Hash, Lock, PenLine, Plus, Search, Smile, Sparkles, Trash2, X } from 'lucide-react';
+import { ArrowLeft, Share2, BookOpen, CalendarDays, Flame, Globe2, Hash, Lock, PenLine, Plus, Search, Smile, Sparkles, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useDragSensors } from '../lib/dnd';
 import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
@@ -9,6 +9,7 @@ import { Link } from 'react-router-dom';
 import { CountUp, Empty, Modal } from '../components/ui';
 import './Journal.css';
 import { useStore } from '../lib/store';
+import { openShareCard } from '../lib/share';
 import { usePageAdd } from '../lib/pageAdd';
 import type { JournalEntry } from '../lib/types';
 import { cx, fmtDate, toISODate, today, uid } from '../lib/utils';
@@ -276,7 +277,8 @@ export default function Journal() {
                 <button className={cx('btn-outline ml-auto !py-1.5', current.visibility === 'public' && '!border-emerald-400 text-emerald-500')} onClick={() => edit({ visibility: current.visibility === 'public' ? 'private' : 'public' })} title={tr("Public journals can be published to your public journal page")}>
                   {current.visibility === 'public' ? <Globe2 size={15} /> : <Lock size={15} />} {current.visibility === 'public' ? 'Public' : 'Private'}
                 </button>
-                  {entry && !draft && <button className="btn-ghost ml-auto text-rose-500" title={tr('Delete entry?')} aria-label={tr('Delete entry?')} onClick={() => setDeleteReview(entry)}><Trash2 size={15} /></button>}
+                  {(current.content ?? '').trim() && <button className="btn-ghost ml-auto" title={tr('Share as a card')} aria-label={tr('Share as a card')} onClick={() => openShareCard({ kind: tr('Diary'), emoji: MOODS[(current.mood ?? 3) - 1], theme: 'paper', title: current.title || tr('A page from my diary'), subtitle: new Date(`${current.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }), text: (current.content ?? '').trim() })}><Share2 size={15} /></button>}
+                  {entry && !draft && <button className="btn-ghost text-rose-500" title={tr('Delete entry?')} aria-label={tr('Delete entry?')} onClick={() => setDeleteReview(entry)}><Trash2 size={15} /></button>}
               </div>
               <input data-journal-title className="mb-3 w-full bg-transparent text-2xl font-bold outline-none placeholder:text-slate-400" placeholder={tr("Title…")} value={current.title} onChange={(e) => edit({ title: e.target.value })} />
               <textarea aria-label={tr('Diary entry text')} className="min-h-[340px] w-full resize-y bg-transparent leading-relaxed outline-none placeholder:text-slate-400" placeholder={tr("Write freely…")} value={current.content} onChange={(e) => edit({ content: e.target.value })} />

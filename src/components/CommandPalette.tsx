@@ -1,3 +1,4 @@
+import { openShareCard } from '../lib/share';
 import { translate as tr } from '../lib/locales';
 import { Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -18,6 +19,7 @@ export default function CommandPalette({ open, onClose, navigation = DEFAULT_NAV
     const lq = q.toLowerCase();
     const r: { label: string; sub: string; go: () => void }[] = [];
     r.push({ label: 'Quick add item…', sub: 'Action', go: () => window.dispatchEvent(new Event('lifeos:quickadd')) });
+    r.push({ label: 'Create a share card…', sub: 'Action', go: () => openShareCard({ kind: 'Note', emoji: '✨', title: 'A thought worth sharing', text: '', edit: true }) });
     navigation.filter((item) => item.visible).forEach((n) => r.push({ label: tr(n.label), sub: navigationDescription(n.to), go: () => nav(n.to) }));
     if (lq) {
       items.filter((i) => i.title.toLowerCase().includes(lq)).slice(0, 8).forEach((i) => r.push({ label: i.title, sub: 'Library item', go: () => nav(`/library?q=${encodeURIComponent(i.title)}`) }));

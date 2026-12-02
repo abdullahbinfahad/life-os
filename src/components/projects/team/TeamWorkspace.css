@@ -391,3 +391,10 @@ html.dark .pp-cat { color: color-mix(in srgb, var(--cat) 70%, #fff); }
 .ns-switch span { position: absolute; top: .2rem; left: .2rem; width: 1.2rem; height: 1.2rem; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .18s ease; }
 .ns-switch.is-on { background: var(--accent); }
 .ns-switch.is-on span { transform: translateX(1.15rem); }
+
+/* Encryption notice at the top of the chat (WhatsApp style). */
+.tw-crypt { display: flex; align-items: flex-start; gap: .4rem; max-width: 22rem; margin: .35rem auto .75rem; border-radius: .8rem; background: rgba(250, 204, 21, .12); padding: .45rem .7rem; text-align: center; font-size: .7rem; line-height: 1.4; color: rgb(161 98 7); }
+html.dark .tw-crypt { background: rgba(250, 204, 21, .08); color: #fde68a; }
+.tw-crypt svg { flex: none; margin-top: .15rem; }
+.tw-crypt-badge { display: inline-flex; flex: none; align-items: center; gap: .2rem; border-radius: 999px; background: rgba(16, 185, 129, .14); padding: .05rem .4rem; font-size: .62rem; font-weight: 700; color: rgb(5 150 105); }
+html.dark .tw-crypt-badge { color: #6ee7b7; }

@@ -1,6 +1,7 @@
 import { translate as tr } from '../lib/locales';
 import { Award, CheckCircle2, Heart, TrendingUp, Zap, CalendarDays, BarChart3 } from 'lucide-react';
 import { PageHeader, Progress, Stat, STATUS_META } from '../components/ui';
+import { openShareCard } from '../lib/share';
 import { useStore } from '../lib/store';
 import { addDays, daysBetween, pct, today } from '../lib/utils';
 import { useMemo, useState } from 'react';
@@ -55,19 +56,14 @@ export default function Insights() {
   const bestDowCount = Math.max(...dowCounts);
   const bestDays = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'].filter((_, index) => dowCounts[index] === bestDowCount && bestDowCount > 0);
   const weekdayPatternReady = datedCompletions.length >= 5 && bestDays.length === 1;
-  const shareInsights = async () => {
-    const payload = `${tr('Life insights')}\n${tr('Period')}: ${tr('All time')} / ${tr('last 30 days')}\n${tr('Completed (all time)')}: ${done.length}\n${tr('Habit consistency')}: ${habitRate}%\n${tr('Goals achieved')}: ${goals.filter((g) => g.status === 'done').length}`;
-    setShareStatus('');
-    if (typeof navigator.share === 'function') {
-      try { await navigator.share({ text: payload }); setShareStatus(tr('Shared successfully.')); return; }
-      catch (error) { if (error instanceof DOMException && error.name === 'AbortError') { setShareStatus(tr('Sharing canceled.')); return; } }
-    }
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(payload);
-      setShareStatus(tr('Share is unavailable; summary copied to clipboard.'));
-    } catch { setShareStatus(tr('Sharing and clipboard are unavailable.')); }
-  };
+  const shareInsights = () => openShareCard({
+    kind: tr('Insights'), emoji: '📈', theme: 'ocean',
+    title: tr('My progress so far'),
+    subtitle: tr('Small steps, kept consistently.'),
+    progress: habitRate, progressLabel: tr('habit consistency'),
+    stats: [{ label: tr('Completed'), value: done.length }, { label: tr('Goals achieved'), value: goals.filter((g) => g.status === 'done').length }],
+  });
+
   const comparisonText = comparison === 0 ? tr('same as the previous period') : `${Math.abs(comparison)} ${tr('completions')} ${comparison > 0 ? tr('more') : tr('fewer')} ${tr('than the previous period')}`;
   const currentWeek = weeks[weeks.length - 1];
   const previousWeek = weeks[weeks.length - 2];

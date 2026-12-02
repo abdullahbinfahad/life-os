@@ -8,6 +8,7 @@ import { cx, today, uid } from '../lib/utils';
 import QuickAdd from './QuickAdd';
 import ErrorBoundary from './ErrorBoundary';
 import { withRetry } from '../lib/chunkRecovery';
+import type { SharePayload } from '../lib/share';
 import type { PlannerProposal } from './PlanningAssistant';
 import { prefetchLikelyRoutes, prefetchRoute } from '../lib/routeModules';
 import { installDelight } from '../lib/delight';
@@ -23,6 +24,7 @@ import { playFeedback } from '../lib/sounds';
 import { DEFAULT_NAVIGATION, NAVIGATION_ICONS, normalizeNavigationItems, upgradeLegacyDefaultNavigation, type NavigationItem } from '../lib/navigation';
 import { StudyFocusWidget } from './study/StudyFocusWidget';
 const PlanningAssistant = lazy(withRetry(() => import('./PlanningAssistant')));
+const ShareSheet = lazy(withRetry(() => import('./ShareSheet')));
 const CommandPalette = lazy(withRetry(() => import('./CommandPalette')));
 const SharedMessageAlerts = lazy(withRetry(() => import('./SharedMessageAlerts')));
 const NotificationEngine = lazy(withRetry(() => import('./NotificationEngine')));
@@ -82,6 +84,12 @@ export default function Layout({ children }: { children: ReactNode }) {
   const [mobile, setMobile] = useState(false);
   const [palette, setPalette] = useState(false);
   const [paletteLoaded, setPaletteLoaded] = useState(false);
+  const [sharePayload, setSharePayload] = useState<SharePayload | null>(null);
+  useEffect(() => {
+    const open = (event: Event) => setSharePayload((event as CustomEvent<SharePayload>).detail);
+    window.addEventListener('lifeos:share-card', open);
+    return () => window.removeEventListener('lifeos:share-card', open);
+  }, []);
   useEffect(() => { if (palette) setPaletteLoaded(true); }, [palette]);
   useEffect(() => installDelight(), []);
   useEffect(() => prefetchLikelyRoutes(['/today', '/projects', '/habits', '/library', '/goals', '/journal', '/calendar']), []);
@@ -282,6 +290,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <ErrorBoundary scope="quiet"><Suspense fallback={null}>{canShowPlanner && <PlanningAssistant onAddItems={addPlannedItems} />}</Suspense></ErrorBoundary>
       <QuickAdd />
       {!isPublicPage && <StudyFocusWidget />}
+      <ErrorBoundary scope="quiet"><Suspense fallback={null}>{sharePayload && <ShareSheet payload={sharePayload} onClose={() => setSharePayload(null)} />}</Suspense></ErrorBoundary>
       <ErrorBoundary scope="quiet"><Suspense fallback={null}>{paletteLoaded && <CommandPalette open={palette} onClose={() => setPalette(false)} navigation={navItems} />}</Suspense></ErrorBoundary>
       <Toaster />
       <ErrorBoundary scope="quiet"><Suspense fallback={null}><SharedMessageAlerts /></Suspense></ErrorBoundary>

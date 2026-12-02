@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import './Productivity.css';
 import { Modal, PageHeader } from '../components/ui';
+import { openShareCard } from '../lib/share';
 import { useStore } from '../lib/store';
 import type { FocusSession } from '../lib/types';
 import { localeForLanguage, today } from '../lib/utils';
@@ -105,21 +106,16 @@ export default function Productivity() {
     { title: 'Getting things done', earned: state.rewardEvents.filter((event) => event.kind === 'task').length >= 5, detail: 'Complete 5 personal tasks' },
     { title: 'Momentum', earned: rewardPoints >= 500, detail: 'Earn 500 points' },
   ];
-  const shareAchievements = async () => {
-    const earnedBadges = badges.filter((badge) => badge.earned).map((badge) => tr(badge.title));
+  const shareAchievements = () => {
+    const earnedBadges = badges.filter((badge) => badge.earned);
     const earnedMedals = EARNED_THEMES.filter((milestone) => rewardPoints >= milestone.points).map((milestone) => tr(milestone.title));
-    const payload = `${tr('Productivity achievements')}\n${tr('Earned points')}: ${rewardPoints}\n${tr('Total focus minutes')}: ${focusMinutes}\n${tr('Earned badges')}: ${earnedBadges.length ? earnedBadges.join(', ') : tr('None')}\n${tr('Earned medals')}: ${earnedMedals.length ? earnedMedals.join(', ') : tr('None')}`;
-    setShareStatus('');
-    if (typeof navigator.share === 'function') {
-      try { await navigator.share({ text: payload }); setShareStatus(tr('Shared successfully.')); playFeedback('submit'); return; }
-      catch (error) { if (error instanceof DOMException && error.name === 'AbortError') { setShareStatus(tr('Sharing canceled.')); return; } }
-    }
-    try {
-      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
-      await navigator.clipboard.writeText(payload);
-      setShareStatus(tr('Share is unavailable; summary copied to clipboard.'));
-      playFeedback('submit');
-    } catch { setShareStatus(tr('Sharing and clipboard are unavailable.')); playFeedback('failed'); }
+    openShareCard({
+      kind: tr('Achievement'), emoji: '🏆', theme: 'midnight',
+      title: earnedBadges.length ? `${earnedBadges.length} ${tr(earnedBadges.length === 1 ? 'badge earned' : 'badges earned')}` : `${rewardPoints} ${tr('points earned')}`,
+      subtitle: earnedMedals.length ? `${tr('Earned medals')}: ${earnedMedals.join(', ')}` : tr('Building momentum, one focused session at a time.'),
+      stats: [{ label: tr('Points'), value: rewardPoints }, { label: tr('Focus minutes'), value: focusMinutes }, { label: tr('Focus sessions'), value: state.focusSessions.length }, { label: tr('Badges'), value: `${earnedBadges.length}/${badges.length}` }],
+      items: badges.map((badge) => ({ text: tr(badge.title), done: badge.earned })),
+    });
   };
   const display = `${String(Math.floor(secondsLeft / 60)).padStart(2, '0')}:${String(secondsLeft % 60).padStart(2, '0')}`;
 
