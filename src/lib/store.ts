@@ -6,6 +6,7 @@ import { addDays, today, uid } from './utils';
 import { isThemeUnlocked } from './themes';
 import { createEmptyStudyData, type StudyData } from './study/types';
 import { normalizeStudyData } from './study/normalize';
+import { syncScheduleCoursesToStudy } from './study/scheduleSync';
 import type { PlannerItem, ScheduleCalendar } from './schedule';
 
 type NewItem = Partial<LifeItem> & { title: string };
@@ -37,6 +38,8 @@ interface State {
   deleteContact: (id: string) => void;
   importContacts: (rows: Array<Partial<Contact> & { name: string }>) => number;
   updateStudy: (recipe: (current: StudyData) => StudyData) => void;
+  /** Copy any Schedule course missing from Study Studio (subject + course + notes notebook). No-op when everything is already there. */
+  syncScheduleCourses: () => void;
 
   // items
   addItems: (items: NewItem[]) => void;
@@ -134,6 +137,10 @@ export const useStore = create<State>()(
     (set, get) => ({
       ...initial,
       updateStudy: (recipe) => set((s) => ({ study: normalizeStudyData(recipe(s.study)) })),
+      syncScheduleCourses: () => set((s) => {
+        const next = syncScheduleCoursesToStudy(s.schedules, s.study);
+        return next === s.study ? s : { study: next };
+      }),
       addContact: (contact) => {
         const id = uid();
         const stamp = now();
@@ -143,8 +150,14 @@ export const useStore = create<State>()(
       addPlannerItem: (item) => set((s) => ({ planner: [...s.planner, { ...item, id: uid(), createdAt: now() }] })),
       updatePlannerItem: (id, patch) => set((s) => ({ planner: s.planner.map((item) => item.id === id ? { ...item, ...patch } : item) })),
       deletePlannerItem: (id) => set((s) => ({ planner: s.planner.filter((item) => item.id !== id) })),
-      addSchedule: (calendar) => set((s) => ({ schedules: [...s.schedules, calendar] })),
-      updateSchedule: (id, patch) => set((s) => ({ schedules: s.schedules.map((calendar) => calendar.id === id ? { ...calendar, ...patch } : calendar) })),
+      addSchedule: (calendar) => set((s) => {
+        const schedules = [...s.schedules, calendar];
+        return { schedules, study: syncScheduleCoursesToStudy(schedules, s.study) };
+      }),
+      updateSchedule: (id, patch) => set((s) => {
+        const schedules = s.schedules.map((calendar) => calendar.id === id ? { ...calendar, ...patch } : calendar);
+        return { schedules, study: syncScheduleCoursesToStudy(schedules, s.study) };
+      }),
       deleteSchedule: (id) => set((s) => {
         const calendar = s.schedules.find((row) => row.id === id);
         return calendar ? { schedules: s.schedules.filter((row) => row.id !== id), trash: [...s.trash, trashEntry('schedule', calendar.name, calendar)] } : s;
@@ -493,7 +506,8 @@ export const useStore = create<State>()(
         set({ trash: [] });
         return records;
       },
-      importAll: (data) =>
+      importAll: (data) => {
+        const incomingSchedules = Array.isArray(data.schedules) ? data.schedules : get().schedules;
         set(() => ({
           categories: data.categories ?? initial.categories,
           items: data.items ?? [],
@@ -506,12 +520,13 @@ export const useStore = create<State>()(
           focusSessions: data.focusSessions ?? [],
           rewardEvents: data.rewardEvents ?? [],
           settings: { ...initial.settings, ...(data.settings ?? {}) },
-          study: normalizeStudyData(data.study),
+          study: syncScheduleCoursesToStudy(incomingSchedules, normalizeStudyData(data.study)),
           // An older app version sends no contacts field: keep the ones on this device instead of wiping them.
           contacts: Array.isArray(data.contacts) ? data.contacts : get().contacts,
-          schedules: Array.isArray(data.schedules) ? data.schedules : get().schedules,
+          schedules: incomingSchedules,
           planner: Array.isArray(data.planner) ? data.planner : get().planner,
-        })),
+        }));
+      },
       resetAll: () => set(() => ({ ...initial, study: createEmptyStudyData(), contacts: [], schedules: [], planner: [] })),
       loadDemo: () => {
         const t = today();
