@@ -101,7 +101,7 @@ function RouteContent() {
   try { pendingInvite = Boolean(sessionStorage.getItem('lifeos:pending-shared-invite')); } catch { /* session storage unavailable */ }
   if (session && pendingInvite && pathname !== '/projects') return <Navigate to="/projects" replace />;
   const publicRoute = pathname === '/public' || pathname.startsWith('/public/');
-  // A friend answering an "Ask about me" form: no account, no app chrome.
+  // A friend answering an "Ask about yourself" form: no account, no app chrome.
   if (pathname.startsWith('/ask/')) return <Suspense fallback={<RouteFallback />}><Routes><Route path="/ask/:id" element={<AskPublic />} /></Routes></Suspense>;
   return <Suspense fallback={<RouteFallback />}>{publicRoute ? <Layout><Routes>
     <Route path="/public" element={<PublicJournalIndex />} />
