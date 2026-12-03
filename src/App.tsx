@@ -34,6 +34,7 @@ const Today = lazy(routeImporters['/today']);
 const StudyStudio = lazy(routeImporters['/study']);
 const Contacts = lazy(routeImporters['/contacts']);
 const Schedule = lazy(routeImporters['/schedule']);
+const History = lazy(routeImporters['/history']);
 const Tetris = lazy(withRetry(() => import('./pages/Tetris')));
 
 function LoadingStage({ message, fullscreen = false }: { message: string; fullscreen?: boolean }) {
@@ -80,6 +81,7 @@ function PrivateRoutes() {
     <Route path="/study/*" element={<StudyStudio />} />
     <Route path="/contacts" element={<Contacts />} />
     <Route path="/schedule" element={<Schedule />} />
+    <Route path="/history" element={<History />} />
     <Route path="/tetris" element={<Tetris />} />
     <Route path="*" element={<Overview />} />
   </Routes></Layout></Suspense>;
