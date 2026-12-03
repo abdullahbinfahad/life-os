@@ -7,6 +7,10 @@ export interface StudySubject extends StudyRecordBase {
   color?: string;
   sortOrder?: number;
   archived?: boolean;
+  /** Set when the subject was created automatically from a Schedule course. */
+  source?: 'schedule';
+  /** Normalized schedule course key, used to match the subject back to its course. */
+  scheduleKey?: string;
 }
 export interface StudyCourse extends StudyRecordBase, StudyLink {
   name: string;
@@ -14,6 +18,10 @@ export interface StudyCourse extends StudyRecordBase, StudyLink {
   kind: 'course' | 'book';
   sortOrder?: number;
   archived?: boolean;
+  /** Set when the course was created automatically from a Schedule course. */
+  source?: 'schedule';
+  /** Normalized schedule course key, used to match the course back to its course. */
+  scheduleKey?: string;
 }
 export interface StudyChapter extends StudyRecordBase, StudyLink {
   courseId: string;
@@ -50,6 +58,10 @@ export interface StudyNotebook extends StudyRecordBase, StudyLink {
   title: string;
   pages: StudyNotebookPage[];
   archived?: boolean;
+  /** Set when the notebook was created automatically from a Schedule course. */
+  source?: 'schedule';
+  /** Normalized schedule course key, used to match the notebook back to its course. */
+  scheduleKey?: string;
 }
 export type Point = { x: number; y: number };
 export type StudyCanvasObject =
