@@ -47,7 +47,7 @@ export default function Ask() {
     setView({ kind: 'edit', isNew: true, form: { id: '', title: template.title, intro: template.intro, owner_name: ownerName || '', questions: templateQuestions(template), name_mode: 'optional', is_open: true } });
   };
 
-  if (!cloudEnabled || !user) return <div><PageHeader title={tr('Ask about me')} subtitle={tr('Collect honest answers from friends with a private link.')} />
+  if (!cloudEnabled || !user) return <div><PageHeader title={tr('Ask about yourself')} subtitle={tr('Collect honest answers from friends with a private link.')} />
     <div className="card mx-auto max-w-lg p-6 text-center"><p className="text-4xl">🪞</p><p className="mt-2 font-semibold">{tr('Sign in to create a link')}</p><p className="mt-1 text-sm muted">{tr('Answers are stored in your private cloud account, so you need to be signed in.')}</p></div></div>;
 
   if (view.kind === 'edit') return <Builder initial={view.form} isNew={view.isNew} onCancel={() => setView({ kind: 'list' })} onSaved={(saved) => { setView({ kind: 'list' }); void refresh(); if (view.isNew) setLinkFor(saved); }} />;
@@ -55,7 +55,7 @@ export default function Ask() {
 
   const seen = loadSeen();
   return <div className="ak-owner">
-    <PageHeader title={tr('Ask about me')} subtitle={tr('Send a link. Friends answer — named or anonymous. See yourself through their eyes.')} actions={<button type="button" className="btn-primary" onClick={() => setPicker(true)}><Plus size={16} />{tr('New form')}</button>} />
+    <PageHeader title={tr('Ask about yourself')} subtitle={tr('Send a link. Friends answer — named or anonymous. See yourself through their eyes.')} actions={<button type="button" className="btn-primary" onClick={() => setPicker(true)}><Plus size={16} />{tr('New form')}</button>} />
     {error && <p className="mb-3 break-words rounded-xl bg-rose-500/10 p-3 text-sm text-rose-600 dark:text-rose-300">{error}</p>}
     {loading ? <div className="grid gap-3">{[0, 1].map((n) => <div key={n} className="card h-24 animate-pulse" />)}</div>
       : forms.length === 0 ? <section className="card ak-empty">
