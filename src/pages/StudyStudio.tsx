@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { translate as tr } from '../lib/locales';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store';
 import StudyNotebookEditor from '../components/study/StudyNotebookEditor';
 import type {
@@ -59,9 +59,14 @@ export default function StudyStudio() {
     navigate = useNavigate();
   const study = useStore((state) => state.study) as StudyState;
   const updateStudy = useStore((state) => state.updateStudy);
+  const syncScheduleCourses = useStore((state) => state.syncScheduleCourses);
   const settings = useStore((state) => state.settings);
   const updateSettings = useStore((state) => state.updateSettings);
   const update = (recipe: (x: StudyState) => StudyState) => updateStudy(recipe);
+  // Courses from the timetable are copied into Study Studio automatically;
+  // the sync is idempotent, so running it on every visit changes nothing
+  // once every course already has its subject, course and notebook.
+  useEffect(() => { syncScheduleCourses(); }, [syncScheduleCourses]);
   // A bare /study opens the Overview; the Focus Room only opens when the user chooses it.
   const slug = location.pathname.split('/')[2] || 'overview';
   const current = sections.some(([id]) => id === slug) ? slug : 'overview';
@@ -943,6 +948,7 @@ function SubjectCard({
       <div className="study-panel-head">
         <div>
           <span className="study-pill">{tr('SUBJECT')}</span>
+          {subject.source === 'schedule' && <span className="study-pill cyan">{tr('FROM SCHEDULE')}</span>}
           {editing?.type === 'subject' && editing.id === subject.id ? (
             <input
               aria-label={tr('Edit subject name')}
@@ -1213,6 +1219,7 @@ function Notebooks({
   study: StudyState;
   update: (fn: (s: StudyState) => StudyState) => void;
 }) {
+  const [params] = useSearchParams();
   const [q, setQ] = useState(''),
     [selected, setSelected] = useState('');
   const [newTitle, setNewTitle] = useState('');
@@ -1240,7 +1247,13 @@ function Notebooks({
         .toLowerCase()
         .includes(q.toLowerCase()),
   );
-  const active = study.notebooks.find((n) => n.id === selected && !n.archived);
+  // A Schedule course sheet can link here with ?course=<schedule course key>;
+  // the matching course notebook opens directly.
+  const courseParam = params.get('course');
+  const linkedNotebookId = courseParam
+    ? study.notebooks.find((n) => n.scheduleKey === courseParam)?.id ?? ''
+    : '';
+  const active = study.notebooks.find((n) => n.id === (selected || linkedNotebookId) && !n.archived);
   return (
     <div className="study-grid study-notebooks-grid">
       <Panel>

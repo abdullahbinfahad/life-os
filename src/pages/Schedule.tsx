@@ -1,7 +1,7 @@
 import { translate as tr } from '../lib/locales';
 import { Bell, BellOff, BookOpen, CalendarDays, CalendarPlus, Check, ChevronLeft, ChevronRight, Clock, Eye, EyeOff, FileUp, GraduationCap, List, MapPin, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, Upload, User, Users, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useStore } from '../lib/store';
 import { usePageAdd } from '../lib/pageAdd';
 import { addDays, cx, localeForLanguage, today, uid } from '../lib/utils';
@@ -9,6 +9,7 @@ import {
   ALERT_OPTIONS, CAL_COLORS, KINDS, academicWeek, courseKey, coursesOf, dayStart, defaultTermStart, expand, fmtTime, localDayKey, manualEvent, parseIcs, ruleText,
   type CourseInfo, type Occurrence, type PlannerItem, type ScheduleCalendar, type ScheduleKind,
 } from '../lib/schedule';
+import { scheduleCourseKey } from '../lib/study/scheduleSync';
 import WeatherCard, { useWeather } from '../components/WeatherCard';
 import { emojiFor, slotAt } from '../lib/weather';
 import { playFeedback } from '../lib/sounds';
@@ -96,6 +97,7 @@ function CalendarSettings({ calendar, onClose }: { calendar: ScheduleCalendar; o
 /* ---------------- Course sheet: credits, teacher, private note, reminder ---------------- */
 function CourseSheet({ calendar, course, onClose, onReminder }: { calendar: ScheduleCalendar; course: string; onClose: () => void; onReminder: () => void }) {
   const updateSchedule = useStore((state) => state.updateSchedule);
+  const navigate = useNavigate();
   const info = calendar.courses?.[course] ?? {};
   const [draft, setDraft] = useState<CourseInfo>(info);
   const [saved, setSaved] = useState(false);
@@ -114,7 +116,7 @@ function CourseSheet({ calendar, course, onClose, onReminder }: { calendar: Sche
         </div>
         <label><span className="label">{tr('Teacher')}</span><input className="input" value={draft.teacher ?? row?.events.find((event) => event.organizer)?.organizer ?? ''} onChange={(event) => setDraft({ ...draft, teacher: event.target.value || undefined })} /></label>
         <label><span className="label">{tr('Private course note')}</span><textarea className="input min-h-28" value={draft.note ?? ''} onChange={(event) => setDraft({ ...draft, note: event.target.value })} placeholder={tr('Exam dates, homework, what to bring, grading…')} /></label>
-        <div className="flex flex-wrap justify-end gap-2"><button type="button" className="btn-outline" onClick={onReminder}><Bell size={15} />{tr('Set reminder')}</button><button type="button" className="btn-primary" onClick={save}><Check size={15} />{tr(saved ? 'Saved' : 'Save note')}</button></div>
+        <div className="flex flex-wrap justify-end gap-2"><button type="button" className="btn-outline" onClick={() => { onClose(); navigate(`/study/notebooks?course=${encodeURIComponent(scheduleCourseKey(course))}`); }}><BookOpen size={15} />{tr('Study notes')}</button><button type="button" className="btn-outline" onClick={onReminder}><Bell size={15} />{tr('Set reminder')}</button><button type="button" className="btn-primary" onClick={save}><Check size={15} />{tr(saved ? 'Saved' : 'Save note')}</button></div>
       </div>
     </section>
   </div>;
