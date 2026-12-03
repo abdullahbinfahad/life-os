@@ -1,0 +1,4 @@
+# Cloudflare Pages: serve the app for any path that is not a real file.
+# Static assets (/assets/*, icons, etc.) are served first; only unmatched
+# routes like /about or /public/journal/:slug fall through to the app shell.
+/*    /index.html    200

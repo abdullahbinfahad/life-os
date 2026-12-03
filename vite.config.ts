@@ -1,9 +1,21 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
+// Cloudflare Pages (and any host that serves the app at the site root) needs the
+// GitHub-Pages base path removed. `vite build --mode cf` rewrites index.html so
+// `./asset` URLs resolve at `/` instead of `/life-os/`.
+const rootBase = (): Plugin => ({
+  name: 'lifeos-root-base',
+  transformIndexHtml(html) {
+    return html
+      .replace(/<base href="\/life-os\/"\s*\/?>\s*/g, '')
+      .replace(/\/life-os\//g, '/');
+  },
+});
+
 // base './' makes the build work on GitHub Pages under /<repo>/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  plugins: mode === 'cf' ? [react(), rootBase()] : [react()],
   base: './',
   build: {
     target: 'es2020',
@@ -23,4 +35,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));
