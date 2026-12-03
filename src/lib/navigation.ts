@@ -79,7 +79,7 @@ export const NAVIGATION_ICON_NAMES = Object.keys(NAVIGATION_ICONS) as Navigation
 export const DEFAULT_NAVIGATION: DefaultNavigationItem[] = [
   { to: '/', label: 'Overview', desc: 'Your current life at a glance', icon: 'layout-dashboard', visible: true },
   { to: '/today', label: 'Today', desc: 'Immediate priorities and actions', icon: 'sunrise', visible: true },
-  { to: '/history', label: 'History', desc: 'Finished tasks, newest first', icon: 'history', visible: true },
+  { to: '/history', label: 'History', desc: 'Finished tasks, newest first', icon: 'history', visible: false },
   { to: '/schedule', label: 'Schedule', desc: 'Class routine, work shifts and planner', icon: 'calendar-clock', visible: true },
   { to: '/habits', label: 'Habits', desc: 'Recurring actions and consistency', icon: 'repeat', visible: true },
   { to: '/study', label: 'Study Studio', desc: 'Focused learning, notes, and recall', icon: 'graduation-cap', visible: true },
