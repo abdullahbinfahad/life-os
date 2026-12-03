@@ -1,15 +1,39 @@
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
-// Cloudflare Pages (and any host that serves the app at the site root) needs the
-// GitHub-Pages base path removed. `vite build --mode cf` rewrites index.html so
-// `./asset` URLs resolve at `/` instead of `/life-os/`.
-const rootBase = (): Plugin => ({
-  name: 'lifeos-root-base',
+// The public Cloudflare address. Used by the `cf` build to set canonical/OG
+// URLs, robots.txt and sitemap.xml to the live site (overridable via SITE_URL).
+const SITE = (process.env.SITE_URL || 'https://life-os.abdullahbinfahad-abf.workers.dev').replace(/\/$/, '');
+
+// Cloudflare serves the app at the site root, so `vite build --mode cf` rewrites
+// index.html: drop the GitHub-Pages base path, point absolute URLs at SITE, make
+// the landing indexable, and add canonical + structured data for SEO.
+const cfBuild = (): Plugin => ({
+  name: 'lifeos-cf-build',
   transformIndexHtml(html) {
+    const jsonLd = {
+      '@context': 'https://schema.org',
+      '@graph': [
+        { '@type': 'WebSite', name: 'Life OS', url: `${SITE}/`, description: 'A private, secure personal system for goals, projects, habits, journals and memories.' },
+        { '@type': 'SoftwareApplication', name: 'Life OS', applicationCategory: 'ProductivityApplication', operatingSystem: 'Web', url: `${SITE}/`, image: `${SITE}/icon-512.png`, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, description: 'Plan goals and milestones, build habits, run private and shared projects, journal, and keep memories — all in one private workspace.' },
+      ],
+    };
     return html
+      // Serve at the root.
       .replace(/<base href="\/life-os\/"\s*\/?>\s*/g, '')
-      .replace(/\/life-os\//g, '/');
+      // Point absolute GitHub-Pages URLs at the live Cloudflare site.
+      .replace(/https:\/\/abdullahbinfahad\.github\.io\/life-os\//g, `${SITE}/`)
+      .replace(/\/life-os\//g, '/')
+      // Let search engines index the public landing.
+      .replace(/<meta name="robots" content="noindex,follow"\s*\/?>/g, '<meta name="robots" content="index,follow" />')
+      .replace(/<meta name="twitter:card" content="summary"\s*\/?>/g, '<meta name="twitter:card" content="summary_large_image" />')
+      // Canonical + og:url + JSON-LD.
+      .replace('</head>', `    <link rel="canonical" href="${SITE}/" />\n    <meta property="og:url" content="${SITE}/" />\n    <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n  </head>`);
+  },
+  generateBundle() {
+    this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n` });
+    const urls = ['/', '/about', '/public'].map((path) => `  <url><loc>${SITE}${path === '/' ? '/' : path}</loc><changefreq>${path === '/public' ? 'daily' : 'weekly'}</changefreq><priority>${path === '/' ? '1.0' : '0.7'}</priority></url>`).join('\n');
+    this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n` });
   },
 });
 
@@ -21,7 +45,7 @@ const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://qzbcanzmgetdrnlij
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_i2kZoTcgXZK-rlWpYX5G8w_FlVI0VfP';
 
 export default defineConfig(({ mode }) => ({
-  plugins: mode === 'cf' ? [react(), rootBase()] : [react()],
+  plugins: mode === 'cf' ? [react(), cfBuild()] : [react()],
   // Embed the public Supabase values at build time for the Cloudflare build.
   define: mode === 'cf' ? { 'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(SUPABASE_URL), 'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(SUPABASE_ANON_KEY) } : {},
   base: './',
