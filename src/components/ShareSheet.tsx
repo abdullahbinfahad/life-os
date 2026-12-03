@@ -83,9 +83,9 @@ export default function ShareSheet({ payload, onClose }: { payload: SharePayload
   };
 
   const ratio = SHARE_FORMATS.find((item) => item.id === format)!;
-  return <Modal open onClose={onClose} title={tr('Share card')}>
+  return <Modal open onClose={onClose} title={tr('Share card')} wide>
     <div className="sh-wrap">
-      <div className="sh-preview" style={{ aspectRatio: `${ratio.w} / ${ratio.h}` }}>
+      <div className="sh-preview" style={{ aspectRatio: `${ratio.w} / ${ratio.h}`, ['--ratio' as string]: ratio.w / ratio.h }}>
         {preview ? <img src={preview} alt={tr('Share card preview')} /> : <div className="sh-skel" />}
       </div>
       <div className="sh-controls">

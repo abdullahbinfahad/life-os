@@ -676,7 +676,7 @@ html .sidebar-link .nav-badge.is-alert, html .mobile-bottom-nav .nav-badge.is-al
   .ambient-orb, .ambient-grid { display: none !important; }
   .brand-mark-image { filter: none !important; }
   /* Decorative loops run once; spinners, skeletons and loaders keep moving. */
-  *:not(.animate-spin):not(.animate-pulse):not(.animate-ping):not([class*="skel"]):not([class*="spin"]):not([class*="loading"]):not(.boot-arc):not(.is-busy),
+  *:not(.animate-spin):not(.animate-pulse):not(.animate-ping):not([class*="skel"]):not([class*="spin"]):not([class*="loading"]):not(.boot-arc):not(.is-busy):not(.ak-anim),
   *::before, *::after { animation-iteration-count: 1 !important; }
   /* Large decorative motion: off entirely on phones. */
   .dash-hero-art span, .brand-mark-orbit, .brand-mark-image, .study-studio .study-welcome::after, .study-studio--focus::before, .study-focus-drift, .albums-empty-art span, .tetris-mini-card, .tetris-mini-card * { animation: none !important; }

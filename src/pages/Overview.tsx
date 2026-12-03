@@ -104,13 +104,15 @@ export default function Overview() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="card p-3 sm:p-5 lg:col-span-2">
+        <div className="grid min-w-0 content-start gap-6 lg:col-span-2">
+        <section className="card p-3 sm:p-5">
           <div className="mb-2 flex items-center gap-3"><div className="min-w-0 flex-1"><div className="flex items-center gap-2"><h3 className="text-[15px] font-bold">{tr("Today’s plan")}</h3>{(todayItems.length > 0 || todayDone > 0) && <span className="rounded-full bg-indigo-500/12 px-2 py-0.5 text-[11px] font-bold tabular-nums text-indigo-600 dark:text-indigo-300">{todayDone}/{todayItems.length + todayDone}</span>}</div>{(todayItems.length > 0 || todayDone > 0) && <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-slate-200 dark:bg-white/10"><div className="h-full rounded-full bg-indigo-500 transition-all" style={{ width: `${Math.round((todayDone / Math.max(1, todayItems.length + todayDone)) * 100)}%` }} /></div>}</div><Link to="/today" className="inline-flex shrink-0 items-center gap-0.5 rounded-full px-2.5 py-1.5 text-xs font-semibold text-indigo-500 hover:bg-indigo-500/10">{tr("Open")}<ArrowRight size={13} /></Link></div>
           {todayItems.length === 0 ? (
             todayDone > 0 ? (
-              <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3 text-center dark:border-emerald-400/15 dark:bg-emerald-500/[.06]">
-                <CheckCircle2 className="mx-auto text-emerald-600 dark:text-emerald-300" size={24} />
-                <p className="mt-1 text-sm font-semibold">{tr('All planned tasks are complete')}</p>
+              <div className="flex items-center gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-2 dark:border-emerald-400/15 dark:bg-emerald-500/[.06]">
+                <CheckCircle2 className="shrink-0 text-emerald-600 dark:text-emerald-300" size={18} />
+                <p className="min-w-0 flex-1 text-sm font-semibold">{tr('All planned tasks are complete')}</p>
+                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('lifeos:quickadd', { detail: { pinToday: true } }))} className="shrink-0 rounded-full px-2 py-1 text-xs font-semibold text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"><Plus size={13} className="inline" /> {tr('Add')}</button>
               </div>
             ) : (
               <div className="rounded-2xl border border-dashed border-slate-300 p-3 text-center sm:p-6 dark:border-white/15">
@@ -139,6 +141,11 @@ export default function Overview() {
           )}
           <DailyWrapUp compact />
         </section>
+        <section className="card min-w-0 overflow-hidden p-4 sm:p-5">
+        <div className="mb-4 flex min-w-0 items-center justify-between gap-3"><div className="min-w-0"><h3 className="font-semibold">{tr("Active goals")}</h3><p className="mt-1 text-sm muted">{tr("Progress through completed milestones.")}</p></div><Link to="/goals" className="shrink-0 text-sm text-indigo-500">{tr("Manage goals")}<ArrowRight size={14} className="inline" /></Link></div>
+        {activeGoals.length === 0 ? <div className="min-w-0 rounded-2xl border border-dashed border-slate-300 p-5 text-center dark:border-white/15"><Target className="mx-auto text-indigo-500" size={26} /><p className="mt-2 font-medium">{tr("No active goals yet")}</p><p className="mt-1 text-sm muted">{tr("Add one outcome that matters to you; you can build milestones over time.")}</p><Link to="/goals" className="btn-primary mt-4"><Plus size={15} /> {tr("Add a goal")}</Link></div> : <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">{activeGoals.slice(0, 6).map((g) => { const p = goalProgress(g); return <Link to="/goals" key={g.id} className="block w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 p-3 transition hover:-translate-y-0.5 hover:border-indigo-300 sm:p-4 dark:border-white/[.07]"><div className="flex min-w-0 items-center gap-3"><Ring value={p} size={54} color={catMap[g.categoryId]?.color} /><div className="min-w-0 flex-1"><div className="break-words font-medium leading-snug [overflow-wrap:anywhere]">{g.title}</div><div className="mt-1 min-w-0"><CatBadge cat={catMap[g.categoryId]} /></div></div></div><Progress className="mt-4" value={p} color={catMap[g.categoryId]?.color} /></Link>; })}</div>}
+        </section>
+        </div>
 
         <div className="grid min-w-0 content-start gap-6"><Suspense fallback={null}><WeatherCard /></Suspense>
         <section className="card p-5">
@@ -161,10 +168,6 @@ export default function Overview() {
           </div>)}</div>}
       </section>}
 
-      <section className="card min-w-0 overflow-hidden p-4 sm:p-5">
-        <div className="mb-4 flex min-w-0 items-center justify-between gap-3"><div className="min-w-0"><h3 className="font-semibold">{tr("Active goals")}</h3><p className="mt-1 text-sm muted">{tr("Progress through completed milestones.")}</p></div><Link to="/goals" className="shrink-0 text-sm text-indigo-500">{tr("Manage goals")}<ArrowRight size={14} className="inline" /></Link></div>
-        {activeGoals.length === 0 ? <div className="min-w-0 rounded-2xl border border-dashed border-slate-300 p-5 text-center dark:border-white/15"><Target className="mx-auto text-indigo-500" size={26} /><p className="mt-2 font-medium">{tr("No active goals yet")}</p><p className="mt-1 text-sm muted">{tr("Add one outcome that matters to you; you can build milestones over time.")}</p><Link to="/goals" className="btn-primary mt-4"><Plus size={15} /> {tr("Add a goal")}</Link></div> : <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-3">{activeGoals.slice(0, 6).map((g) => { const p = goalProgress(g); return <Link to="/goals" key={g.id} className="block w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 p-3 transition hover:-translate-y-0.5 hover:border-indigo-300 sm:p-4 dark:border-white/[.07]"><div className="flex min-w-0 items-center gap-3"><Ring value={p} size={54} color={catMap[g.categoryId]?.color} /><div className="min-w-0 flex-1"><div className="break-words font-medium leading-snug [overflow-wrap:anywhere]">{g.title}</div><div className="mt-1 min-w-0"><CatBadge cat={catMap[g.categoryId]} /></div></div></div><Progress className="mt-4" value={p} color={catMap[g.categoryId]?.color} /></Link>; })}</div>}
-      </section>
 
       <div className="lg:hidden">
         <Suspense fallback={<div className="h-20 animate-pulse rounded-[1.35rem] bg-slate-200/40 dark:bg-white/[.03]" />}><TetrisCard /></Suspense>

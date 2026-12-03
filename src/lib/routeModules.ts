@@ -22,6 +22,7 @@ export const routeImporters = {
   '/contacts': withRetry(() => import('../pages/Contacts')),
   '/schedule': withRetry(() => import('../pages/Schedule')),
   '/history': withRetry(() => import('../pages/History')),
+  '/ask': withRetry(() => import('../pages/Ask')),
   '/public': withRetry(() => import('../pages/PublicJournalIndex')),
 } as const;
 

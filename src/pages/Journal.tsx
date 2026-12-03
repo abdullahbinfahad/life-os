@@ -10,6 +10,7 @@ import { CountUp, Empty, Modal } from '../components/ui';
 import './Journal.css';
 import { useStore } from '../lib/store';
 import { openShareCard } from '../lib/share';
+import AskDiaryCard from '../components/AskDiaryCard';
 import { usePageAdd } from '../lib/pageAdd';
 import type { JournalEntry } from '../lib/types';
 import { cx, fmtDate, toISODate, today, uid } from '../lib/utils';
@@ -298,6 +299,7 @@ export default function Journal() {
           ) : <div className="journal-empty-editor card"><PenLine size={28} /><p className="font-semibold">{tr("Select an entry")}</p><p className="text-sm muted">{tr('Or start fresh with a prompt above.')}</p><button className="btn-primary" onClick={() => newEntry()}><Plus size={16} /> {tr('New entry')}</button></div>}
         </div>
       )}
+      <AskDiaryCard />
       <Modal open={!!publishReview} onClose={() => { if (!publishing) setPublishReview(null); }} title={tr('Review before public publishing')} wide>
         {publishReview && <div className="space-y-4">
           <p className="rounded-xl border border-amber-300/50 bg-amber-50/70 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/20 dark:bg-amber-400/5 dark:text-amber-100">{tr('Anyone with the public link can read this journal entry. Review the exact content before publishing.')}</p>

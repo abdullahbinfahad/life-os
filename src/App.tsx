@@ -35,6 +35,8 @@ const StudyStudio = lazy(routeImporters['/study']);
 const Contacts = lazy(routeImporters['/contacts']);
 const Schedule = lazy(routeImporters['/schedule']);
 const History = lazy(routeImporters['/history']);
+const Ask = lazy(routeImporters['/ask']);
+const AskPublic = lazy(withRetry(() => import('./pages/AskPublic')));
 const Tetris = lazy(withRetry(() => import('./pages/Tetris')));
 
 function LoadingStage({ message, fullscreen = false }: { message: string; fullscreen?: boolean }) {
@@ -83,6 +85,7 @@ function PrivateRoutes() {
     <Route path="/schedule" element={<Schedule />} />
     <Route path="/history" element={<History />} />
     <Route path="/tetris" element={<Tetris />} />
+    <Route path="/ask" element={<Ask />} />
     <Route path="*" element={<Overview />} />
   </Routes></Layout></Suspense>;
 }
@@ -98,6 +101,8 @@ function RouteContent() {
   try { pendingInvite = Boolean(sessionStorage.getItem('lifeos:pending-shared-invite')); } catch { /* session storage unavailable */ }
   if (session && pendingInvite && pathname !== '/projects') return <Navigate to="/projects" replace />;
   const publicRoute = pathname === '/public' || pathname.startsWith('/public/');
+  // A friend answering an "Ask about me" form: no account, no app chrome.
+  if (pathname.startsWith('/ask/')) return <Suspense fallback={<RouteFallback />}><Routes><Route path="/ask/:id" element={<AskPublic />} /></Routes></Suspense>;
   return <Suspense fallback={<RouteFallback />}>{publicRoute ? <Layout><Routes>
     <Route path="/public" element={<PublicJournalIndex />} />
     <Route path="/public/journal" element={<PublicJournal />} />
