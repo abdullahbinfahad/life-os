@@ -1,6 +1,6 @@
 import { translate as tr } from '../lib/locales';
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { ArrowRight, CheckCircle2, Circle, Flame, Plus, Repeat, Sparkles, Sunrise, Target } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Circle, Flame, Library, Plus, Repeat, Sparkles, Sunrise, Target } from 'lucide-react';
 import './Overview.css';
 import { Link } from 'react-router-dom';
 import { CatBadge, CountUp, Progress, Ring, Stat } from '../components/ui';
@@ -66,8 +66,8 @@ export default function Overview() {
           <h1 className="dash-title">{greeting}{settings.name ? `, ${settings.name.split(' ')[0]}` : ''}</h1>
           <p className="dash-sub">{todayItems.length ? `${todayItems.length} ${tr('things left today')} · ${habitsToday}/${activeHabits.length} ${tr('habits checked in')}` : tr('A clear place for the goals you care about and the next small step you can take.')}</p>
           <div className="dash-actions">
-            <button type="button" onClick={() => window.dispatchEvent(new Event('lifeos:quickadd'))} className="btn-primary"><Plus size={16} /> {tr('Add a task')}</button>
-            <Link to="/today" className="btn dash-ghost" aria-label={tr('View today')}><Sunrise size={16} /><span className="dash-act-label">{tr('View today')}</span></Link>
+            <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('lifeos:quickadd', { detail: { pinToday: true } }))} className="btn-primary"><Plus size={16} /> {tr('Add a task')}</button>
+            <Link to="/library" className="btn dash-ghost" aria-label={tr('Life Library')}><Library size={16} /><span className="dash-act-label">{tr('Life Library')}</span></Link>
             <Link to="/goals" className="btn dash-ghost" aria-label={tr('Add a goal')}><Target size={16} /><span className="dash-act-label">{tr('Add a goal')}</span></Link>
           </div>
         </div>
@@ -117,7 +117,7 @@ export default function Overview() {
                 <Sunrise className="mx-auto text-amber-500" size={26} />
                 <p className="mt-1 text-sm font-medium sm:mt-2 sm:text-base">{tr("Nothing planned yet")}</p>
                 <p className="mt-1 text-xs muted sm:text-sm">{tr("Add a task or choose one action to make today feel manageable.")}</p>
-                <button type="button" onClick={() => window.dispatchEvent(new Event('lifeos:quickadd'))} className="btn-primary mt-3 min-h-11 sm:mt-4"><Plus size={15} /> {tr("Add a task")}</button>
+                <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('lifeos:quickadd', { detail: { pinToday: true } }))} className="btn-primary mt-3 min-h-11 sm:mt-4"><Plus size={15} /> {tr("Add a task")}</button>
               </div>
             )
           ) : (
