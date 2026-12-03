@@ -50,7 +50,11 @@ export default function QuickAdd() {
   const quickKind = page === '/goals' ? 'goal' : page === '/projects' ? 'project' : page === '/habits' ? 'habit' : page === '/journal' ? 'journal' : page === '/albums' ? 'album' : page === '/today' ? 'today' : page === '/calendar' ? 'calendar' : 'library';
   const canQuickAdd = !page.startsWith('/public') && !page.startsWith('/study') && !['/trash', '/settings', '/admin', '/insights', '/notifications', '/productivity', '/tetris'].includes(page);
   const pageLabel = page === '/contacts' ? 'Add contact' : page === '/schedule' ? 'Add to schedule' : '';
-  const actionLabel = pageLabel || ({ goal: 'Add a goal', project: 'Create project', habit: 'Add habit', journal: 'New diary entry', album: 'Create album', today: 'Add to today', calendar: 'Add calendar entry', library: 'Add to your Life Library' } as const)[quickKind];
+  // The home hero's "Add a task" asks for today even though the home page's
+  // own quick-add kind is 'library'.
+  const [forceToday, setForceToday] = useState(false);
+  const effectiveKind = forceToday ? 'today' : quickKind;
+  const actionLabel = pageLabel || ({ goal: 'Add a goal', project: 'Create project', habit: 'Add habit', journal: 'New diary entry', album: 'Create album', today: 'Add to today', calendar: 'Add calendar entry', library: 'Add to your Life Library' } as const)[effectiveKind];
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
   const [title, setTitle] = useState('');
@@ -80,13 +84,18 @@ export default function QuickAdd() {
     setOpen(true);
   };
 
+  const closeQuickAdd = () => { setOpen(false); setForceToday(false); };
+
   useEffect(() => {
     const h = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'n' && !e.metaKey && !e.ctrlKey && canQuickAdd) { e.preventDefault(); openQuickAdd(); }
     };
-    const o = () => openQuickAdd();
+    const o = (e: Event) => {
+      if ((e as CustomEvent<{ pinToday?: boolean }>).detail?.pinToday) setForceToday(true);
+      openQuickAdd();
+    };
     window.addEventListener('keydown', h);
     window.addEventListener('lifeos:quickadd', o);
     return () => { window.removeEventListener('keydown', h); window.removeEventListener('lifeos:quickadd', o); };
@@ -95,6 +104,7 @@ export default function QuickAdd() {
   useEffect(() => {
     setOpen(false);
     setAdvanced(false);
+    setForceToday(false);
     setDueDate(quickKind === 'calendar' ? today() : '');
     setScheduledTime('');
   }, [page, quickKind]);
@@ -122,17 +132,17 @@ export default function QuickAdd() {
       else if (quickKind === 'journal') createJournal({ title: cleanTitle, content: notes.trim(), visibility: 'private' });
       else if (quickKind === 'album') createAlbum({ title: cleanTitle, description: notes.trim() });
       else if (quickKind === 'calendar') addItems([{ title: cleanTitle, notes: notes.trim(), status: 'next', priority: 2, dueDate: dueDate || today(), ...(scheduledTime ? { scheduledTime } : {}) }]);
-      else addItems([{ title: cleanTitle, notes: notes.trim(), categoryId, type: quickKind === 'today' ? 'other' : type, status: 'next', priority: 2, horizon, tags: [], starred: false, ...(dueDate ? { dueDate } : {}), ...(quickKind === 'today' ? { todayDate: today() } : {}) }]);
+      else addItems([{ title: cleanTitle, notes: notes.trim(), categoryId, type: effectiveKind === 'today' ? 'other' : type, status: 'next', priority: 2, horizon, tags: [], starred: false, ...(dueDate ? { dueDate } : {}), ...(effectiveKind === 'today' ? { todayDate: today() } : {}) }]);
       playFeedback('submit');
-      toast(quickKind === 'library' ? 'Added to your library' : `${tr(actionLabel)} · ${cleanTitle}`);
-      setTitle(''); setNotes(''); setCategoryId(''); setDueDate(''); setScheduledTime(''); setType('other'); setHorizon('1-3y'); setOpen(false);
+      toast(effectiveKind === 'library' ? 'Added to your library' : `${tr(actionLabel)} · ${cleanTitle}`);
+      setTitle(''); setNotes(''); setCategoryId(''); setDueDate(''); setScheduledTime(''); setType('other'); setHorizon('1-3y'); setOpen(false); setForceToday(false);
       return;
     }
     if (!parsed.length) return;
-    addItems(parsed.map(({ dupe, tooLong, invalidDate, ...p }) => p));
+    addItems(parsed.map(({ dupe, tooLong, invalidDate, ...p }) => (forceToday ? { ...p, todayDate: p.todayDate ?? today(), status: 'next' as const } : p)));
     playFeedback('submit');
     toast(`Added ${parsed.length} item${parsed.length === 1 ? '' : 's'}`);
-    setText(''); setOpen(false);
+    setText(''); setOpen(false); setForceToday(false);
   };
   return (
     <>
@@ -140,12 +150,12 @@ export default function QuickAdd() {
         className="fab fab-primary">
         <Plus size={26} strokeWidth={2.4} />
       </button>}
-      <Modal open={open} onClose={() => setOpen(false)} title={tr(actionLabel)}>
+      <Modal open={open} onClose={closeQuickAdd} title={tr(actionLabel)}>
         {!advanced ? <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); submit(); }}>
           <label className="block text-sm font-medium">{tr("Title")}<span className="text-rose-500">*</span>
             <input ref={titleRef} autoFocus aria-label={tr("Entry title, required")} required maxLength={200} className="input mt-1 w-full" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={tr("What would you like to add?")} />
           </label>
-          {quickKind === 'library' && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {effectiveKind === 'library' && <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block text-sm font-medium">{tr("Type")}<select aria-label={tr("Entry type")} className="input mt-1 w-full" value={type} onChange={(e) => setType(e.target.value as ItemType)}>
                 {(['other','goal','idea','experience','skill','place','book','habit'] as ItemType[]).map((v) => <option key={v} value={v}>{v === 'other' ? 'Item' : v[0].toUpperCase() + v.slice(1)}</option>)}
               </select>
@@ -160,7 +170,7 @@ export default function QuickAdd() {
               </select>
             </label>
           </div>}
-          {(quickKind === 'project' || quickKind === 'library' || quickKind === 'calendar') && <label className="block text-sm font-medium">{tr("Due date")}<span className="font-normal muted">{quickKind === 'calendar' ? '*' : tr("(optional)")}</span><input aria-label={tr("Due date")} type="date" required={quickKind === 'calendar'} className="input mt-1 w-full sm:max-w-xs" value={dueDate} onChange={(e) => setDueDate(e.target.value)} /></label>}
+          {(effectiveKind === 'project' || effectiveKind === 'library' || effectiveKind === 'calendar') && <label className="block text-sm font-medium">{tr("Due date")}<span className="font-normal muted">{effectiveKind === 'calendar' ? '*' : tr("(optional)")}</span><input aria-label={tr("Due date")} type="date" required={effectiveKind === 'calendar'} className="input mt-1 w-full sm:max-w-xs" value={dueDate} onChange={(e) => setDueDate(e.target.value)} /></label>}
           {quickKind === 'calendar' && <label className="block text-sm font-medium">{tr("Scheduled time")}<span className="font-normal muted">{tr("(optional)")}</span><input aria-label={tr("Scheduled time")} type="time" className="input mt-1 w-full sm:max-w-xs" value={scheduledTime} onChange={(e) => setScheduledTime(e.target.value)} /></label>}
           <label className="block text-sm font-medium">{tr("Notes")}<span className="font-normal muted">{tr("(optional)")}</span>
             <textarea aria-label={tr("Notes")} className="input mt-1 min-h-20 w-full resize-y" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={tr("Add a little detail…")} />
