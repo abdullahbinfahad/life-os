@@ -14,8 +14,16 @@ const rootBase = (): Plugin => ({
 });
 
 // base './' makes the build work on GitHub Pages under /<repo>/
+// Public-by-design Supabase browser values (same as the GitHub Pages build and
+// already shipped in every bundle; data is protected by Row Level Security).
+// A dashboard build variable of the same name, when set, overrides these.
+const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://qzbcanzmgetdrnlijujh.supabase.co';
+const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_i2kZoTcgXZK-rlWpYX5G8w_FlVI0VfP';
+
 export default defineConfig(({ mode }) => ({
   plugins: mode === 'cf' ? [react(), rootBase()] : [react()],
+  // Embed the public Supabase values at build time for the Cloudflare build.
+  define: mode === 'cf' ? { 'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(SUPABASE_URL), 'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(SUPABASE_ANON_KEY) } : {},
   base: './',
   build: {
     target: 'es2020',
