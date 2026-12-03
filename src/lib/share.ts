@@ -172,14 +172,19 @@ function drawInvite(ctx: CanvasRenderingContext2D, W: number, H: number, p: Pale
   const groupH = badgeR * 2 + 54 + lines.length * titleLH + 54 + pillH;
   let y = (H - groupH) / 2 + badgeR;
 
-  // Badge
+  // Badge: a saturated brand gradient, so even a white emoji reads clearly.
+  // The old white badge made the default speech-balloon emoji invisible:
+  // a white balloon on a white circle.
   ctx.save();
   const bg = ctx.createLinearGradient(cx - badgeR, y - badgeR, cx + badgeR, y + badgeR);
-  bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, p.dark ? '#e9e9f3' : '#ffffff');
+  bg.addColorStop(0, '#6366f1'); bg.addColorStop(.55, '#8b5cf6'); bg.addColorStop(1, '#ec4899');
   ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
   ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, y, badgeR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,.28)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 4;
   ctx.font = `${badgeR * 1.05}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",${SANS}`; ctx.textBaseline = 'middle';
   ctx.fillText(payload.emoji || '\uD83D\uDCAC', cx, y + badgeR * 0.06);
+  ctx.restore();
   y += badgeR + 54 + titleSize * 0.5;
 
   // Caption
