@@ -44,10 +44,26 @@ const cfBuild = (): Plugin => ({
 const SUPABASE_URL = process.env.VITE_SUPABASE_URL || 'https://qzbcanzmgetdrnlijujh.supabase.co';
 const SUPABASE_ANON_KEY = process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_i2kZoTcgXZK-rlWpYX5G8w_FlVI0VfP';
 
+// The native Android (Capacitor) build serves the app from the device at the
+// root, so it needs the GitHub-Pages base removed and the web manifest dropped.
+const appBuild = (): Plugin => ({
+  name: 'lifeos-app-build',
+  transformIndexHtml(html) {
+    return html
+      .replace(/<base href="\/life-os\/"\s*\/?>\s*/g, '')
+      .replace(/<link rel="manifest"[^>]*>\s*/g, '')
+      .replace(/\/life-os\//g, '/');
+  },
+});
+
+const supabaseDefine = { 'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(SUPABASE_URL), 'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(SUPABASE_ANON_KEY) };
+
 export default defineConfig(({ mode }) => ({
-  plugins: mode === 'cf' ? [react(), cfBuild()] : [react()],
-  // Embed the public Supabase values at build time for the Cloudflare build.
-  define: mode === 'cf' ? { 'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(SUPABASE_URL), 'import.meta.env.VITE_SUPABASE_ANON_KEY': JSON.stringify(SUPABASE_ANON_KEY) } : {},
+  plugins: mode === 'cf' ? [react(), cfBuild()] : mode === 'app' ? [react(), appBuild()] : [react()],
+  // Embed the public Supabase values at build time for the Cloudflare and app builds.
+  define: mode === 'cf' ? supabaseDefine
+    : mode === 'app' ? { ...supabaseDefine, 'import.meta.env.VITE_NATIVE': JSON.stringify('1') }
+    : {},
   base: './',
   build: {
     target: 'es2020',

@@ -13,7 +13,10 @@ document.documentElement.classList.add('js-enabled');
 window.addEventListener('vite:preloadError', (event) => { if (navigator.onLine !== false && reloadForNewVersion()) event.preventDefault(); });
 initAuth();
 
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+// Native (Android) shell: only present in the app build.
+if (import.meta.env.VITE_NATIVE) void import('./lib/native').then((m) => m.initNative()).catch(() => undefined);
+
+if ('serviceWorker' in navigator && import.meta.env.PROD && !import.meta.env.VITE_NATIVE) {
   window.addEventListener('load', () => {
     void navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL }).catch((error) => {
       console.warn('Offline app-shell caching is unavailable in this browser.', error);

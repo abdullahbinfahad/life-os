@@ -1,0 +1,74 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Build the web app for the native shell (relative paths, Supabase embedded).
+      - name: Build web app
+        run: npm run build:app
+
+      # Generate and sync the Android project (android/ is gitignored).
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Sync Capacitor
+        run: npx cap sync android
+
+      # Compile an installable debug APK (signed with the standard debug key).
+      - name: Build APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon --stacktrace
+
+      - name: Collect APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk life-os.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: life-os-apk
+          path: life-os.apk
+
+      # Publish to a stable release so the APK always has an easy download link.
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          name: Life OS — Android APK (latest)
+          body: |
+            Latest Life OS Android app, built automatically from the newest code.
+            Download **life-os.apk** below, open it on your phone, and allow
+            installing from this source. Uses the same account and data as the website.
+          files: life-os.apk
+          prerelease: true

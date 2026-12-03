@@ -3,3 +3,7 @@ dist
 .DS_Store
 *.local
 *.tsbuildinfo
+
+# Capacitor / Android build artifacts
+dist-app
+android
