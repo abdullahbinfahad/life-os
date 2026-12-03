@@ -1,0 +1,25 @@
+.hs-page { display: grid; gap: 1rem; min-width: 0; }
+
+.hs-card { padding: 1rem; }
+@media (min-width: 640px) { .hs-card { padding: 1.25rem; } }
+
+.hs-list { display: grid; gap: .3rem; }
+.hs-row { position: relative; display: flex; min-width: 0; align-items: center; gap: .15rem; border-radius: .95rem; padding: .15rem .2rem; transition: background-color .15s ease; }
+.hs-row:hover { background: rgba(148, 163, 184, .08); }
+.hs-row.is-done .hs-row-title { text-decoration: line-through; opacity: .55; }
+.hs-check { display: grid; flex: none; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 999px; color: rgb(16 185 129); }
+.hs-row-main { display: grid; min-width: 0; flex: 1; gap: .1rem; padding: .45rem .25rem; text-align: left; }
+.hs-row-title { overflow-wrap: anywhere; font-size: .93rem; font-weight: 500; line-height: 1.3; }
+.hs-row-meta { display: flex; min-width: 0; flex-wrap: wrap; align-items: center; gap: .35rem; font-size: .72rem; opacity: .7; }
+.hs-row-meta .chip { font-size: .68rem; }
+.hs-icon { display: grid; flex: none; place-items: center; width: 2.25rem; height: 2.25rem; border-radius: .7rem; opacity: .55; }
+.hs-icon:hover { background: rgba(148, 163, 184, .14); opacity: 1; }
+@media (hover: hover) and (min-width: 640px) { .hs-row .hs-icon { opacity: 0; } .hs-row:hover .hs-icon, .hs-row:focus-within .hs-icon { opacity: .6; } }
+
+.hs-pages { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .35rem; margin-top: 1rem; }
+.hs-page-btn { display: grid; place-items: center; min-width: 2.25rem; min-height: 2.25rem; border: 1px solid rgba(148, 163, 184, .3); border-radius: .7rem; padding: 0 .5rem; font-size: .85rem; font-weight: 600; }
+.hs-page-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+.hs-page-btn:disabled { opacity: .35; }
+.hs-page-btn.is-current { border-color: var(--accent); background: var(--accent); color: #fff; }
+.hs-page-gap { padding: 0 .15rem; opacity: .5; }
+.hs-count { margin-top: .75rem; text-align: center; font-size: .75rem; opacity: .65; }

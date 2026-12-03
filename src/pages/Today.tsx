@@ -1,9 +1,10 @@
 import { translate as tr } from '../lib/locales';
-import { AlertTriangle, CalendarClock, CheckCircle2, ChevronDown, Circle, Flame, FolderKanban, GripVertical, Library, Pencil, Plus, RotateCcw, Share2, Sparkles, Sunrise, Users, X } from 'lucide-react';
+import { AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, Circle, Flame, FolderKanban, GripVertical, History, Library, Pencil, Plus, Share2, Sparkles, Sunrise, Users, X } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { lazy, Suspense, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { CatBadge, PRIORITY_META, Ring } from '../components/ui';
 import { useCategoryMap, useStore } from '../lib/store';
-import { cx, pct, streak, today, toISODate, weekCount } from '../lib/utils';
+import { cx, isCompletedToday, pct, streak, today, toISODate, weekCount } from '../lib/utils';
 import ItemEditor from '../components/ItemEditor';
 import { useAuth } from '../lib/auth';
 import { cloudEnabled } from '../lib/supabase';
@@ -27,7 +28,6 @@ export default function Today() {
   const [editing, setEditing] = useState<string | null>(null);
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [dropIndex, setDropIndex] = useState<number | null>(null);
-  const [showDone, setShowDone] = useState(false);
   const dragIndexRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -39,7 +39,7 @@ export default function Today() {
     return () => { alive = false; unsubscribe(); };
   }, [user?.id]);
 
-  const completedToday = items.filter((i) => i.status === 'done' && (i.completedAt ? toISODate(new Date(i.completedAt)) === t : i.todayDate === t || i.dueDate === t));
+  const completedToday = items.filter((i) => isCompletedToday(i, t));
   const todays = items.filter((i) => (i.todayDate === t || i.dueDate === t) && i.status !== 'done' && i.status !== 'dropped');
   const overdue = items.filter((i) => i.dueDate && i.dueDate < t && i.status !== 'done' && i.status !== 'dropped' && i.todayDate !== t);
   const projectTasks = projects.filter((p) => p.status !== 'done').flatMap((p) => p.tasks.filter((x) => x.dueDate && x.dueDate <= t && !x.done).map((x) => ({ ...x, project: p })));
@@ -191,15 +191,6 @@ export default function Today() {
               : <p className="px-1 text-sm muted">{tr('Tasks assigned to you in shared projects will appear here.')}</p>}
           </section>}
 
-          {completedToday.length > 0 && <section className="td-card" aria-labelledby="td-done">
-            <button type="button" className="td-card-head w-full" aria-expanded={showDone} onClick={() => setShowDone((value) => !value)}><h2 id="td-done"><CheckCircle2 size={15} className="text-emerald-500" />{tr('Done today')}</h2><span className="ml-auto flex items-center gap-1.5"><span className="td-count is-good">{completedToday.length}</span><ChevronDown size={16} className={cx('transition-transform', showDone && 'rotate-180')} /></span></button>
-            {showDone && <div className="td-list">{completedToday.map((i) => <div key={i.id} className="td-row is-done">
-              <span className="td-check is-done"><CheckCircle2 size={22} /></span>
-              <span className="td-row-main"><span className="td-row-title">{i.title}</span></span>
-              <button type="button" className="td-icon" title={tr('Undo')} aria-label={`${tr('Undo')}: ${i.title}`} onClick={() => toggleItemDone(i.id)}><RotateCcw size={14} /></button>
-            </div>)}</div>}
-          </section>}
-
           <DailyWrapUp />
         </div>
 
@@ -219,6 +210,11 @@ export default function Today() {
           <div className="td-tip"><CalendarClock size={15} /><span>{tr('Drag tasks to reorder. Tap a task to edit, or the circle to finish it.')}</span></div>
         </aside>
       </div>
+      <Link to="/history" className="td-card td-history-link" aria-label={tr('History')}>
+        <History size={16} className="text-emerald-500" />
+        <span className="font-semibold">{tr('History')}</span>
+        <span className="ml-auto flex items-center gap-1.5"><span className="td-count is-good">{completedToday.length}</span><ChevronRight size={16} /></span>
+      </Link>
       <ItemEditor item={items.find((i) => i.id === editing) ?? null} onClose={() => setEditing(null)} />
     </div>
   );

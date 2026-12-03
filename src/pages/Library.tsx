@@ -1,7 +1,7 @@
 import { translate as tr } from '../lib/locales';
 import { Copy, Download, Hash, CheckCircle2, Circle, Grid3x3, LayoutList, Library as LibIcon, Plus, Search, Sparkles, Star, Sunrise, Trash2, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, Link } from 'react-router-dom';
 import { useDragSensors } from '../lib/dnd';
 import { DndContext, closestCenter, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, arrayMove, useSortable, verticalListSortingStrategy, rectSortingStrategy } from '@dnd-kit/sortable';
@@ -12,7 +12,7 @@ import { toast } from '../components/Toaster';
 import { CatBadge, Empty, HORIZON_META, PageHeader, PRIORITY_META, Progress, STATUS_META, TYPE_META } from '../components/ui';
 import { useCategoryMap, useStore } from '../lib/store';
 import type { LifeItem } from '../lib/types';
-import { csvEscape, cx, download, fmtDate, pct, today } from '../lib/utils';
+import { csvEscape, cx, download, fmtDate, isCompletedToday, pct, today } from '../lib/utils';
 
 const PAGE = 100;
 type GroupBy = 'none' | 'category' | 'status' | 'priority' | 'horizon' | 'type';
@@ -66,10 +66,12 @@ export default function Library() {
 
   const filtered = useMemo(() => {
     const lq = q.toLowerCase();
+    const t = today();
     let r = items.filter((i) =>
       (!lq || i.title.toLowerCase().includes(lq) || i.notes.toLowerCase().includes(lq) || i.tags.some((t) => t.toLowerCase().includes(lq))) &&
       (cat === 'all' || i.categoryId === cat) &&
-      (status === 'all' || (status === 'open' ? i.status !== 'done' && i.status !== 'dropped' : i.status === status)) &&
+      // Tasks finished today live in History, not in this completed list.
+      (status === 'all' || (status === 'open' ? i.status !== 'done' && i.status !== 'dropped' : status === 'done' ? i.status === 'done' && !isCompletedToday(i, t) : i.status === status)) &&
       (prio === 'all' || i.priority === Number(prio)) &&
       (horizon === 'all' || i.horizon === horizon) &&
       (!starredOnly || i.starred) &&
@@ -124,7 +126,8 @@ export default function Library() {
 
   const toggleSel = (id: string) => setSel((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
   const ids = [...sel];
-  const done = items.filter((i) => i.status === 'done').length;
+  const doneTodayCount = items.filter((i) => isCompletedToday(i, today())).length;
+  const done = items.filter((i) => i.status === 'done' && !isCompletedToday(i, today())).length;
   const markItemDone = (id: string, wasDone: boolean) => {
     toggleItemDone(id);
     toast(wasDone ? 'Plan moved back to open items.' : 'Plan marked complete.', { label: 'Undo', run: () => toggleItemDone(id) });
@@ -228,6 +231,12 @@ export default function Library() {
           <button className={cx('rounded-lg p-1.5', view === 'grid' && 'bg-slate-200 dark:bg-white/10')} onClick={() => setView('grid')}><Grid3x3 size={16} /></button>
         </div>
       </div>
+
+      {status === 'done' && doneTodayCount > 0 && (
+        <p className="mb-4 text-sm muted">
+          {doneTodayCount} {tr(doneTodayCount === 1 ? 'task finished today lives in' : 'tasks finished today live in')} <Link to="/history" className="font-medium text-emerald-600 hover:underline">{tr('History')}</Link>
+        </p>
+      )}
 
       {/* inline add */}
       <div className="mb-4 flex gap-2">

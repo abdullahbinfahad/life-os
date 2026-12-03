@@ -49,6 +49,8 @@ html.dark .td-add { background: rgba(255, 255, 255, .04); border-color: rgba(255
 @media (min-width: 1024px) { .td-grid { grid-template-columns: minmax(0, 1fr) 20rem; } .td-side { position: sticky; top: 1.25rem; } .td-hero { padding: 1.5rem 1.6rem 1.2rem; } .td-title { font-size: 2rem; } }
 
 .td-card { min-width: 0; border: 1px solid rgba(148, 163, 184, .2); border-radius: 1.25rem; background: rgba(255, 255, 255, .78); padding: .75rem; }
+.td-history-link { display: flex; align-items: center; gap: .5rem; padding: .85rem 1rem; color: inherit; text-decoration: none; }
+.td-history-link:hover { border-color: var(--accent); }
 html.dark .td-card { border-color: rgba(255, 255, 255, .08); background: rgba(255, 255, 255, .035); }
 .td-card.is-alert { border-color: rgba(244, 63, 94, .3); background: linear-gradient(180deg, rgba(244, 63, 94, .07), transparent 60%); }
 .td-card-head { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: .5rem; padding: .15rem .25rem .55rem; }
