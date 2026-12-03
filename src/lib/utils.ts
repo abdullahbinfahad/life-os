@@ -3,6 +3,25 @@ export const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().to
 export const pad = (n: number) => String(n).padStart(2, '0');
 export const toISODate = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const today = () => toISODate(new Date());
+
+export interface CompletableLike {
+  status?: string;
+  completedAt?: string;
+  todayDate?: string;
+  dueDate?: string;
+}
+
+/**
+ * True when an item was finished on the given day. This is the rule the Today
+ * page uses for its history and the Life Library uses to keep today's
+ * completions out of its completed list: a completion timestamp that day, or,
+ * for items finished without one, a task dated that day.
+ */
+export function isCompletedToday(item: CompletableLike, day: string = today()): boolean {
+  if (item.status !== 'done') return false;
+  if (item.completedAt) return toISODate(new Date(item.completedAt)) === day;
+  return item.todayDate === day || item.dueDate === day;
+}
 export const addDays = (iso: string, n: number) => {
   const d = new Date(iso + 'T00:00:00');
   d.setDate(d.getDate() + n);

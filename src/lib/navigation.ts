@@ -8,6 +8,7 @@ import {
   FolderKanban,
   GraduationCap,
   Globe2,
+  History,
   Images,
   LayoutDashboard,
   Library,
@@ -30,6 +31,7 @@ export type NavigationIconName =
   | 'repeat'
   | 'bar-chart-3'
   | 'book-open'
+  | 'history'
   | 'images'
   | 'globe-2'
   | 'settings'
@@ -61,6 +63,7 @@ export const NAVIGATION_ICONS: Record<NavigationIconName, LucideIcon> = {
   repeat: Repeat,
   'bar-chart-3': BarChart3,
   'book-open': BookOpen,
+  history: History,
   images: Images,
   'globe-2': Globe2,
   settings: Settings,
@@ -76,6 +79,7 @@ export const NAVIGATION_ICON_NAMES = Object.keys(NAVIGATION_ICONS) as Navigation
 export const DEFAULT_NAVIGATION: DefaultNavigationItem[] = [
   { to: '/', label: 'Overview', desc: 'Your current life at a glance', icon: 'layout-dashboard', visible: true },
   { to: '/today', label: 'Today', desc: 'Immediate priorities and actions', icon: 'sunrise', visible: true },
+  { to: '/history', label: 'History', desc: 'Finished tasks, newest first', icon: 'history', visible: true },
   { to: '/schedule', label: 'Schedule', desc: 'Class routine, work shifts and planner', icon: 'calendar-clock', visible: true },
   { to: '/habits', label: 'Habits', desc: 'Recurring actions and consistency', icon: 'repeat', visible: true },
   { to: '/study', label: 'Study Studio', desc: 'Focused learning, notes, and recall', icon: 'graduation-cap', visible: true },
