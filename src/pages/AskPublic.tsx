@@ -17,7 +17,6 @@ export default function AskPublic() {
   const [answers, setAnswers] = useState<Record<string, AskAnswer | undefined>>({});
   const [busy, setBusy] = useState(false);
   const [tried, setTried] = useState(false);
-  const [typing, setTyping] = useState(false);
   const draftKey = `lifeos-ask-draft:${id}`;
 
   useEffect(() => {
@@ -76,7 +75,7 @@ export default function AskPublic() {
   </section></div></main>;
 
   const minutes = Math.max(1, Math.round(questions.reduce((sum, q) => sum + (q.type === 'text' ? 1.2 : q.type === 'list' ? 1 : 0.3), 0)));
-  return <main className={cx('ak-page', typing && 'is-typing')} onFocus={(event) => { if ((event.target as HTMLElement).matches('textarea, input')) setTyping(true); }} onBlur={() => setTyping(false)}>
+  return <main className="ak-page">
     <div className="ak-progress" aria-hidden="true"><i style={{ width: `${questions.length ? Math.round((answered / questions.length) * 100) : 0}%` }} /></div>
     <div className="ak-shell">
       <header className="ak-card ak-hero">
@@ -109,12 +108,6 @@ export default function AskPublic() {
       {error && <p className="ak-error" role="alert">{error}</p>}
       <button type="button" className="ak-btn ak-submit" disabled={busy || answered === 0} onClick={() => void submit()}><Send size={17} />{busy ? 'Sending…' : 'Send'}</button>
       <p className="ak-foot">Made with Life OS</p>
-    </div>
-    <div className="ak-sendbar">
-      <div className="ak-sendbar-in">
-        <div className="min-w-0 flex-1"><p className="ak-sendbar-count">{answered === 0 ? 'Answer what you like' : `${answered} answered`}</p><div className="ak-sendbar-track"><i style={{ width: `${questions.length ? (answered / questions.length) * 100 : 0}%` }} /></div></div>
-        <button type="button" className="ak-btn" disabled={busy || answered === 0} onClick={() => void submit()}><Send size={17} />{busy ? 'Sending…' : 'Send'}</button>
-      </div>
     </div>
   </main>;
 }

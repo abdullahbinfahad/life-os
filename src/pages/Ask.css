@@ -1,7 +1,7 @@
 /* ---------- Public form (what friends see) ---------- */
 .ak-page { min-height: 100dvh; color: #eef2ff; font-family: Inter, system-ui, -apple-system, "Segoe UI", "PingFang SC", sans-serif;
   background: radial-gradient(80% 45% at 85% -5%, rgba(124, 58, 237, .32), transparent 70%), radial-gradient(70% 40% at -10% 30%, rgba(79, 70, 229, .22), transparent 70%), radial-gradient(60% 40% at 50% 110%, rgba(236, 72, 153, .14), transparent 70%), #090b13;
-  padding: 1.4rem .9rem calc(7rem + env(safe-area-inset-bottom)); }
+  padding: 1.4rem .9rem calc(2.5rem + env(safe-area-inset-bottom)); }
 .ak-shell { display: grid; gap: .9rem; max-width: 42rem; margin: 0 auto; }
 .ak-progress { position: fixed; inset: 0 0 auto; z-index: 20; height: 3px; background: rgba(255, 255, 255, .05); }
 .ak-progress i { display: block; height: 100%; background: linear-gradient(90deg, #818cf8, #c084fc, #f472b6); transition: width .35s ease; }
@@ -59,12 +59,6 @@
 .ak-btn:disabled { opacity: .45; box-shadow: none; }
 .ak-error { border-radius: 1rem; background: rgba(244, 63, 94, .14); padding: .75rem .95rem; font-size: .9rem; color: #fecdd3; }
 .ak-foot { padding-top: .25rem; text-align: center; font-size: .72rem; opacity: .45; }
-.ak-sendbar { position: fixed; inset: auto 0 0; z-index: 20; padding: .7rem .9rem calc(.7rem + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(9, 11, 19, 0), rgba(9, 11, 19, .92) 30%); }
-.ak-sendbar-in { display: flex; align-items: center; gap: .9rem; max-width: 42rem; margin: 0 auto; border: 1px solid rgba(255, 255, 255, .1); border-radius: 999px; background: rgba(20, 22, 36, .96); padding: .45rem .45rem .45rem 1.1rem; box-shadow: 0 14px 40px rgba(0, 0, 0, .45); }
-.ak-sendbar-count { font-size: .76rem; font-weight: 600; color: rgba(238, 242, 255, .75); }
-.ak-sendbar-track { height: 4px; margin-top: .35rem; overflow: hidden; border-radius: 99px; background: rgba(255, 255, 255, .08); }
-.ak-sendbar-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, #818cf8, #f472b6); transition: width .3s ease; }
-.ak-sendbar .ak-btn { min-height: 2.75rem; padding: 0 1.1rem; font-size: .9rem; }
 .ak-thanks { overflow: hidden; padding-top: 3.25rem; padding-bottom: 3rem; }
 .ak-done-badge { display: inline-grid; place-items: center; width: 5rem; height: 5rem; border-radius: 999px; background: linear-gradient(135deg, #10b981, #34d399); color: #fff; box-shadow: 0 0 0 10px rgba(16, 185, 129, .12), 0 0 0 22px rgba(16, 185, 129, .06), 0 18px 40px rgba(16, 185, 129, .35); animation: ak-pop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
 .ak-confetti { position: absolute; inset: 0; pointer-events: none; }
@@ -138,7 +132,7 @@ html.dark .ak-count { color: #a5b4fc; }
 
 /* ---------- Modern look (monochrome, one quiet accent) ---------- */
 .ak-page { background: radial-gradient(60% 35% at 50% -8%, rgba(129, 140, 248, .16), transparent 70%), #0a0a0c; color: #fafafa; }
-.ak-progress i, .ak-sendbar-track i { background: #fafafa; }
+.ak-progress i { background: #fafafa; }
 .ak-card { border-color: rgba(255, 255, 255, .07); background: #121215; box-shadow: none; }
 .ak-qcard:focus-within { border-color: rgba(255, 255, 255, .22); box-shadow: 0 0 0 4px rgba(255, 255, 255, .04); }
 .ak-qcard.is-done { border-color: rgba(255, 255, 255, .12); }
@@ -167,9 +161,6 @@ html.dark .ak-count { color: #a5b4fc; }
 .ak-btn { background: #fafafa; color: #0a0a0c; box-shadow: none; border-radius: .9rem; }
 .ak-btn:hover:not(:disabled) { background: #e4e4e7; }
 .ak-btn:disabled { background: rgba(255, 255, 255, .12); color: rgba(250, 250, 250, .45); opacity: 1; }
-.ak-sendbar { background: linear-gradient(180deg, rgba(10, 10, 12, 0), rgba(10, 10, 12, .94) 35%); }
-.ak-sendbar-in { border-radius: 1.1rem; background: #17171b; border-color: rgba(255, 255, 255, .08); box-shadow: 0 12px 32px rgba(0, 0, 0, .5); }
-.ak-sendbar-track { background: rgba(255, 255, 255, .07); }
 .ak-done-badge { background: #fafafa; color: #0a0a0c; box-shadow: 0 0 0 10px rgba(255, 255, 255, .05), 0 0 0 22px rgba(255, 255, 255, .025); }
 .ak-error { background: rgba(244, 63, 94, .1); border: 1px solid rgba(244, 63, 94, .25); }
 .ak-card.is-missing { border-color: rgba(251, 113, 133, .6); box-shadow: none; }
@@ -211,13 +202,11 @@ html.dark .ak-count { color: #a5b4fc; }
 .ak-hero-title-input::placeholder, .ak-hero-intro-input::placeholder { color: rgba(250, 250, 250, .35); }
 
 /* Comfortable on every screen */
-.ak-card { scroll-margin: 5rem 0 7rem; }
+.ak-card { scroll-margin: 5rem 0 2rem; }
 .ak-submit { margin-top: .4rem; min-height: 3.4rem; font-size: 1.02rem; }
-@media (pointer: coarse) { .ak-page.is-typing .ak-sendbar { opacity: 0; pointer-events: none; transform: translateY(120%); } }
-.ak-sendbar { transition: opacity .2s ease, transform .2s ease; }
 @media (min-width: 900px) {
-  .ak-page { padding: 3.5rem 2rem 8rem; }
-  .ak-shell, .ak-sendbar-in { max-width: 54rem; }
+  .ak-page { padding: 3.5rem 2rem 4rem; }
+  .ak-shell { max-width: 54rem; }
   .ak-shell { gap: 1.1rem; }
   .ak-card { padding: 1.8rem 2.1rem 2rem; border-radius: 1.6rem; }
   .ak-hero { padding: 2.6rem 2.4rem 2.2rem; }
