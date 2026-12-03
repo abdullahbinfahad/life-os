@@ -200,12 +200,8 @@ function drawInvite(ctx: CanvasRenderingContext2D, W: number, H: number, p: Pale
   ctx.fillStyle = p.dark ? '#0b0b12' : '#1c1917'; ctx.font = `700 40px ${SANS}`; ctx.textBaseline = 'middle';
   ctx.fillText(label, cx, y + 2);
 
-  // Footer: host + brand
+  // Footer: brand only, no host line.
   ctx.textBaseline = 'alphabetic';
-  let host = '';
-  try { if (payload.link) host = new URL(payload.link).host; } catch { host = ''; }
-  ctx.fillStyle = p.soft; ctx.font = `600 32px ${SANS}`;
-  if (host) ctx.fillText(host, cx, H - M - 96);
   drawMark(ctx, cx - 92, H - M - 78, 40);
   ctx.fillStyle = p.ink; ctx.font = `700 34px ${SANS}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
   ctx.fillText('Life OS', cx - 40, H - M - 58);
