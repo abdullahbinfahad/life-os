@@ -30,6 +30,17 @@ export const TYPE_LABELS: Record<AskType, string> = {
 /** Long answers are welcome: free writing up to 20,000 characters, list lines up to 1,000. */
 export const LIMITS = { text: 20000, short: 1000, line: 1000 };
 
+export const STORY_CAPTIONS: { text: string; emoji: string }[] = [
+  { text: 'What do you think about me?', emoji: '\uD83D\uDCAC' },
+  { text: 'Tell me 5 good things about me', emoji: '\uD83C\uDF1F' },
+  { text: 'What are my worst habits?', emoji: '\uD83D\uDE05' },
+  { text: 'Describe me in 3 words', emoji: '\u270D\uFE0F' },
+  { text: 'Be brutally honest about me', emoji: '\uD83D\uDD25' },
+  { text: 'How do you really see me?', emoji: '\uD83E\uDE9E' },
+  { text: 'Say anything \u2014 anonymously', emoji: '\uD83E\uDD2B' },
+  { text: 'What should I change about myself?', emoji: '\uD83D\uDD04' },
+];
+
 export const RELATIONS = ['Friend', 'Close friend', 'Family', 'Partner', 'Classmate', 'Colleague', 'Teacher', 'Just met'];
 
 type Bank = { group: string; items: Omit<AskQuestion, 'id'>[] };

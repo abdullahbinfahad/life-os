@@ -8,10 +8,10 @@ import { cloudEnabled } from '../lib/supabase';
 import { useStore } from '../lib/store';
 import { translate as tr } from '../lib/locales';
 import { cx, uid } from '../lib/utils';
-import { openShareCard } from '../lib/share';
+import { openShareCard, SHARE_THEMES, type ShareTheme } from '../lib/share';
 import {
   deleteForm, deleteResponse, listForms, listResponses, QUESTION_BANK, responseCounts, saveForm, shareLink, TEMPLATES, templateQuestions, TYPE_LABELS,
-  type AskAnswer, type AskForm, type AskQuestion, type AskResponse, type AskType, type NameMode,
+  STORY_CAPTIONS, type AskAnswer, type AskForm, type AskQuestion, type AskResponse, type AskType, type NameMode,
 } from '../lib/ask';
 import './Ask.css';
 
@@ -95,15 +95,33 @@ export default function Ask() {
 
 function LinkDialog({ form, onClose }: { form: AskForm | null; onClose: () => void }) {
   const [copied, setCopied] = useState(false);
+  const [caption, setCaption] = useState(0);
+  const [cardTheme, setCardTheme] = useState<ShareTheme>('aurora');
   if (!form) return null;
   const link = shareLink(form.id);
   const text = `${form.title} — ${tr('answer here (no account needed)')}: ${link}`;
+  const pick = STORY_CAPTIONS[caption];
+  const makeCard = () => {
+    // Copy the link too, so adding Instagram's link sticker is one paste.
+    void navigator.clipboard?.writeText(link).catch(() => undefined);
+    openShareCard({ invite: true, kind: 'Ask me', emoji: pick.emoji, title: pick.text, theme: cardTheme, link, format: 'story' });
+  };
   return <Modal open onClose={() => { setCopied(false); onClose(); }} title={tr('Share your link')}>
-    <p className="text-sm muted">{tr('Anyone with this link can answer. Only you can see the answers.')}</p>
+    <div className="ak-share-card-promo">
+      <div className="ak-scp-text"><p className="font-semibold">{tr('Share as a story card')}</p><p className="text-xs muted">{tr('A bold card for Instagram, WhatsApp status or any social app.')}</p></div>
+      <span className="ak-scp-emoji" aria-hidden="true">{pick.emoji}</span>
+    </div>
+    <p className="ak-scp-label">{tr('Caption')}</p>
+    <div className="ak-caption-row">{STORY_CAPTIONS.map((item, index) => <button key={item.text} type="button" className={cx('ak-caption-chip', caption === index && 'is-on')} onClick={() => setCaption(index)}>{item.emoji} {tr(item.text)}</button>)}</div>
+    <div className="ak-scp-themes" role="radiogroup" aria-label={tr('Card style')}>{SHARE_THEMES.map((item) => <button key={item.id} type="button" role="radio" aria-checked={cardTheme === item.id} title={tr(item.label)} aria-label={tr(item.label)} className={cx('sh-swatch', cardTheme === item.id && 'is-on')} style={{ background: item.swatch }} onClick={() => setCardTheme(item.id)}>{cardTheme === item.id && <Check size={14} />}</button>)}</div>
+    <button type="button" className="btn-primary ak-scp-make" onClick={makeCard}><Share2 size={16} />{tr('Create story card')}</button>
+    <p className="ak-scp-tip">{tr('On Instagram: post the card to your story, then add the Link sticker — your link is already copied, so just paste it.')}</p>
+
+    <div className="ak-scp-divider"><span>{tr('or share the link')}</span></div>
     <div className="ak-linkbox"><input readOnly value={link} onFocus={(event) => event.currentTarget.select()} aria-label={tr('Form link')} /></div>
     <div className="mt-3 grid grid-cols-2 gap-2">
       <button type="button" className="btn-outline justify-center" onClick={() => void navigator.clipboard?.writeText(link).then(() => setCopied(true))}>{copied ? <Check size={16} /> : <Copy size={16} />}{tr(copied ? 'Copied' : 'Copy link')}</button>
-      <button type="button" className="btn-primary justify-center" onClick={() => { if (navigator.share) void navigator.share({ title: form.title, text, url: link }).catch(() => undefined); else void navigator.clipboard?.writeText(text).then(() => setCopied(true)); }}><Share2 size={16} />{tr('Send')}</button>
+      <button type="button" className="btn-outline justify-center" onClick={() => { if (navigator.share) void navigator.share({ title: form.title, text, url: link }).catch(() => undefined); else void navigator.clipboard?.writeText(text).then(() => setCopied(true)); }}><Share2 size={16} />{tr('Send link')}</button>
     </div>
     <a className="mt-3 block text-center text-xs text-indigo-500" href={link} target="_blank" rel="noreferrer">{tr('Preview the form')}</a>
   </Modal>;

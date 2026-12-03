@@ -21,6 +21,12 @@ export type SharePayload = {
   theme?: ShareTheme;
   /** Open the sheet with the text editor already showing. */
   edit?: boolean;
+  /** Draw a bold "invite" card (for Instagram/social) instead of a data card. */
+  invite?: boolean;
+  /** The share link, shown on invite cards. */
+  link?: string;
+  /** Preferred initial format for the share sheet. */
+  format?: ShareFormat;
 };
 
 export type ShareTheme = 'aurora' | 'midnight' | 'emerald' | 'sunset' | 'ocean' | 'paper';
@@ -47,6 +53,7 @@ export function openShareCard(payload: SharePayload) {
 
 /** Plain-text version for "Copy text" and apps that only take text. */
 export function shareText(payload: SharePayload) {
+  if (payload.invite) return `${payload.emoji ? `${payload.emoji} ` : ''}${payload.title}\n\n\uD83D\uDC46 Answer anonymously (no account needed):\n${payload.link ?? ''}\n\n— via Life OS`;
   const lines = [`${payload.emoji ? `${payload.emoji} ` : ''}${payload.title}`];
   if (payload.subtitle) lines.push(payload.subtitle);
   if (typeof payload.progress === 'number') lines.push(`${Math.round(payload.progress)}%${payload.progressLabel ? ` ${payload.progressLabel}` : ''}`);
@@ -134,6 +141,75 @@ function drawMark(ctx: CanvasRenderingContext2D, x: number, y: number, size: num
 
 export type RenderOptions = { theme: ShareTheme; format: ShareFormat; name?: string; date?: string };
 
+function drawInvite(ctx: CanvasRenderingContext2D, W: number, H: number, p: Palette, payload: SharePayload) {
+  const cx = W / 2;
+  const M = 54;
+  // Rounded card with a soft inner border.
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.3)'; ctx.shadowBlur = 70; ctx.shadowOffsetY = 24;
+  ctx.fillStyle = p.panel; roundRect(ctx, M, M, W - M * 2, H - M * 2, 60); ctx.fill(); ctx.restore();
+  ctx.strokeStyle = p.line; ctx.lineWidth = 2; roundRect(ctx, M, M, W - M * 2, H - M * 2, 60); ctx.stroke();
+
+  // Playful scatter of reactions across the top.
+  const reactions = ['\uD83D\uDCAC', '\uD83D\uDD25', '\uD83D\uDC9B', '\u2728', '\uD83D\uDE42', '\uD83D\uDC40', '\uD83C\uDF1F', '\uD83E\uDD14'];
+  const bandTop = H * 0.12, bandH = H * 0.12;
+  let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  reactions.forEach((emoji, i) => {
+    const ex = M + 90 + (W - M * 2 - 180) * (i / (reactions.length - 1)) + (rnd() - 0.5) * 50;
+    const ey = bandTop + rnd() * bandH;
+    const size = 46 + rnd() * 34;
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate((rnd() - 0.5) * 0.5); ctx.globalAlpha = 0.9;
+    ctx.font = `${size}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(emoji, 0, 0); ctx.restore();
+  });
+
+  // Centre group: big emoji badge + caption + CTA pill.
+  ctx.textAlign = 'center';
+  let titleSize = H > 1700 ? 100 : H > 1200 ? 82 : 70, lines: string[] = [];
+  for (; titleSize >= 54; titleSize -= 4) { ctx.font = `800 ${titleSize}px ${SANS}`; lines = wrap(ctx, payload.title || 'What do you think about me?', W - M * 2 - 120, 4); if (lines.length <= 4) break; }
+  const titleLH = titleSize * 1.12;
+  const badgeR = H > 1700 ? 150 : 120;
+  const pillH = 92;
+  const groupH = badgeR * 2 + 54 + lines.length * titleLH + 54 + pillH;
+  let y = (H - groupH) / 2 + badgeR;
+
+  // Badge
+  ctx.save();
+  const bg = ctx.createLinearGradient(cx - badgeR, y - badgeR, cx + badgeR, y + badgeR);
+  bg.addColorStop(0, '#ffffff'); bg.addColorStop(1, p.dark ? '#e9e9f3' : '#ffffff');
+  ctx.shadowColor = 'rgba(0,0,0,.35)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 18;
+  ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(cx, y, badgeR, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+  ctx.font = `${badgeR * 1.05}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",${SANS}`; ctx.textBaseline = 'middle';
+  ctx.fillText(payload.emoji || '\uD83D\uDCAC', cx, y + badgeR * 0.06);
+  y += badgeR + 54 + titleSize * 0.5;
+
+  // Caption
+  ctx.fillStyle = p.ink; ctx.font = `800 ${titleSize}px ${SANS}`; ctx.textBaseline = 'alphabetic';
+  lines.forEach((line, i) => ctx.fillText(line, cx, y + i * titleLH));
+  y += (lines.length - 1) * titleLH + 54 + pillH / 2;
+
+  // CTA pill: "Answer anonymously"
+  ctx.font = `700 40px ${SANS}`;
+  const label = '\uD83D\uDC46  Tap the link \u00B7 100% anonymous';
+  const pw = Math.min(W - M * 2 - 40, ctx.measureText(label).width + 90);
+  ctx.save();
+  const pg = ctx.createLinearGradient(cx - pw / 2, 0, cx + pw / 2, 0);
+  pg.addColorStop(0, p.accent); pg.addColorStop(1, p.accent2);
+  ctx.fillStyle = pg; roundRect(ctx, cx - pw / 2, y - pillH / 2, pw, pillH, pillH / 2); ctx.fill(); ctx.restore();
+  ctx.fillStyle = p.dark ? '#0b0b12' : '#1c1917'; ctx.font = `700 40px ${SANS}`; ctx.textBaseline = 'middle';
+  ctx.fillText(label, cx, y + 2);
+
+  // Footer: host + brand
+  ctx.textBaseline = 'alphabetic';
+  let host = '';
+  try { if (payload.link) host = new URL(payload.link).host; } catch { host = ''; }
+  ctx.fillStyle = p.soft; ctx.font = `600 32px ${SANS}`;
+  if (host) ctx.fillText(host, cx, H - M - 96);
+  drawMark(ctx, cx - 92, H - M - 78, 40);
+  ctx.fillStyle = p.ink; ctx.font = `700 34px ${SANS}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.fillText('Life OS', cx - 40, H - M - 58);
+  ctx.textAlign = 'center';
+}
+
 export async function renderShareCard(payload: SharePayload, options: RenderOptions): Promise<HTMLCanvasElement> {
   try { await Promise.all([document.fonts.load(`800 72px Inter`), document.fonts.load(`500 36px Inter`)]); } catch { /* system font fallback */ }
   const fmt = SHARE_FORMATS.find((f) => f.id === options.format) ?? SHARE_FORMATS[0];
@@ -157,6 +233,8 @@ export async function renderShareCard(payload: SharePayload, options: RenderOpti
   let seed = 7; const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   for (let i = 0; i < 2600; i++) { ctx.fillStyle = rand() > .5 ? '#fff' : '#000'; ctx.fillRect(rand() * W, rand() * H, 2, 2); }
   ctx.restore();
+
+  if (payload.invite) { drawInvite(ctx, W, H, p, payload); return canvas; }
 
   // Glass panel
   const M = 60;

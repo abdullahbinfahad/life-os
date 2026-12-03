@@ -19,7 +19,7 @@ export default function ShareSheet({ payload, onClose }: { payload: SharePayload
   const name = useStore((state) => state.settings.name);
   const saved = useMemo(loadPrefs, []);
   const [theme, setTheme] = useState<ShareTheme>(payload.theme ?? saved.theme ?? 'aurora');
-  const [format, setFormat] = useState<ShareFormat>(saved.format ?? 'portrait');
+  const [format, setFormat] = useState<ShareFormat>(payload.format ?? saved.format ?? 'portrait');
   const [showName, setShowName] = useState(saved.showName ?? true);
   const [title, setTitle] = useState(payload.title);
   const [text, setText] = useState(payload.text ?? '');
@@ -66,8 +66,15 @@ export default function ShareSheet({ payload, onClose }: { payload: SharePayload
     setBusy('share'); setStatus('');
     try {
       const file = await getFile();
-      if (navigator.canShare?.({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: card.title, text: shareText(card) }); playFeedback('submit'); setStatus(tr('Shared')); return; }
+      // For invite cards, also put the link on the clipboard so an Instagram link
+      // sticker is one paste away, and pass the URL so apps that accept it (WhatsApp,
+      // Telegram, Messenger…) make the shared card tappable.
+      if (card.invite && card.link) { try { await navigator.clipboard?.writeText(card.link); } catch { /* clipboard blocked */ } }
+      const shareData: ShareData = card.invite && card.link
+        ? { files: [file], title: card.title, text: shareText(card), url: card.link }
+        : { files: [file], title: card.title, text: shareText(card) };
+      if (navigator.canShare?.(shareData) || navigator.canShare?.({ files: [file] })) {
+        try { await navigator.share(shareData); playFeedback('submit'); setStatus(tr(card.invite ? 'Shared — link copied for the sticker' : 'Shared')); return; }
         catch (error) { if (error instanceof DOMException && error.name === 'AbortError') return; }
       }
       await download(); setStatus(tr('Image saved — share it from your photos or downloads.'));
