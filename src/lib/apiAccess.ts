@@ -82,7 +82,7 @@ export function curlExample(token = 'YOUR_TOKEN', scope = 'today'): string {
 /** Plain-English instructions to paste into an AI assistant so it can use the API. */
 export function agentInstructions(token = 'YOUR_TOKEN'): string {
   return [
-    'You can read my Life OS tasks and reminders through a simple HTTP API.',
+    'You can read and change my Life OS tasks and reminders through a simple HTTP API.',
     '',
     `Endpoint (HTTP POST): ${AGENT_API_URL}`,
     'Headers:',
@@ -92,6 +92,12 @@ export function agentInstructions(token = 'YOUR_TOKEN'): string {
     '',
     'Scopes: today (overdue/due-today/due-soon + today’s plan), goals, habits,',
     'projects, contacts, items, planner, summary, all.',
+    '',
+    'Writes: add "p_action":"add" with "p_collection" (items, goals, projects,',
+    'habits, contacts, planner) and "p_item" (an object with a title) to add',
+    'something; "remove" with "p_id" to delete it; "update" with "p_id" and',
+    '"p_item" to change it; "complete" with "p_id" to mark it done. For a task',
+    'inside a project, use "add_task" / "remove_task" with "p_id" as the project id.',
     '',
     'Example: to see what I need to do, POST with "p_scope":"today" and tell me my',
     'overdue and due-today items. Treat the token as a secret.',
