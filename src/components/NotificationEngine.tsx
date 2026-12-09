@@ -50,7 +50,9 @@ export default function NotificationEngine() {
         const urgent = reminders.filter((reminder) => ['overdue', 'today'].includes(reminderTiming(reminder, day)) && (prefs.contacts || !reminder.contactId));
         const openPlanner = state.planner.filter((item) => !item.done && item.date <= day);
         if (prefs.badge) setBadge(urgent.length + openPlanner.length);
-        if (!state.settings.browserNotifications || typeof Notification === 'undefined' || Notification.permission !== 'granted') return;
+        const nativeNotify = Boolean(import.meta.env.VITE_NATIVE);
+        if (!state.settings.browserNotifications) return;
+        if (!nativeNotify && (typeof Notification === 'undefined' || Notification.permission !== 'granted')) return;
         const quiet = inQuietHours(prefs, hm);
         const sent = alreadySent(day);
         const fire = async (key: string, note: Parameters<typeof showAppNotification>[0]) => {

@@ -340,6 +340,22 @@ function createDesktopOAuthState() {
 export const auth = {
   async google() {
     const desktop = desktopBridge();
+    // Native Android app: use a lifeos:// deep link so Google returns to the app
+    // (a web redirect would strand sign-in in the system browser).
+    if (import.meta.env.VITE_NATIVE && !desktop) {
+      const native = await supabase!.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: 'lifeos://auth/callback', skipBrowserRedirect: true },
+      });
+      if (native.error || !native.data.url) return native;
+      try {
+        const { Browser } = await import('@capacitor/browser');
+        await Browser.open({ url: native.data.url });
+      } catch (error) {
+        return { ...native, error: error instanceof Error ? error : new Error('Could not open Google sign-in.') };
+      }
+      return native;
+    }
     let oauthRedirect = webRedirectTo();
     if (desktop) {
       try {

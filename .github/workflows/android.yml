@@ -46,6 +46,10 @@ jobs:
       - name: Generate app icons & splash
         run: npx @capacitor/assets@3 generate --android --assetPath assets
 
+      # Add the lifeos:// deep link (Google sign-in return) + notification/alarm perms.
+      - name: Patch Android manifest
+        run: node ci/patch-android.mjs
+
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
 

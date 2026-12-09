@@ -50,6 +50,9 @@ async function registration(): Promise<ServiceWorkerRegistration | null> {
 
 /** Show a system notification. Returns true when the device accepted it. */
 export async function showAppNotification(note: AppNotification): Promise<boolean> {
+  if (import.meta.env.VITE_NATIVE) {
+    try { const m = await import('./nativeNotify'); return await m.showNativeNotification(note); } catch { return false; }
+  }
   if (!notificationsSupported() || Notification.permission !== 'granted') return false;
   const options: NotificationOptions & { vibrate?: number[]; renotify?: boolean; actions?: Array<{ action: string; title: string }>; timestamp?: number } = {
     body: note.body,
@@ -78,6 +81,9 @@ export async function showAppNotification(note: AppNotification): Promise<boolea
 }
 
 export async function requestPermission(): Promise<NotificationPermission | 'unsupported'> {
+  if (import.meta.env.VITE_NATIVE) {
+    try { const m = await import('./nativeNotify'); return (await m.ensureNativeNotifyPermission()) ? 'granted' : 'denied'; } catch { return 'denied'; }
+  }
   if (!notificationsSupported()) return 'unsupported';
   if (Notification.permission !== 'default') return Notification.permission;
   try { return await Notification.requestPermission(); } catch { return Notification.permission; }
