@@ -57,7 +57,7 @@ export default function Developer() {
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight">AI &amp; API access</h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Give your personal AI assistant or agent secure, read-only access to your Life OS — reminders, goals, habits and more.
+            Give your personal AI assistant or agent secure access to your Life OS — it can read your reminders, goals and habits, and add, remove, or update things for you.
           </p>
         </div>
       </header>
@@ -163,7 +163,7 @@ export default function Developer() {
           <section className="mt-4 flex items-start gap-2 rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500 dark:border-white/10 dark:bg-white/[.03] dark:text-slate-400">
             <ShieldCheck size={16} className="mt-0.5 shrink-0 text-emerald-500" />
             <p>
-              Tokens are stored only as hashes and are read-only — an agent can view your data but cannot change or delete anything.
+              Tokens are stored only as hashes. An agent with a token can view your data and also add, remove, update, or complete things — only share a token with an agent you trust.
               Revoke a token any time above. If a token leaks, revoke it and create a new one.
               <br />
               <span className="font-semibold">Setup:</span> this requires the <code>agent_api</code> migration to be run once in your Supabase project.
