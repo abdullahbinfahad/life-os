@@ -6,7 +6,7 @@
 -- of that user's Life OS. Tokens are stored only as SHA-256 hashes; the plain
 -- token is shown to the user once, in the app, and never stored.
 
-create extension if not exists pgcrypto;
+-- (sha256 and gen_random_uuid are built-in on Supabase/Postgres 15 — no pgcrypto needed)
 
 create table if not exists public.api_tokens (
   id           uuid primary key default gen_random_uuid(),
@@ -45,7 +45,7 @@ security definer
 set search_path = public
 as $$
 declare
-  v_hash    text := encode(digest(coalesce(p_token, ''), 'sha256'), 'hex');
+  v_hash    text := encode(sha256(convert_to(coalesce(p_token, ''), 'UTF8')), 'hex');
   v_user    uuid;
   v_data    jsonb;
   v_today   date := (now() at time zone 'utc')::date;
