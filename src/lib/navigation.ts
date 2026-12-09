@@ -94,6 +94,7 @@ export const DEFAULT_NAVIGATION: DefaultNavigationItem[] = [
   { to: '/journal', label: 'Personal Diary', desc: 'Reflections and memories', icon: 'book-open', visible: true },
   { to: '/albums', label: 'Albums', desc: 'Memory tree and life moments', icon: 'images', visible: true },
   { to: '/public', label: 'Public Journal', desc: 'Read published reflections', icon: 'globe-2', visible: true },
+  { to: '/developer', label: 'AI & API', desc: 'Connect your AI assistant or agent', icon: 'globe-2', visible: true },
   { to: '/settings', label: 'Settings', desc: 'Templates, imports, exports, privacy', icon: 'settings', visible: true },
 ];
 

@@ -31,6 +31,7 @@ const PublicProduct = lazy(withRetry(() => import('./pages/PublicProduct')));
 const Settings = lazy(routeImporters['/settings']);
 const Trash = lazy(routeImporters['/trash']);
 const Today = lazy(routeImporters['/today']);
+const Developer = lazy(routeImporters['/developer']);
 const StudyStudio = lazy(routeImporters['/study']);
 const Contacts = lazy(routeImporters['/contacts']);
 const Schedule = lazy(routeImporters['/schedule']);
@@ -86,6 +87,7 @@ function PrivateRoutes() {
     <Route path="/history" element={<History />} />
     <Route path="/tetris" element={<Tetris />} />
     <Route path="/ask" element={<Ask />} />
+    <Route path="/developer" element={<Developer />} />
     <Route path="*" element={<Overview />} />
   </Routes></Layout></Suspense>;
 }
