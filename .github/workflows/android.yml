@@ -51,6 +51,14 @@ jobs:
       - name: Patch Android project
         run: node ci/patch-android.mjs
 
+      # Set versionCode from the workflow run number so every Play update
+      # has a higher versionCode than the last.
+      - name: Set versionCode
+        run: |
+          set -e
+          sed -i -E "s/versionCode[[:space:]]*=?[[:space:]]*[0-9]+/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          grep -n "versionCode ${{ github.run_number }}" android/app/build.gradle
+
       - name: Install Android SDK 36
         run: |
           SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
@@ -64,7 +72,8 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
 
-      # Resolve signing material: repo secrets if present, else the committed keystore.
+      # Resolve signing material from repo secrets. There is no fallback:
+      # the old committed keystore is compromised and must never be used again.
       - name: Resolve signing key
         id: key
         env:
@@ -74,20 +83,16 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -e
-          if [ -n "$KS_B64" ]; then
-            echo "$KS_B64" | base64 -d > ci/ci-release.keystore
-            echo "ks=ci/ci-release.keystore" >> "$GITHUB_OUTPUT"
-            echo "sp=$KS_PASS" >> "$GITHUB_OUTPUT"
-            echo "ka=$KEY_ALIAS" >> "$GITHUB_OUTPUT"
-            echo "kp=$KEY_PASS" >> "$GITHUB_OUTPUT"
-            echo "Using keystore from repo secrets."
-          else
-            echo "ks=ci/release.keystore" >> "$GITHUB_OUTPUT"
-            echo "sp=lifeos-release" >> "$GITHUB_OUTPUT"
-            echo "ka=lifeos" >> "$GITHUB_OUTPUT"
-            echo "kp=lifeos-release" >> "$GITHUB_OUTPUT"
-            echo "Using committed keystore."
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ] || [ -z "$KEY_ALIAS" ] || [ -z "$KEY_PASS" ]; then
+            echo "ERROR: Android signing secrets are not set (ANDROID_KEYSTORE_B64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD)." >&2
+            exit 1
           fi
+          echo "$KS_B64" | base64 -d > ci/ci-release.keystore
+          echo "ks=ci/ci-release.keystore" >> "$GITHUB_OUTPUT"
+          echo "sp=$KS_PASS" >> "$GITHUB_OUTPUT"
+          echo "ka=$KEY_ALIAS" >> "$GITHUB_OUTPUT"
+          echo "kp=$KEY_PASS" >> "$GITHUB_OUTPUT"
+          echo "Using keystore from repo secrets."
 
       - name: Sign APK (sideload)
         run: |
