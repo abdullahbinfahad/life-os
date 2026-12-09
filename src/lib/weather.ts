@@ -30,6 +30,21 @@ export async function searchPlaces(query: string): Promise<Place[]> {
 
 export function deviceLocation(): Promise<{ lat: number; lon: number }> {
   return new Promise((resolve, reject) => {
+    const round = (lat: number, lon: number) => ({ lat: Math.round(lat * 100) / 100, lon: Math.round(lon * 100) / 100 });
+    // Native Android: the webview's navigator.geolocation is blocked, so use the
+    // Capacitor Geolocation plugin, which asks for the OS location permission.
+    if (import.meta.env.VITE_NATIVE) {
+      void (async () => {
+        try {
+          const { Geolocation } = await import('@capacitor/geolocation');
+          const perm = await Geolocation.requestPermissions();
+          if (perm.location !== 'granted' && perm.coarseLocation !== 'granted') { reject(new WeatherError('Location permission was not given. Pick a city instead.', 'location')); return; }
+          const pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 12000, maximumAge: 30 * 60 * 1000 });
+          resolve(round(pos.coords.latitude, pos.coords.longitude));
+        } catch { reject(new WeatherError('Location permission was not given. Pick a city instead.', 'location')); }
+      })();
+      return;
+    }
     if (!('geolocation' in navigator)) { reject(new WeatherError('This device cannot share its location.', 'location')); return; }
     navigator.geolocation.getCurrentPosition((position) => resolve({ lat: Math.round(position.coords.latitude * 100) / 100, lon: Math.round(position.coords.longitude * 100) / 100 }),
       () => reject(new WeatherError('Location permission was not given. Pick a city instead.', 'location')), { maximumAge: 30 * 60 * 1000, timeout: 12000 });
