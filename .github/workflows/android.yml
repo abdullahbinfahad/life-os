@@ -20,13 +20,14 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
+      # Capacitor 9 / AGP 9 require JDK 21.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Install dependencies
         run: npm ci
@@ -44,25 +45,28 @@ jobs:
 
       # Brand the app: generate launcher icon (adaptive) + splash from assets/.
       - name: Generate app icons & splash
-        run: npx @capacitor/assets@3 generate --android --assetPath assets
+        run: npx @capacitor/assets@4 generate --android --assetPath assets
 
-      # Add the lifeos:// deep link (Google sign-in return) + notification/alarm perms.
-      - name: Patch Android manifest
+      # Deep link + notification perms + pin compile/target SDK to 36 (Play needs Android 16).
+      - name: Patch Android project
         run: node ci/patch-android.mjs
 
-      - name: Accept Android SDK licenses
-        run: yes | "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+      - name: Install Android SDK 36
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" >/dev/null 2>&1 || true
 
-      # Compile an UNSIGNED release APK (no debuggable flag; installs cleanly).
-      - name: Build release APK
+      # Compile the release APK (sideload) and the release AAB (Google Play).
+      - name: Build release APK + AAB
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --stacktrace
+          ./gradlew assembleRelease bundleRelease --no-daemon --stacktrace
 
-      # Zipalign + sign with a stable key so installs work and updates apply over
-      # the old version. Uses repo secrets if present, else the committed keystore.
-      - name: Sign release APK
+      # Resolve signing material: repo secrets if present, else the committed keystore.
+      - name: Resolve signing key
+        id: key
         env:
           KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -70,49 +74,70 @@ jobs:
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           set -e
-          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-          BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
-          echo "Using build-tools: $BT"
-
-          KS="ci/release.keystore"; SP="lifeos-release"; KA="lifeos"; KP="lifeos-release"
           if [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > ci/ci-release.keystore
-            KS="ci/ci-release.keystore"; SP="$KS_PASS"; KA="$KEY_ALIAS"; KP="$KEY_PASS"
-            echo "Signing with keystore from repo secrets."
+            echo "ks=ci/ci-release.keystore" >> "$GITHUB_OUTPUT"
+            echo "sp=$KS_PASS" >> "$GITHUB_OUTPUT"
+            echo "ka=$KEY_ALIAS" >> "$GITHUB_OUTPUT"
+            echo "kp=$KEY_PASS" >> "$GITHUB_OUTPUT"
+            echo "Using keystore from repo secrets."
           else
-            echo "Signing with committed keystore (ci/release.keystore)."
+            echo "ks=ci/release.keystore" >> "$GITHUB_OUTPUT"
+            echo "sp=lifeos-release" >> "$GITHUB_OUTPUT"
+            echo "ka=lifeos" >> "$GITHUB_OUTPUT"
+            echo "kp=lifeos-release" >> "$GITHUB_OUTPUT"
+            echo "Using committed keystore."
           fi
 
+      - name: Sign APK (sideload)
+        run: |
+          set -e
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
           UNSIGNED="$(ls android/app/build/outputs/apk/release/*.apk | sort | head -1)"
-          echo "Signing: $UNSIGNED"
+          echo "APK: $UNSIGNED via $BT"
           "$BT/zipalign" -f -p 4 "$UNSIGNED" app-aligned.apk
           "$BT/apksigner" sign \
-            --ks "$KS" --ks-pass "pass:$SP" \
-            --ks-key-alias "$KA" --key-pass "pass:$KP" \
+            --ks "${{ steps.key.outputs.ks }}" --ks-pass "pass:${{ steps.key.outputs.sp }}" \
+            --ks-key-alias "${{ steps.key.outputs.ka }}" --key-pass "pass:${{ steps.key.outputs.kp }}" \
             --out life-os.apk app-aligned.apk
-          "$BT/apksigner" verify --verbose --print-certs life-os.apk | grep -iE "Verified using|Number of signers|Subject" || true
+          "$BT/apksigner" verify --print-certs life-os.apk | grep -iE "Signer #1 certificate (DN|SHA-256)" || true
 
-      - name: Upload APK artifact
+      - name: Sign AAB (Google Play)
+        run: |
+          set -e
+          AAB="android/app/build/outputs/bundle/release/app-release.aab"
+          jarsigner -sigalg SHA256withRSA -digestalg SHA-256 \
+            -keystore "${{ steps.key.outputs.ks }}" \
+            -storepass "${{ steps.key.outputs.sp }}" -keypass "${{ steps.key.outputs.kp }}" \
+            "$AAB" "${{ steps.key.outputs.ka }}"
+          cp "$AAB" life-os.aab
+          jarsigner -verify "$AAB" && echo "AAB signature verified."
+
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: life-os-apk
-          path: life-os.apk
+          name: life-os-android
+          path: |
+            life-os.apk
+            life-os.aab
 
-      # Publish to a stable release so the APK always has an easy download link.
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: android-latest
-          name: Life OS — Android APK (latest)
+          name: Life OS — Android (latest)
           body: |
-            Latest Life OS Android app, built automatically from the newest code.
+            Latest Life OS Android build, generated automatically from the newest code.
 
-            **Install:**
-            1. Download **life-os.apk** below onto your phone.
-            2. Open it. If Android warns, allow installing from this source
-               (Settings -> "Install unknown apps" for your browser/files app).
-            3. Tap Install.
+            - **life-os.apk** — install directly on a phone (sideload). Open it,
+              allow installing from this source, tap Install.
+            - **life-os.aab** — upload this to Google Play Console (Production or a
+              testing track). Targets Android 16 (API 36). Enroll in Play App Signing;
+              this AAB is signed with your upload key.
 
-            Uses the same account and data as the website. Free to use.
-          files: life-os.apk
+            Uses the same account and data as the website.
+          files: |
+            life-os.apk
+            life-os.aab
           prerelease: true

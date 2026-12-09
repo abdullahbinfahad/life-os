@@ -50,3 +50,15 @@ if (changed) {
 } else {
   console.log('AndroidManifest.xml already patched; nothing to do.');
 }
+
+// Pin SDK levels for Google Play (new apps must target Android 16 / API 36).
+const varsPath = 'android/variables.gradle';
+if (fs.existsSync(varsPath)) {
+  let v = fs.readFileSync(varsPath, 'utf8');
+  v = v.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 36');
+  v = v.replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 36');
+  fs.writeFileSync(varsPath, v);
+  console.log('Pinned compileSdk/targetSdk to 36 in variables.gradle.');
+} else {
+  console.error('WARNING: variables.gradle not found; SDK levels not pinned.');
+}
