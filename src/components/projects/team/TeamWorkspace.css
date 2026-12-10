@@ -337,11 +337,15 @@ html.dark .tw-role-select { color-scheme: dark; }
 .tw-tl-card .tap-check { width: 2.4rem; height: 2.4rem; margin: 0; }
 
 /* ---------- modal ---------- */
-.tw-modal { position: fixed; inset: 0; z-index: 95; display: grid; place-items: end center; background: rgba(2, 6, 23, .55); backdrop-filter: blur(4px); padding: 0; animation: tw-in .16s ease both; }
-@media (min-width: 640px) { .tw-modal { place-items: center; padding: 1rem; } }
-.tw-modal-card { width: 100%; max-width: 32rem; max-height: 92dvh; overflow-y: auto; border: 1px solid var(--tw-line); border-radius: 1.4rem 1.4rem 0 0; background: var(--tw-surface); padding: 1.15rem 1.15rem calc(1.15rem + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px rgba(2, 6, 23, .35); animation: tw-sheet .26s cubic-bezier(.2, .8, .25, 1) both; }
+/* Flexbox centering (not grid place-items): a grid overlay with an implicit
+   auto column sizes the track by content, which let the card drift and clip
+   its left edge. Flexbox centers the card reliably, and the card is hard
+   bounded to the viewport so it can never overflow horizontally. */
+.tw-modal { position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; overflow-y: auto; background: rgba(2, 6, 23, .55); backdrop-filter: blur(4px); padding: 0; animation: tw-in .16s ease both; }
+@media (min-width: 640px) { .tw-modal { justify-content: center; padding: 1rem; } }
+.tw-modal-card { width: 100%; max-width: 32rem; max-height: 92dvh; overflow-y: auto; overflow-x: clip; box-sizing: border-box; min-width: 0; flex: none; border: 1px solid var(--tw-line); border-radius: 1.4rem 1.4rem 0 0; background: var(--tw-surface); padding: 1.15rem 1.15rem calc(1.15rem + env(safe-area-inset-bottom)); box-shadow: 0 -20px 60px rgba(2, 6, 23, .35); animation: tw-sheet .26s cubic-bezier(.2, .8, .25, 1) both; }
 html.dark .tw-modal-card { background: #151925; }
-@media (min-width: 640px) { .tw-modal-card { border-radius: 1.4rem; padding: 1.4rem; } }
+@media (min-width: 640px) { .tw-modal-card { max-width: min(32rem, calc(100vw - 2rem)); border-radius: 1.4rem; padding: 1.4rem; } }
 @keyframes tw-sheet { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
 .tw-modal-icon { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: .9rem; background: var(--accent-grad, var(--accent)); color: var(--tw-on-accent); box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 35%, transparent); }
 
