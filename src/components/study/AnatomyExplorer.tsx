@@ -190,7 +190,7 @@ const PARTS: Part[] = [
     'The external sphincter is under voluntary control|Haemorrhoids are normal vascular cushions that can become symptomatic|Rectal examination can assess prostate in males',
     'Haemorrhoids, fissures, prolapse and rectal cancer; bleeding should be checked.'),
   // ---- Musculoskeletal and surface ----
-  P('skin', 'Skin', 'Cutis', 'Integumentary', 'both', 'both', 'S', 302, 356,
+  P('skin', 'Skin', 'Cutis', 'Integumentary', 'both', 'both', 'S', 296, 356,
     'Largest organ of the body, about 2 square metres and 3 to 4 kg.',
     'Epidermis (renewing surface), dermis (collagen, vessels, nerves, glands, hair follicles) and subcutaneous fat. Melanin in melanocytes gives colour and UV protection.',
     'Barrier against microbes and water loss, temperature regulation by sweat and blood flow, sensation, vitamin D production.',
@@ -202,43 +202,43 @@ const PARTS: Part[] = [
     'Protection from sun and minor injury, insulation, and sensory detection via follicle nerves.',
     'Scalp hair grows about 1 cm per month|Each follicle cycles independently|Hair colour comes from melanin type and amount',
     'Androgenetic alopecia, alopecia areata, dandruff and scalp infections.'),
-  P('shoulder', 'Shoulder', 'Articulatio humeri', 'Musculoskeletal', 'both', 'both', 'SMX', 126, 168,
+  P('shoulder', 'Shoulder', 'Articulatio humeri', 'Musculoskeletal', 'both', 'both', 'SMX', 140, 170,
     'The most mobile joint in the body, a ball and socket.',
     'Humeral head in the shallow glenoid, stabilised by the rotator cuff muscles, labrum, capsule and ligaments; clavicle and scapula complete the girdle.',
     'Positions the arm in almost any direction for reaching, lifting and throwing.',
     'Mobility is traded for stability, so it dislocates more than other joints|The rotator cuff centres the ball during movement|The clavicle is the most commonly fractured bone',
     'Dislocation, rotator cuff tears, frozen shoulder and impingement.'),
-  P('upper-arm', 'Upper arm', 'Brachium', 'Musculoskeletal', 'both', 'both', 'SMX', 104, 232,
+  P('upper-arm', 'Upper arm', 'Brachium', 'Musculoskeletal', 'both', 'both', 'SMX', 112, 248,
     'Between shoulder and elbow, built around the humerus.',
     'Biceps brachii and brachialis flex the elbow; triceps extends it. Brachial artery and median, ulnar and radial nerves run through.',
     'Lifting, carrying, pushing and positioning the hand.',
     'The biceps also rotates the forearm palm-up|The brachial pulse is felt on the inner arm|Triceps makes up about two-thirds of upper arm mass',
     'Humerus fractures and biceps tendon rupture; nerve injury affects hand function.'),
-  P('elbow', 'Elbow', 'Cubitus', 'Musculoskeletal', 'both', 'both', 'SMX', 94, 300,
+  P('elbow', 'Elbow', 'Cubitus', 'Musculoskeletal', 'both', 'both', 'SMX', 108, 302,
     'Hinge joint of humerus, radius and ulna.',
     'Trochlea and capitulum of humerus meet ulna and radius; collateral ligaments and the annular ligament stabilise rotation.',
     'Flexion and extension of the forearm, plus pronation and supination via the radius.',
     'The funny bone feeling is the ulnar nerve at the inner elbow|The olecranon forms the point of the elbow|Full extension locks the joint for carrying loads',
     'Tennis and golfer elbow, bursitis, fractures and dislocation.'),
-  P('forearm', 'Forearm', 'Antebrachium', 'Musculoskeletal', 'both', 'both', 'SMX', 88, 358,
+  P('forearm', 'Forearm', 'Antebrachium', 'Musculoskeletal', 'both', 'both', 'SMX', 106, 358,
     'Radius and ulna with muscles that move wrist and fingers.',
     'Flexor muscles on the front, extensors on the back, interosseous membrane between the two bones.',
     'Grip strength, wrist movement, finger control and forearm rotation.',
     'Most finger muscles actually live in the forearm|Rotation crosses the radius over the ulna|Grip force can exceed 50 kg in trained adults',
     'Radius fractures after falls, compartment syndrome and tendon overuse.'),
-  P('wrist', 'Wrist', 'Carpus', 'Musculoskeletal', 'both', 'both', 'SMX', 84, 418,
+  P('wrist', 'Wrist', 'Carpus', 'Musculoskeletal', 'both', 'both', 'SMX', 104, 416,
     'Eight small carpal bones in two rows.',
     'Scaphoid, lunate, triquetrum, pisiform, trapezium, trapezoid, capitate and hamate, bound by ligaments; tendons and median nerve pass through the carpal tunnel.',
     'Bends and rotates the hand while transmitting grip forces.',
     'The scaphoid is the most commonly fractured carpal|The carpal tunnel contains nine tendons and one nerve|Wrist position strongly affects grip strength',
     'Scaphoid fracture, carpal tunnel syndrome and sprains.'),
-  P('hand', 'Hand', 'Manus', 'Musculoskeletal', 'both', 'both', 'SMX', 82, 452,
+  P('hand', 'Hand', 'Manus', 'Musculoskeletal', 'both', 'both', 'SMX', 102, 452,
     '27 bones and intrinsic muscles built for precision and power grip.',
     'Carpals, five metacarpals and phalanges; thenar muscles move the thumb; palmar fascia and skin creases aid grip.',
     'Manipulation, tool use, writing, touch exploration and communication.',
     'The thumb provides about half of hand function|Fingertips are among the most sensitive skin areas|Handedness reflects brain lateralisation',
     'Trigger finger, Dupuytren contracture, arthritis and tendon injuries.'),
-  P('fingers', 'Fingers and nails', 'Digiti', 'Musculoskeletal', 'both', 'both', 'SX', 80, 492,
+  P('fingers', 'Fingers and nails', 'Digiti', 'Musculoskeletal', 'both', 'both', 'SX', 100, 486,
     'Five digits, each (except thumb) with three phalanges.',
     'Flexor and extensor tendons, pulleys, digital nerves and arteries; nails are keratin plates from the nail matrix.',
     'Fine manipulation, pinch, typing and detailed touch; nails protect fingertips and aid picking up small objects.',
@@ -256,7 +256,7 @@ const PARTS: Part[] = [
     'Carries sensory signals up and motor commands down; runs reflex arcs for withdrawal, posture and bladder control.',
     'Reflexes can act before the brain is aware|Nerve fibres can regrow slowly in the periphery, about 1 mm a day|Dermatomes map skin areas to spinal levels',
     'Cord injury, radiculopathy (trapped nerve), neuropathy and multiple sclerosis.'),
-  P('pelvis-hip', 'Pelvis and hip', 'Pelvis, coxa', 'Musculoskeletal', 'both', 'both', 'MX', 138, 404,
+  P('pelvis-hip', 'Pelvis and hip', 'Pelvis, coxa', 'Musculoskeletal', 'both', 'both', 'MX', 146, 404,
     'Bony ring joining spine to legs; hip is a deep ball and socket.',
     'Ilium, ischium and pubis fused into each hip bone, sacrum behind; femoral head sits in the acetabulum with strong ligaments and gluteal muscles.',
     'Transfers body weight to legs, protects pelvic organs, and in females forms the birth canal.',
@@ -274,37 +274,37 @@ const PARTS: Part[] = [
     'Walking, running, jumping, squatting and standing stability.',
     'The femur can bear many times body weight|Quadriceps is among the strongest muscle groups|The femoral pulse is felt in the groin crease',
     'Femur fracture is a major injury; muscle strains are common in sport.'),
-  P('knee', 'Knee', 'Genu', 'Musculoskeletal', 'both', 'both', 'SMX', 166, 586,
+  P('knee', 'Knee', 'Genu', 'Musculoskeletal', 'both', 'both', 'SMX', 172, 588,
     'Largest joint: femur, tibia and patella (kneecap).',
     'Menisci cushion and stabilise; cruciate ligaments control front-back movement; collateral ligaments control side movement; quadriceps tendon holds the patella.',
     'Bearing weight while bending for walking, stairs, squatting and running.',
     'The patella increases quadriceps leverage by up to about 30%|Menisci distribute load across the joint|Knee cartilage has no direct blood supply',
     'ACL tears, meniscus injury, patellofemoral pain and osteoarthritis.'),
-  P('lower-leg', 'Lower leg and calf', 'Crus', 'Musculoskeletal', 'both', 'both', 'SMX', 166, 652,
+  P('lower-leg', 'Lower leg and calf', 'Crus', 'Musculoskeletal', 'both', 'both', 'SMX', 170, 652,
     'Tibia (shin bone) and fibula with powerful calf muscles.',
     'Gastrocnemius and soleus join into the Achilles tendon; front compartment lifts the foot; deep veins run with arteries.',
     'Push-off in walking and running, balance, and the calf muscle pump returning blood to the heart.',
     'The Achilles is the strongest tendon in the body|Soleus is a postural muscle active whenever you stand|Calf pump is called the second heart',
     'Shin splints, Achilles rupture, deep vein thrombosis and compartment syndrome.'),
-  P('ankle', 'Ankle', 'Talocrural joint', 'Musculoskeletal', 'both', 'both', 'SMX', 166, 726,
+  P('ankle', 'Ankle', 'Talocrural joint', 'Musculoskeletal', 'both', 'both', 'SMX', 170, 724,
     'Hinge of tibia, fibula and talus.',
     'Medial and lateral ligaments, Achilles tendon behind, tendons and nerves passing to the foot.',
     'Dorsiflexion and plantarflexion for walking, running and balance on uneven ground.',
     'It bears the highest forces per unit area of any joint in running|Lateral sprains are the commonest sports injury|The talus has no muscle attachments',
     'Sprains, fractures and chronic instability.'),
-  P('foot', 'Foot', 'Pes', 'Musculoskeletal', 'both', 'both', 'SMX', 162, 758,
+  P('foot', 'Foot', 'Pes', 'Musculoskeletal', 'both', 'both', 'SMX', 168, 756,
     '26 bones forming arches that act as spring and lever.',
     'Tarsals, metatarsals and phalanges; plantar fascia and intrinsic muscles maintain medial and lateral arches.',
     'Support, shock absorption, balance and propulsion; rich sole sensation informs posture.',
     'A quarter of all your bones are in your feet|The arch stores and returns elastic energy each step|Feet contain about 200,000 nerve endings',
     'Plantar fasciitis, bunions, flat foot and diabetic foot ulcers.'),
-  P('toes', 'Toes', 'Digiti pedis', 'Musculoskeletal', 'both', 'both', 'SX', 150, 782,
+  P('toes', 'Toes', 'Digiti pedis', 'Musculoskeletal', 'both', 'both', 'SX', 160, 782,
     'Five toes; the big toe (hallux) is key for push-off.',
     'Phalanges with flexor and extensor tendons, sesamoid bones under the big toe joint, nails protecting tips.',
     'Balance, grip on ground and final propulsion in gait.',
     'The big toe bears much of the load at push-off|Toes splay to widen the base when balancing|Sesamoids act as pulleys for tendons',
     'Ingrown nails, hammer toes, gout in the big toe joint and fractures.'),
-  P('blood-vessels', 'Blood vessels and blood', 'Vasa sanguinea', 'Cardiovascular', 'both', 'both', 'O', 304, 250,
+  P('blood-vessels', 'Blood vessels and blood', 'Vasa sanguinea', 'Cardiovascular', 'both', 'both', 'O', 292, 250,
     'About 100,000 km of vessels carrying about 5 litres of blood.',
     'Arteries carry blood from the heart, capillaries exchange materials, veins return blood with valves. Blood contains red cells, white cells, platelets and plasma.',
     'Delivery of oxygen and nutrients, removal of waste, immune defence, clotting and temperature control.',
@@ -322,14 +322,14 @@ const PARTS: Part[] = [
     'Support, protection, movement levers, mineral storage (calcium, phosphate) and blood cell production in marrow.',
     'Babies are born with about 300 bones that fuse|Bone is stronger than concrete weight for weight|Half of bone mass is replaced roughly every decade',
     'Osteoporosis, fractures, arthritis and vitamin D deficiency.'),
-  P('muscles', 'Muscular system', 'Musculi', 'Musculoskeletal', 'both', 'both', 'M', 234, 180,
+  P('muscles', 'Muscular system', 'Musculi', 'Musculoskeletal', 'both', 'both', 'M', 238, 186,
     'Over 600 skeletal muscles, about 40% of body mass.',
     'Muscle fibres contain actin and myosin filaments that slide to contract; tendons attach muscle to bone; motor units grade force.',
     'Movement, posture, breathing, facial expression, heat production and joint stability.',
     'Smiling uses about a dozen muscles, frowning more|Muscles can only pull, never push|Shivering is rapid muscle contraction to make heat',
     'Strains, muscular dystrophies, myositis and age-related sarcopenia.'),
   // ---- Reproductive and chest ----
-  P('breasts', 'Breasts', 'Mammae', 'Reproductive', 'both', 'front', 'SO', 168, 206,
+  P('breasts', 'Breasts', 'Mammae', 'Reproductive', 'both', 'front', 'SO', 177, 224,
     'Mammary glands on the chest; developed in females, present in rudimentary form in males.',
     '15 to 20 lobes of glandular tissue with ducts opening at the nipple, supported by Cooper ligaments, with fat and skin. Areola surrounds the nipple.',
     'Milk production and feeding in females under prolactin and oxytocin; erogenous sensation in both sexes.',
@@ -432,7 +432,7 @@ const PARTS: Part[] = [
     'Senses of the head, facial movement, speech, swallowing, and vagus nerve control of heart, lungs and gut.',
     'The vagus nerve is the longest cranial nerve, reaching the colon|Bell palsy affects facial nerve VII|Testing cranial nerves is a core neurological examination',
     'Stroke, tumours, infections and Bell palsy can affect individual nerves.'),
-  P('peripheral-nerves', 'Peripheral nerves', 'Nervi peripherici', 'Nervous', 'both', 'both', 'O', 96, 330,
+  P('peripheral-nerves', 'Peripheral nerves', 'Nervi peripherici', 'Nervous', 'both', 'both', 'O', 100, 330,
     'Nerves outside brain and spinal cord, reaching every tissue.',
     'Bundles of axons wrapped in myelin by Schwann cells; sensory fibres carry touch, pain, temperature and position; motor fibres command muscle; mixed nerves carry both.',
     'Sensation, movement, reflexes and automatic control of glands and vessels.',
@@ -444,7 +444,7 @@ const PARTS: Part[] = [
     'Balances arousal and recovery, blood pressure, digestion, pupil size, sweating, sexual arousal and orgasm.',
     'Erection is parasympathetic, ejaculation is sympathetic|Heart rate variability reflects autonomic balance|Blushing and goosebumps are autonomic responses',
     'Autonomic dysfunction causes dizziness on standing, gastroparesis and erectile problems, often with diabetes.'),
-  P('touch-receptors', 'Touch, pain and temperature receptors', 'Receptores sensorii', 'Senses', 'both', 'both', 'SO', 68, 430,
+  P('touch-receptors', 'Touch, pain and temperature receptors', 'Receptores sensorii', 'Senses', 'both', 'both', 'SO', 88, 430,
     'Specialised nerve endings in skin and tissues reporting the world and the body itself.',
     'Meissner corpuscles (light touch), Pacinian corpuscles (vibration), Merkel discs (pressure and texture), Ruffini endings (stretch), free nerve endings (pain, temperature, itch), plus proprioceptors in muscle and joints.',
     'Fine touch, grip control, balance, protection from injury, sexual sensation and body awareness.',
@@ -521,93 +521,112 @@ interface FigureProps {
 function BodyFigure({ sex, side, layer, uid, viewBox = '0 0 400 800', hotspots = [], selectedId, onPick }: FigureProps) {
   const female = sex === 'female';
   const xray = layer === 'xray';
-  const skin = xray ? '#101827' : layer === 'muscles' ? `url(#muscle-${uid})` : layer === 'organs' ? 'rgba(232,184,150,0.38)' : `url(#skin-${uid})`;
-  const skinLine = xray ? '#3b4a63' : 'rgba(120,72,40,0.35)';
-  const limb = female ? 30 : 36;
-  const torso = female
-    ? 'M132,158 Q200,138 268,158 L252,250 Q244,320 258,368 Q268,420 238,448 Q200,462 162,448 Q132,420 142,368 Q156,320 148,250 Z'
-    : 'M116,156 Q200,136 284,156 L268,252 Q258,322 254,372 Q256,424 232,448 Q200,460 168,448 Q144,424 146,372 Q142,322 132,252 Z';
+  const skin = xray ? '#101827' : layer === 'muscles' ? `url(#muscle-${uid})` : layer === 'organs' ? 'rgba(232,184,150,0.34)' : `url(#skin-${uid})`;
+  const skinLine = xray ? '#3b4a63' : 'rgba(120,72,40,0.16)';
+  const body = female
+    ? 'M176,128 C150,136 136,150 134,174 C132,208 140,248 150,286 C157,316 155,344 144,376 C134,406 136,444 143,500 C148,544 148,574 153,600 C157,640 156,690 158,728 L154,760 C153,779 168,789 182,783 L186,730 C188,684 186,640 188,598 C190,544 194,492 200,454 C206,492 210,544 212,598 C214,640 212,684 214,730 L218,783 C232,789 247,779 246,760 L242,728 C244,690 243,640 247,600 C252,574 252,544 257,500 C264,444 266,406 256,376 C245,344 243,316 250,286 C260,248 268,208 266,174 C264,150 250,136 224,128 C214,139 186,139 176,128 Z'
+    : 'M172,126 C138,134 120,150 120,178 C120,216 132,260 142,300 C148,330 146,362 144,396 C142,442 146,500 150,554 C152,580 152,602 154,626 C156,670 156,706 158,730 L155,762 C154,780 169,789 182,784 L186,730 C188,680 186,636 188,596 C190,542 194,492 200,456 C206,492 210,542 212,596 C214,636 212,680 214,730 L218,784 C231,789 246,780 245,762 L242,730 C244,706 244,670 246,626 C248,602 248,580 250,554 C254,500 258,442 256,396 C254,362 252,330 258,300 C268,260 280,216 280,178 C280,150 262,134 228,126 C216,138 184,138 172,126 Z';
+  const armL = female
+    ? 'M142,156 C122,166 113,196 111,242 C109,302 107,362 103,410 L101,436 C100,452 107,466 115,464 C123,462 125,446 127,426 C131,376 137,298 143,228 C146,194 152,168 142,156 Z'
+    : 'M132,152 C108,164 98,198 96,246 C94,306 92,364 88,410 L86,436 C85,454 93,468 102,466 C111,464 113,446 115,424 C119,372 126,296 134,224 C137,190 144,164 132,152 Z';
+  const armR = female
+    ? 'M258,156 C278,166 287,196 289,242 C291,302 293,362 297,410 L299,436 C300,452 293,466 285,464 C277,462 275,446 273,426 C269,376 263,298 257,228 C254,194 248,168 258,156 Z'
+    : 'M268,152 C292,164 302,198 304,246 C306,306 308,364 312,410 L314,436 C315,454 307,468 298,466 C289,464 287,446 285,424 C281,372 274,296 266,224 C263,190 256,164 268,152 Z';
+  const handX = female ? [114, 286] : [101, 299];
   const bone = { stroke: '#e8edf5', strokeWidth: 7, strokeLinecap: 'round' as const, fill: 'none' };
   const boneThin = { ...bone, strokeWidth: 4 };
   return (
     <svg className="anatomy-svg" viewBox={viewBox} role="img" aria-label={`${sex} human body, ${side} view, ${layer} layer`}>
       <defs>
         <linearGradient id={`skin-${uid}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#d99e73" /><stop offset="0.5" stopColor="#eec39e" /><stop offset="1" stopColor="#d99e73" />
+          <stop offset="0" stopColor="#c98a5f" /><stop offset="0.28" stopColor="#e5b088" /><stop offset="0.5" stopColor="#f2c9a4" /><stop offset="0.72" stopColor="#e5b088" /><stop offset="1" stopColor="#c98a5f" />
         </linearGradient>
         <linearGradient id={`muscle-${uid}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#8e2f35" /><stop offset="0.5" stopColor="#c0454c" /><stop offset="1" stopColor="#8e2f35" />
+          <stop offset="0" stopColor="#7e272e" /><stop offset="0.5" stopColor="#b83a42" /><stop offset="1" stopColor="#7e272e" />
         </linearGradient>
         <radialGradient id={`organ-${uid}`} cx="0.4" cy="0.35" r="0.9">
           <stop offset="0" stopColor="#f2a49b" /><stop offset="1" stopColor="#c75b63" />
         </radialGradient>
+        <radialGradient id={`breast-${uid}`} cx="0.5" cy="0.38" r="0.75">
+          <stop offset="0" stopColor="#f6d2ae" /><stop offset="0.75" stopColor="#eab48c" /><stop offset="1" stopColor="#d69a6e" />
+        </radialGradient>
+        <filter id={`soft-${uid}`} x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
       </defs>
       {xray && <rect x="0" y="0" width="400" height="800" fill="#070d18" />}
-      {/* limbs behind torso */}
-      <g stroke={skin} strokeLinecap="round" fill="none">
-        <path d="M132,176 L104,300 L88,416" strokeWidth={limb} />
-        <path d="M268,176 L296,300 L312,416" strokeWidth={limb} />
-        <path d="M168,436 L166,586" strokeWidth={female ? 54 : 58} />
-        <path d="M232,436 L234,586" strokeWidth={female ? 54 : 58} />
-        <path d="M166,586 L166,722" strokeWidth={38} />
-        <path d="M234,586 L234,722" strokeWidth={38} />
+      <path d={armL} fill={skin} stroke={skinLine} strokeWidth="1.2" />
+      <path d={armR} fill={skin} stroke={skinLine} strokeWidth="1.2" />
+      {handX.map((cx) => (
+        <g key={cx} fill={skin} stroke={skinLine} strokeWidth="1">
+          <ellipse cx={cx} cy="452" rx="13" ry="21" />
+          <rect x={cx - 11} y="464" width="5.5" height="24" rx="2.7" />
+          <rect x={cx - 4} y="467" width="5.5" height="27" rx="2.7" />
+          <rect x={cx + 3} y="465" width="5.5" height="24" rx="2.7" />
+          <rect x={cx + 9} y="458" width="5" height="18" rx="2.5" />
+        </g>
+      ))}
+      <path d={body} fill={skin} stroke={skinLine} strokeWidth="1.2" />
+      <path d="M184,104 L216,104 L220,140 C208,148 192,148 180,140 Z" fill={skin} />
+      <ellipse cx="161" cy="78" rx="8" ry="13" fill={skin} />
+      <ellipse cx="239" cy="78" rx="8" ry="13" fill={skin} />
+      <path d="M200,20 C227,20 239,44 237,72 C235,99 223,122 200,126 C177,122 165,99 163,72 C161,44 173,20 200,20 Z" fill={skin} stroke={skinLine} strokeWidth="1.2" />
+      <g stroke={skinLine} strokeWidth="1.6" strokeLinecap="round">
+        <path d="M160,776 L159,786 M170,779 L170,789 M180,778 L181,787" />
+        <path d="M240,776 L241,786 M230,779 L230,789 M220,778 L219,787" />
       </g>
-      <path d={torso} fill={skin} stroke={skinLine} strokeWidth="1.5" />
-      <rect x="186" y="112" width="28" height="42" rx="10" fill={skin} />
-      <ellipse cx="157" cy="82" rx="9" ry="14" fill={skin} />
-      <ellipse cx="243" cy="82" rx="9" ry="14" fill={skin} />
-      <ellipse cx="200" cy="74" rx="43" ry="54" fill={skin} stroke={skinLine} strokeWidth="1.5" />
-      <ellipse cx="84" cy="450" rx="16" ry="26" fill={skin} />
-      <ellipse cx="316" cy="450" rx="16" ry="26" fill={skin} />
-      <g stroke={skin} strokeWidth="7" strokeLinecap="round">
-        <path d="M74,470 L72,496" /><path d="M82,474 L82,502" /><path d="M90,472 L92,498" /><path d="M97,464 L102,486" />
-        <path d="M326,470 L328,496" /><path d="M318,474 L318,502" /><path d="M310,472 L308,498" /><path d="M303,464 L298,486" />
-      </g>
-      <ellipse cx="158" cy="748" rx="17" ry="30" fill={skin} />
-      <ellipse cx="242" cy="748" rx="17" ry="30" fill={skin} />
-      <g stroke={skinLine} strokeWidth="2" strokeLinecap="round">
-        <path d="M146,772 L144,786" /><path d="M156,776 L156,790" /><path d="M166,774 L168,786" />
-        <path d="M254,772 L256,786" /><path d="M244,776 L244,790" /><path d="M234,774 L232,786" />
-      </g>
+
+      {layer === 'surface' && (
+        <g>
+          <ellipse cx="200" cy="138" rx="24" ry="9" fill="rgba(120,72,40,0.16)" />
+          <path d="M152,300 C158,340 156,380 150,414 M248,300 C242,340 244,380 250,414" stroke="rgba(120,72,40,0.10)" strokeWidth="10" fill="none" />
+          <path d="M190,470 C192,530 190,560 188,592 M210,470 C208,530 210,560 212,592" stroke="rgba(120,72,40,0.10)" strokeWidth="8" fill="none" />
+        </g>
+      )}
 
       {layer === 'surface' && side === 'front' && (
         <g>
-          <path d={female ? 'M156,74 Q154,14 200,16 Q246,14 244,74 L250,150 Q236,158 232,120 L230,66 Q200,44 170,66 L168,120 Q164,158 150,150 Z' : 'M157,66 Q160,18 200,18 Q240,18 243,66 Q226,42 200,44 Q174,42 157,66 Z'} fill="#3a2a20" />
-          <ellipse cx="181" cy="78" rx="8" ry="5" fill="#fff" /><ellipse cx="219" cy="78" rx="8" ry="5" fill="#fff" />
-          <circle cx="181" cy="78" r="3" fill="#2b1c12" /><circle cx="219" cy="78" r="3" fill="#2b1c12" />
-          <path d="M171,68 Q181,64 191,68 M209,68 Q219,64 229,68" stroke="#3a2a20" strokeWidth="3" fill="none" strokeLinecap="round" />
-          <path d="M200,84 L196,98 Q200,102 205,99" stroke="rgba(120,72,40,0.6)" strokeWidth="2.5" fill="none" strokeLinecap="round" />
-          <path d="M186,112 Q200,106 214,112 Q200,122 186,112 Z" fill="#b45a5e" />
+          <path d={female
+            ? 'M162,78 C158,34 176,14 200,14 C224,14 242,34 238,78 C240,116 244,150 240,184 C230,190 226,170 226,132 C226,96 224,58 200,50 C176,58 174,96 174,132 C174,170 170,190 160,184 C156,150 160,116 162,78 Z'
+            : 'M163,70 C164,34 180,16 200,16 C220,16 236,34 237,70 C228,48 216,42 200,43 C184,42 172,48 163,70 Z'} fill="#35241a" />
+          <path d="M172,70 Q181,65 190,70 M210,70 Q219,65 228,70" stroke="#35241a" strokeWidth="3" fill="none" strokeLinecap="round" />
+          <path d="M173,80 Q181,75 189,80 Q181,85 173,80 Z M211,80 Q219,75 227,80 Q219,85 211,80 Z" fill="#fff" />
+          <circle cx="181" cy="80" r="3.1" fill="#3a2417" /><circle cx="219" cy="80" r="3.1" fill="#3a2417" />
+          <path d="M200,84 C198,92 196,97 195,101 C198,104 203,104 206,101" stroke="rgba(120,72,40,0.55)" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+          <ellipse cx="176" cy="98" rx="9" ry="5" fill="rgba(210,120,100,0.22)" />
+          <ellipse cx="224" cy="98" rx="9" ry="5" fill="rgba(210,120,100,0.22)" />
+          <path d="M187,112 C193,108 197,110 200,112 C203,110 207,108 213,112 C208,119 192,119 187,112 Z" fill="#b45a5e" />
           {female ? (
             <g>
-              <ellipse cx="168" cy="210" rx="27" ry="25" fill="rgba(238,195,158,0.9)" stroke={skinLine} />
-              <ellipse cx="232" cy="210" rx="27" ry="25" fill="rgba(238,195,158,0.9)" stroke={skinLine} />
-              <circle cx="168" cy="214" r="6" fill="#a96a5e" /><circle cx="232" cy="214" r="6" fill="#a96a5e" />
-              <circle cx="168" cy="214" r="2.4" fill="#7d463c" /><circle cx="232" cy="214" r="2.4" fill="#7d463c" />
+              <path d="M199,192 C184,182 160,186 152,206 C145,226 154,250 174,255 C194,260 203,240 201,216 C200,206 200,198 199,192 Z" fill={`url(#breast-${uid})`} />
+              <path d="M201,192 C216,182 240,186 248,206 C255,226 246,250 226,255 C206,260 197,240 199,216 C200,206 200,198 201,192 Z" fill={`url(#breast-${uid})`} />
+              <circle cx="176" cy="226" r="6" fill="#b07a68" opacity="0.55" /><circle cx="224" cy="226" r="6" fill="#b07a68" opacity="0.55" />
+              <circle cx="176" cy="226" r="2.4" fill="#7d463c" opacity="0.8" /><circle cx="224" cy="226" r="2.4" fill="#7d463c" opacity="0.8" />
             </g>
           ) : (
             <g>
-              <path d="M146,196 Q172,186 196,196 M204,196 Q228,186 254,196" stroke={skinLine} strokeWidth="2.5" fill="none" />
-              <circle cx="168" cy="208" r="4" fill="#a96a5e" /><circle cx="232" cy="208" r="4" fill="#a96a5e" />
-              <path d="M200,250 L200,340 M172,286 L228,286 M174,316 L226,316" stroke="rgba(120,72,40,0.28)" strokeWidth="2.5" />
+              <path d="M138,206 C158,192 186,190 198,202 C196,222 182,234 162,232 C144,230 134,220 138,206 Z" fill="rgba(255,220,190,0.20)" />
+              <path d="M262,206 C242,192 214,190 202,202 C204,222 218,234 238,232 C256,230 266,220 262,206 Z" fill="rgba(255,220,190,0.20)" />
+              <path d="M142,228 C162,240 186,240 198,230 M258,228 C238,240 214,240 202,230" stroke="rgba(120,72,40,0.35)" strokeWidth="3" fill="none" />
+              <circle cx="168" cy="216" r="4.5" fill="#a96a5e" /><circle cx="232" cy="216" r="4.5" fill="#a96a5e" />
+              <path d="M200,252 L200,344 M174,282 L226,282 M176,312 L224,312" stroke="rgba(120,72,40,0.22)" strokeWidth="3" />
+              <path d="M168,356 C180,392 190,416 196,436 M232,356 C220,392 210,416 204,436" stroke="rgba(120,72,40,0.25)" strokeWidth="3.5" fill="none" />
             </g>
           )}
-          <ellipse cx="200" cy="352" rx="4" ry="6" fill="rgba(120,72,40,0.55)" />
-          <ellipse cx="166" cy="588" rx="15" ry="11" fill="rgba(120,72,40,0.18)" />
-          <ellipse cx="234" cy="588" rx="15" ry="11" fill="rgba(120,72,40,0.18)" />
+          <ellipse cx="200" cy="350" rx="3.6" ry="5.5" fill="rgba(120,72,40,0.55)" />
           {female ? (
             <g>
-              <path d="M178,424 Q200,414 222,424 L216,462 Q200,472 184,462 Z" fill="rgba(217,158,115,0.85)" />
-              <ellipse cx="200" cy="448" rx="12" ry="19" fill="#c98a72" />
-              <path d="M200,432 L200,464 M191,438 Q187,448 191,460 M209,438 Q213,448 209,460" stroke="#9c5f4c" strokeWidth="2" fill="none" />
-              <circle cx="200" cy="436" r="3.2" fill="#9c5f4c" />
+              <path d="M176,420 C188,410 212,410 224,420 C222,442 214,458 200,460 C186,458 178,442 176,420 Z" fill="rgba(217,158,115,0.75)" />
+              <path d="M200,428 C193,436 191,448 196,458 M200,428 C207,436 209,448 204,458" stroke="#9c5f4c" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+              <path d="M200,434 L200,456" stroke="#8a4f3e" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="200" cy="432" r="3" fill="#9c5f4c" />
             </g>
           ) : (
             <g>
-              <ellipse cx="200" cy="474" rx="19" ry="17" fill="#cf9470" />
-              <path d="M200,458 L200,472" stroke="#9c5f4c" strokeWidth="2" />
-              <rect x="190" y="430" width="20" height="40" rx="10" fill="#dba27b" stroke="rgba(120,72,40,0.4)" />
-              <ellipse cx="200" cy="468" rx="10" ry="8" fill="#c98a72" />
+              <ellipse cx="200" cy="472" rx="19" ry="17" fill="#cf9470" />
+              <path d="M200,456 L200,486" stroke="rgba(120,72,40,0.45)" strokeWidth="2" />
+              <path d="M190,428 C190,446 191,458 194,466 C197,472 203,472 206,466 C209,458 210,446 210,428 C204,424 196,424 190,428 Z" fill="#dba27b" stroke="rgba(120,72,40,0.35)" />
+              <ellipse cx="200" cy="464" rx="8.5" ry="7" fill="#c98a72" />
             </g>
           )}
         </g>
@@ -615,47 +634,47 @@ function BodyFigure({ sex, side, layer, uid, viewBox = '0 0 400 800', hotspots =
 
       {layer === 'surface' && side === 'back' && (
         <g>
-          <ellipse cx="200" cy="70" rx="44" ry="56" fill="#3a2a20" />
-          {female && <path d="M158,60 L152,190 Q200,210 248,190 L242,60 Q200,34 158,60 Z" fill="#3a2a20" />}
-          <ellipse cx="164" cy="216" rx="26" ry="40" fill="rgba(120,72,40,0.16)" transform="rotate(14 164 216)" />
-          <ellipse cx="236" cy="216" rx="26" ry="40" fill="rgba(120,72,40,0.16)" transform="rotate(-14 236 216)" />
-          <path d="M200,150 L200,420" stroke="rgba(120,72,40,0.4)" strokeWidth="3" strokeDasharray="2 7" strokeLinecap="round" />
-          <ellipse cx="170" cy="440" rx="30" ry="34" fill="rgba(238,195,158,0.85)" stroke={skinLine} />
-          <ellipse cx="230" cy="440" rx="30" ry="34" fill="rgba(238,195,158,0.85)" stroke={skinLine} />
-          <path d="M200,408 L200,470" stroke="rgba(120,72,40,0.5)" strokeWidth="2.5" />
-          <ellipse cx="166" cy="648" rx="17" ry="34" fill="rgba(120,72,40,0.16)" />
-          <ellipse cx="234" cy="648" rx="17" ry="34" fill="rgba(120,72,40,0.16)" />
+          <path d={female
+            ? 'M162,80 C158,32 178,12 200,12 C222,12 242,32 238,80 C242,140 246,196 238,238 C224,248 214,224 212,180 L188,180 C186,224 176,248 162,238 C154,196 158,140 162,80 Z'
+            : 'M163,74 C164,34 180,14 200,14 C220,14 236,34 237,74 C236,96 228,112 200,114 C172,112 164,96 163,74 Z'} fill="#35241a" />
+          <path d="M158,196 C176,186 192,196 194,224 C186,248 164,252 154,232 C148,216 150,202 158,196 Z" fill="rgba(120,72,40,0.15)" />
+          <path d="M242,196 C224,186 208,196 206,224 C214,248 236,252 246,232 C252,216 250,202 242,196 Z" fill="rgba(120,72,40,0.15)" />
+          <path d="M200,150 L200,404" stroke="rgba(120,72,40,0.38)" strokeWidth="4" />
+          <path d="M164,268 C178,300 186,330 188,362 M236,268 C222,300 214,330 212,362" stroke="rgba(120,72,40,0.22)" strokeWidth="5" fill="none" />
+          <ellipse cx="172" cy="440" rx="29" ry="36" fill="rgba(246,210,174,0.55)" />
+          <ellipse cx="228" cy="440" rx="29" ry="36" fill="rgba(246,210,174,0.55)" />
+          <path d="M200,404 L200,472 M148,462 C166,476 188,478 198,468 M252,462 C234,476 212,478 202,468" stroke="rgba(120,72,40,0.35)" strokeWidth="3" fill="none" />
+          <path d="M154,596 C166,604 180,604 190,596 M246,596 C234,604 220,604 210,596" stroke="rgba(120,72,40,0.3)" strokeWidth="3" fill="none" />
         </g>
       )}
 
       {layer === 'muscles' && (
-        <g fill="rgba(255,150,140,0.5)" stroke="rgba(90,16,22,0.55)" strokeWidth="1.5">
-          <ellipse cx="168" cy="204" rx="30" ry="22" /><ellipse cx="232" cy="204" rx="30" ry="22" />
+        <g fill="rgba(255,150,140,0.45)" stroke="rgba(90,16,22,0.55)" strokeWidth="1.5">
+          <ellipse cx="168" cy="208" rx="31" ry="23" /><ellipse cx="232" cy="208" rx="31" ry="23" />
           {[262, 292, 322].map((y) => (<g key={y}><rect x="172" y={y} width="24" height="24" rx="7" /><rect x="204" y={y} width="24" height="24" rx="7" /></g>))}
-          <circle cx="128" cy="182" r="24" /><circle cx="272" cy="182" r="24" />
-          <ellipse cx="110" cy="244" rx="17" ry="38" transform="rotate(10 110 244)" />
-          <ellipse cx="290" cy="244" rx="17" ry="38" transform="rotate(-10 290 244)" />
-          <ellipse cx="92" cy="356" rx="14" ry="40" transform="rotate(6 92 356)" />
-          <ellipse cx="308" cy="356" rx="14" ry="40" transform="rotate(-6 308 356)" />
-          <ellipse cx="166" cy="510" rx="24" ry="58" /><ellipse cx="234" cy="510" rx="24" ry="58" />
-          <ellipse cx="166" cy="648" rx="17" ry="40" /><ellipse cx="234" cy="648" rx="17" ry="40" />
-          {side === 'back' && (<g><ellipse cx="200" cy="210" rx="46" ry="58" /><ellipse cx="170" cy="440" rx="30" ry="34" /><ellipse cx="230" cy="440" rx="30" ry="34" /></g>)}
-          {side === 'front' && (<g fill="#fff" stroke="none"><ellipse cx="181" cy="78" rx="8" ry="5" /><ellipse cx="219" cy="78" rx="8" ry="5" /></g>)}
+          <circle cx="132" cy="184" r="25" /><circle cx="268" cy="184" r="25" />
+          <ellipse cx="112" cy="248" rx="16" ry="40" transform="rotate(8 112 248)" />
+          <ellipse cx="288" cy="248" rx="16" ry="40" transform="rotate(-8 288 248)" />
+          <ellipse cx="104" cy="356" rx="13" ry="42" transform="rotate(5 104 356)" />
+          <ellipse cx="296" cy="356" rx="13" ry="42" transform="rotate(-5 296 356)" />
+          <ellipse cx="174" cy="512" rx="23" ry="60" /><ellipse cx="226" cy="512" rx="23" ry="60" />
+          <ellipse cx="170" cy="650" rx="16" ry="42" /><ellipse cx="230" cy="650" rx="16" ry="42" />
+          {side === 'back' && (<g><ellipse cx="200" cy="214" rx="47" ry="60" /><ellipse cx="172" cy="440" rx="29" ry="36" /><ellipse cx="228" cy="440" rx="29" ry="36" /></g>)}
+          {side === 'front' && (<g fill="#fff" stroke="none"><ellipse cx="181" cy="80" rx="8" ry="5" /><ellipse cx="219" cy="80" rx="8" ry="5" /></g>)}
         </g>
       )}
 
       {layer === 'organs' && (
         <g stroke="rgba(90,30,40,0.45)" strokeWidth="1.5">
           <g fill="#e8a7b8">
-            <ellipse cx="182" cy="52" rx="24" ry="27" /><ellipse cx="218" cy="52" rx="24" ry="27" />
+            <ellipse cx="182" cy="52" rx="23" ry="27" /><ellipse cx="218" cy="52" rx="23" ry="27" />
             <path d="M166,44 Q182,32 196,44 M204,44 Q218,32 234,44 M168,62 Q184,52 196,62 M204,62 Q216,52 232,62" fill="none" stroke="#b96a82" strokeWidth="2.5" />
           </g>
           <rect x="193" y="118" width="14" height="62" rx="6" fill="#d9b8a6" />
           <path d="M200,180 L168,206 M200,180 L232,206" stroke="#d9b8a6" strokeWidth="9" strokeLinecap="round" fill="none" />
           <path d="M186,196 Q146,196 140,244 Q138,282 168,284 Q190,284 190,244 Z" fill="#e58b93" />
           <path d="M214,196 Q254,196 260,244 Q262,282 232,284 Q210,284 210,244 Z" fill="#e58b93" />
-          <path d="M200,206 Q226,200 230,226 Q232,254 208,268 Q190,258 188,234 Q188,212 200,206 Z" fill={`url(#organ-${uid})`} />
-          <path d="M196,214 Q210,206 220,218" stroke="#8e2f35" strokeWidth="3" fill="none" />
+          <path className="anatomy-heart" d="M200,206 Q226,200 230,226 Q232,254 208,268 Q190,258 188,234 Q188,212 200,206 Z" fill={`url(#organ-${uid})`} />
           <path d="M142,292 Q200,272 252,288 Q248,318 196,320 Q150,318 142,292 Z" fill="#9c4a3c" />
           <ellipse cx="182" cy="314" rx="10" ry="14" fill="#5f7d4f" />
           <path d="M224,286 Q254,292 246,318 Q228,330 214,316 Q208,296 224,286 Z" fill="#e0a184" />
@@ -673,15 +692,13 @@ function BodyFigure({ sex, side, layer, uid, viewBox = '0 0 400 800', hotspots =
               <ellipse cx="154" cy="402" rx="11" ry="8" fill="#e8d8e2" /><ellipse cx="246" cy="402" rx="11" ry="8" fill="#e8d8e2" />
               <rect x="192" y="426" width="16" height="26" rx="7" fill="#d98a9b" />
               {side === 'front' && <ellipse cx="200" cy="454" rx="11" ry="15" fill="#c98a72" />}
-              <ellipse cx="168" cy="210" rx="26" ry="24" fill="rgba(238,195,158,0.55)" />
-              <ellipse cx="232" cy="210" rx="26" ry="24" fill="rgba(238,195,158,0.55)" />
             </g>
           ) : (
             <g>
               <circle cx="200" cy="430" r="13" fill="#b0703f" />
               <path d="M188,424 Q168,420 172,448 M212,424 Q232,420 228,448" stroke="#d9b8a6" strokeWidth="5" fill="none" />
-              <ellipse cx="186" cy="474" rx="12" ry="16" fill="#e3d3c2" /><ellipse cx="214" cy="474" rx="12" ry="16" fill="#e3d3c2" />
-              {side === 'front' && (<g><rect x="191" y="434" width="18" height="36" rx="9" fill="#dba27b" /><ellipse cx="200" cy="468" rx="10" ry="8" fill="#c98a72" /></g>)}
+              <ellipse cx="186" cy="472" rx="12" ry="16" fill="#e3d3c2" /><ellipse cx="214" cy="472" rx="12" ry="16" fill="#e3d3c2" />
+              {side === 'front' && <path d="M191,430 C191,446 192,458 195,465 C198,470 202,470 205,465 C208,458 209,446 209,430 C203,426 197,426 191,430 Z" fill="#dba27b" />}
             </g>
           )}
         </g>
@@ -689,15 +706,14 @@ function BodyFigure({ sex, side, layer, uid, viewBox = '0 0 400 800', hotspots =
 
       {xray && (
         <g>
-          <ellipse cx="200" cy="72" rx="40" ry="50" {...bone} strokeWidth="6" />
+          <ellipse cx="200" cy="70" rx="38" ry="48" {...bone} strokeWidth="6" />
           <circle cx="182" cy="78" r="10" {...boneThin} /><circle cx="218" cy="78" r="10" {...boneThin} />
           <path d="M200,86 L194,102 L206,102 Z" {...boneThin} />
           <path d="M176,112 Q200,126 224,112" {...bone} />
-          <path d="M182,108 L182,118 M192,112 L192,122 M202,112 L202,122 M212,110 L212,120" {...boneThin} />
           {Array.from({ length: 17 }, (_, i) => 140 + i * 16).map((y) => (
             <rect key={y} x="188" y={y} width="24" height="10" rx="3" fill="#dfe6f2" opacity="0.92" />
           ))}
-          <path d="M196,158 Q160,150 132,168 M204,158 Q240,150 268,168" {...bone} />
+          <path d="M196,158 Q160,150 134,168 M204,158 Q240,150 266,168" {...bone} />
           {[190, 214, 238, 262].map((y) => (
             <g key={y}>
               <path d={`M196,${y} Q148,${y - 4} 140,${y + 26}`} {...boneThin} />
@@ -706,15 +722,15 @@ function BodyFigure({ sex, side, layer, uid, viewBox = '0 0 400 800', hotspots =
           ))}
           <path d="M200,176 L200,272" {...bone} />
           <path d="M148,392 Q200,372 252,392 Q258,432 226,448 Q200,438 174,448 Q142,432 148,392 Z" {...bone} />
-          <path d="M130,178 L106,296 M104,304 L90,412 M116,306 L102,410" {...bone} />
-          <path d="M270,178 L294,296 M296,304 L310,412 M284,306 L298,410" {...bone} />
-          <circle cx="104" cy="300" r="9" fill="#dfe6f2" /><circle cx="296" cy="300" r="9" fill="#dfe6f2" />
-          <path d="M84,424 L78,486 M92,424 L92,490 M100,420 L106,478" {...boneThin} />
-          <path d="M316,424 L322,486 M308,424 L308,490 M300,420 L294,478" {...boneThin} />
-          <path d="M170,446 L167,578 M230,446 L233,578" {...bone} strokeWidth="10" />
-          <circle cx="166" cy="588" r="12" fill="#dfe6f2" /><circle cx="234" cy="588" r="12" fill="#dfe6f2" />
-          <path d="M162,600 L164,716 M178,602 L178,710 M238,600 L236,716 M222,602 L222,710" {...bone} />
-          <path d="M164,724 L150,772 M172,726 L168,778 M236,724 L250,772 M228,726 L232,778" {...boneThin} />
+          <path d="M134,178 L112,296 M110,304 L102,412 M122,306 L114,410" {...bone} />
+          <path d="M266,178 L288,296 M290,304 L298,412 M278,306 L286,410" {...bone} />
+          <circle cx="112" cy="300" r="9" fill="#dfe6f2" /><circle cx="288" cy="300" r="9" fill="#dfe6f2" />
+          <path d="M104,424 L100,484 M112,424 L112,488 M120,420 L124,478" {...boneThin} />
+          <path d="M296,424 L300,484 M288,424 L288,488 M280,420 L276,478" {...boneThin} />
+          <path d="M176,446 L172,578 M224,446 L228,578" {...bone} strokeWidth="10" />
+          <circle cx="172" cy="588" r="12" fill="#dfe6f2" /><circle cx="228" cy="588" r="12" fill="#dfe6f2" />
+          <path d="M168,600 L170,716 M182,602 L182,710 M232,600 L230,716 M218,602 L218,710" {...bone} />
+          <path d="M170,724 L158,772 M178,726 L174,778 M230,724 L242,772 M222,726 L226,778" {...boneThin} />
         </g>
       )}
 
@@ -867,7 +883,9 @@ export default function AnatomyExplorer() {
             onPointerLeave={() => { dragRef.current = null; }}
           >
             <div className="anatomy-turntable" style={{ transform: `scaleX(${scaleX})` }}>
-              <BodyFigure sex={sex} side={displaySide} layer={layer} uid="main" hotspots={figureParts} selectedId={quiz ? undefined : selected.id} onPick={pickOnFigure} />
+              <div className="anatomy-breathe">
+                <BodyFigure sex={sex} side={displaySide} layer={layer} uid="main" hotspots={figureParts} selectedId={quiz ? undefined : selected.id} onPick={pickOnFigure} />
+              </div>
               {shade > 0.02 && <div className="anatomy-shade" style={{ opacity: shade }} />}
             </div>
             {mode === '3d' && <div className="anatomy-floor" />}

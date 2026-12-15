@@ -118,3 +118,47 @@
   height: 26px; margin: -14px auto 0; width: 62%; border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(20,20,50,.35), transparent 70%);
 }
+
+/* Animation: breathing body, beating heart, smooth rotation */
+.anatomy-turntable { transition: transform .12s linear; }
+.anatomy-breathe { transform-origin: 50% 92%; }
+@media (prefers-reduced-motion: no-preference) {
+  .anatomy-breathe { animation: anatomy-breathe 4.2s ease-in-out infinite; }
+  @keyframes anatomy-breathe {
+    0%, 100% { transform: scale(1, 1); }
+    45% { transform: scale(1.007, 1.011); }
+  }
+  .anatomy-heart { transform-origin: center; transform-box: fill-box; animation: anatomy-heartbeat 1.15s ease-in-out infinite; }
+  @keyframes anatomy-heartbeat {
+    0%, 100% { transform: scale(1); }
+    18% { transform: scale(1.09); }
+    36% { transform: scale(1.02); }
+    52% { transform: scale(1.07); }
+  }
+}
+/* Phone layout: nothing may overflow the screen width */
+.anatomy, .anatomy * { min-width: 0; }
+.anatomy { max-width: 100%; overflow-x: clip; }
+.anatomy-intro p, .anatomy-hint, .anatomy-detail p, .anatomy-disclaimer { overflow-wrap: break-word; }
+.anatomy-controls { max-width: 100%; }
+.anatomy-seg { flex-wrap: wrap; max-width: 100%; }
+.anatomy-grid { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
+.anatomy-index-head input { min-width: 0; }
+@media (max-width: 860px) {
+  .anatomy-grid { grid-template-columns: minmax(0, 1fr); }
+  .anatomy-intro h2 { font-size: 1.35rem; }
+  .anatomy-stats span { padding: .4rem .65rem; font-size: .8rem; }
+  .anatomy-controls { gap: .45rem; }
+  .anatomy-seg { padding: .25rem; border-radius: .85rem; }
+  .anatomy-seg button, .anatomy-quiz-btn, .anatomy-copy { padding: .5rem .7rem; font-size: .92rem; }
+  .anatomy-layers { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  .anatomy-layers button { white-space: normal; text-align: center; padding: .55rem .2rem; font-size: .88rem; }
+  .anatomy-rotate input { width: 96px; }
+  .anatomy-figure { padding: .7rem; }
+  .anatomy-svg { max-height: 56vh; margin: 0 auto; }
+  .anatomy-detail { padding: 1rem; }
+  .anatomy-detail h3 { font-size: 1.4rem; }
+  .anatomy-zoom { flex-basis: 92px; }
+  .anatomy-index { padding: 1rem; }
+  .anatomy-index-head input { flex-basis: 100%; max-width: 100%; }
+}
