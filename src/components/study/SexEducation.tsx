@@ -2,155 +2,91 @@ import { useEffect, useState } from 'react';
 import './SexEducation.css';
 
 /**
- * Intimacy and personal health for adults: what happens during vaginal intercourse,
- * step by step, with an animated scientific cross-section diagram.
+ * ঘনিষ্ঠতা ও ব্যক্তিগত স্বাস্থ্য (Intimacy and Personal Health)
+ * Bangla-first education for adults with published medical plates.
+ * Plates: Dickinson cross-section drawing and Gray's Anatomy plate 1139,
+ * both via Wikimedia Commons (public domain / free licence, credited below).
  */
 
 const STEPS = [
   {
-    title: '1. Consent and communication',
-    bn: 'দুজন প্রাপ্তবয়স্ক মানুষের স্পষ্ট সম্মতি ছাড়া কিছুই শুরু হবে না। যেকোনো সময় থামা যাবে।',
-    body: 'Both adults freely agree, can change their mind at any point, and talk about contraception, condoms, boundaries and what feels good. Without clear consent, stop. Alcohol or pressure that removes real choice means no consent.',
+    bnTitle: '১. সম্মতি ও কথা বলা',
+    enTitle: 'Consent and communication',
+    bn: 'দুজন প্রাপ্তবয়স্ক মানুষ স্পষ্টভাবে রাজি হলেই শুরু হবে। যেকোনো সময় যেকেউ থামতে বললে থামতে হবে। আগে থেকে ঠিক করুন: কনডম ব্যবহার হবে কি না, গর্ভধারণ এড়াতে হবে কি না, কার কী পছন্দ বা অপছন্দ। মদ বা চাপের কারণে সত্যিকারের সম্মতি না থাকলে এগোনো যাবে না।',
+    en: 'Both adults freely agree and can stop at any time. Decide contraception and boundaries first.',
   },
   {
-    title: '2. Arousal',
-    bn: 'স্পর্শ ও উত্তেজনায় যৌনাঙ্গে রক্তপ্রবাহ বাড়ে। পুরুষাঙ্গ শক্ত হয়, যোনি ও ভগাঙ্কুর ফুলে ওঠে।',
-    body: 'Kissing, touching and stimulation of erogenous zones send signals through the autonomic nervous system. Blood flow to the genitals increases: the penis becomes erect, the vulva and clitoris swell, heart rate and breathing rise.',
+    bnTitle: '২. উত্তেজনা',
+    enTitle: 'Arousal',
+    bn: 'চুমু, স্পর্শ আর আদরে শরীর উত্তেজিত হয়। যৌনাঙ্গে রক্তপ্রবাহ অনেক বেড়ে যায়। পুরুষাঙ্গ শক্ত ও খাড়া হয়। নারীর ভগাঙ্কুর (clitoris) ও যোনির মুখ ফুলে ওঠে। হৃদস্পন্দন ও শ্বাস দ্রুত হয়। এই ধাপে তাড়াহুড়া করলে পরের ধাপে ব্যথা হতে পারে।',
+    en: 'Blood flow to the genitals rises: erection in the man, swelling of clitoris and vulva in the woman.',
   },
   {
-    title: '3. Lubrication and erection',
-    bn: 'যোনি পিচ্ছিল হয় এবং ভেতরে প্রসারিত হয়, যাতে মিলন আরামদায়ক হয়।',
-    body: 'The vagina produces lubrication and its inner part expands; the uterus lifts slightly. A firm erection is maintained by blood trapped in the erectile tissue. Extra water-based or silicone lubricant reduces friction and condom breakage. Never use oil-based lubricant with latex condoms.',
+    bnTitle: '৩. পিচ্ছিল হওয়া',
+    enTitle: 'Lubrication',
+    bn: 'উত্তেজিত হলে যোনি নিজে থেকে পিচ্ছিল তরল তৈরি করে এবং ভেতরের অংশ প্রসারিত হয়, জরায়ু একটু উপরে উঠে যায়। এতে মিলন আরামদায়ক হয়। পিচ্ছিল কম হলে পানি-ভিত্তিক লুব্রিকেন্ট ব্যবহার করুন। কনডমের সঙ্গে তেল-ভিত্তিক লুব্রিকেন্ট ব্যবহার করা যাবে না, কনডম ফেটে যেতে পারে।',
+    en: 'The vagina lubricates and expands. Add water-based lubricant if needed; never oil with latex condoms.',
   },
   {
-    title: '4. Penetration: what goes where',
-    bn: 'শক্ত পুরুষাঙ্গ ধীরে ধীরে যোনির ভেতরে ঢোকে। এটি জরায়ুর ভেতরে যায় না, জরায়ুমুখ পথ বন্ধ রাখে।',
-    body: 'The erect penis enters the vagina, slowly, at a comfortable angle, only as far as feels good. The vagina is elastic and stretches around it; it does not go into the uterus, the cervix blocks that opening. The urethra is a separate opening and is never penetrated. Pain means stop, add lubricant, change angle, or stop completely.',
+    bnTitle: '৪. প্রবেশ: কোনটা কোথায় যায়',
+    enTitle: 'Penetration: what goes where',
+    bn: 'শক্ত পুরুষাঙ্গ ধীরে ধীরে যোনির ভেতরে ঢোকে। যোনি স্থিতিস্থাপক, তাই এটি পুরুষাঙ্গের আকার অনুযায়ী প্রসারিত হয়। পুরুষাঙ্গ জরায়ুর ভেতরে যায় না, কারণ জরায়ুমুখ (cervix) সেই পথ বন্ধ রাখে। মূত্রনালী আলাদা ছিদ্র, সেখানে কিছু ঢোকানো হয় না। ব্যথা হলে থামুন, লুব্রিকেন্ট বাড়ান, কোণ বদলান, অথবা পুরোপুরি থামুন।',
+    en: 'The erect penis enters the vagina slowly. It never enters the uterus; the cervix blocks that opening. Pain means stop.',
   },
   {
-    title: '5. Movement and stimulation',
-    bn: 'ছন্দময় নড়াচড়া ও ভগাঙ্কুরে স্পর্শ থেকে আনন্দ আসে। ব্যথা হলে থামতে হবে।',
-    body: 'Rhythmic movement creates friction and pressure. Most women need direct clitoral stimulation to orgasm, by hand, body contact or a vibrator, during or instead of penetration. Depth, speed and angle are adjusted by feedback, not by force.',
+    bnTitle: '৫. নড়াচড়া ও আনন্দ',
+    enTitle: 'Movement and stimulation',
+    bn: 'ছন্দময় নড়াচড়ায় ঘর্ষণ ও চাপ তৈরি হয়, এখান থেকে আনন্দ আসে। বেশিরভাগ নারীর চরম আনন্দের জন্য ভগাঙ্কুরে সরাসরি স্পর্শ দরকার, হাত, শরীরের সংস্পর্শ বা ভাইব্রেটর দিয়ে। গতি, গভীরতা আর কোণ সঙ্গীর প্রতিক্রিয়া দেখে ঠিক করুন, জোর করে নয়।',
+    en: 'Rhythmic movement creates friction. Most women also need direct clitoral stimulation to orgasm.',
   },
   {
-    title: '6. Orgasm',
-    bn: 'চরম আনন্দের মুহূর্তে পেলভিক পেশি ছন্দে সংকুচিত হয়।',
-    body: 'Orgasm is a reflex of rhythmic pelvic floor contractions, about every 0.8 seconds, with release of oxytocin and prolactin. In males it usually happens with ejaculation; in females it can happen once or several times. Orgasm is not required for pregnancy, and not required for good sex.',
+    bnTitle: '৬. চরম আনন্দ',
+    enTitle: 'Orgasm',
+    bn: 'চরম আনন্দের মুহূর্তে পেলভিক পেশি প্রতি ০.৮ সেকেন্ডে ছন্দে সংকুচিত হয় এবং শরীরে অক্সিটোসিন হরমোন ছড়িয়ে পড়ে। পুরুষের ক্ষেত্রে এটি সাধারণত বীর্যপাতের সঙ্গে হয়। নারীর ক্ষেত্রে একবার বা কয়েকবার হতে পারে। গর্ভধারণের জন্য নারীর চরম আনন্দ জরুরি নয়।',
+    en: 'Rhythmic pelvic contractions about every 0.8 seconds, with oxytocin release.',
   },
   {
-    title: '7. Ejaculation and sperm journey',
-    bn: 'বীর্য যোনিতে পড়ে, শুক্রাণু জরায়ু পেরিয়ে নালীতে ডিম্বাণুর দিকে সাঁতার কাটে।',
-    body: 'Semen is expelled into the vagina near the cervix. Millions of sperm swim through cervical mucus, the uterus and into the fallopian tubes. If an egg was released within the last day, one sperm can fertilize it in the tube. Sperm can survive up to 5 days, so pregnancy is possible from sex before ovulation.',
+    bnTitle: '৭. বীর্যপাত ও শুক্রাণুর যাত্রা',
+    enTitle: 'Ejaculation and the sperm journey',
+    bn: 'বীর্য যোনির ভেতরে জরায়ুমুখের কাছে পড়ে। কোটি কোটি শুক্রাণু জরায়ুমুখের শ্লেষ্মা পেরিয়ে জরায়ু হয়ে ফ্যালোপিয়ান নালীতে সাঁতার কাটে। ডিম্বাণু বের হওয়ার এক দিনের মধ্যে থাকলে একটি শুক্রাণু তাকে নিষিক্ত করতে পারে। শুক্রাণু ৫ দিন পর্যন্ত বাঁচতে পারে, তাই ডিম্বাণু বের হওয়ার আগের মিলনেও গর্ভধারণ হতে পারে।',
+    en: 'Sperm swim through cervix and uterus to the tubes. They survive up to 5 days.',
   },
   {
-    title: '8. Aftercare and safety check',
-    bn: 'কনডম সাবধানে খুলুন, পানি দিয়ে ধুয়ে নিন, প্রস্রাব করুন এবং সঙ্গীর খোঁজ নিন।',
-    body: 'Hold the condom base while withdrawing, tie and bin it, wash hands and genitals with water, urinate to reduce urinary infection risk. Talk, rest, check in emotionally. If a condom broke or contraception was missed, emergency contraception works best as soon as possible, and STI testing is advised.',
+    bnTitle: '৮. পরে যত্ন ও নিরাপত্তা',
+    enTitle: 'Aftercare and safety',
+    bn: 'কনডমের গোড়া ধরে পুরুষাঙ্গ বের করুন, কনডম বেঁধে ময়লার ঝুড়িতে ফেলুন। হাত ও যৌনাঙ্গ পানি দিয়ে ধুয়ে নিন, প্রস্রাব করুন, এতে মূত্রনালীর সংক্রমণের ঝুঁকি কমে। বিশ্রাম নিন, সঙ্গীর সঙ্গে কথা বলুন। কনডম ফেটে গেলে বা জন্মনিয়ন্ত্রণ বাদ পড়লে যত তাড়াতাড়ি সম্ভব জরুরি জন্মনিয়ন্ত্রণ ও পরীক্ষা দরকার।',
+    en: 'Hold the condom while withdrawing, wash, urinate, rest and talk. Emergency contraception works best immediately.',
   },
 ];
 
-function CrossSection({ step, playing }: { step: number; playing: boolean }) {
-  const aroused = step >= 1;
-  const penetrating = step >= 3;
-  const ejaculating = step >= 6;
-  return (
-    <svg className={`sexed-svg ${playing ? 'is-playing' : ''}`} viewBox="0 0 640 460" role="img"
-      aria-label="Animated scientific cross-section diagram of vaginal intercourse, side view of the female pelvis">
-      <defs>
-        <linearGradient id="sexed-skin" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f2c9a4" /><stop offset="1" stopColor="#d99e73" />
-        </linearGradient>
-        <linearGradient id="sexed-skin2" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#e5b088" /><stop offset="1" stopColor="#c98a5f" />
-        </linearGradient>
-        <radialGradient id="sexed-uterus" cx="0.4" cy="0.35" r="0.9">
-          <stop offset="0" stopColor="#e58b9b" /><stop offset="1" stopColor="#a84a5e" />
-        </radialGradient>
-        <marker id="sexed-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-          <path d="M0,0 L10,5 L0,10 z" fill="#f59e0b" />
-        </marker>
-      </defs>
-      <rect x="0" y="0" width="640" height="460" rx="18" fill="#141c30" />
-      {/* Female pelvis outline, side view, front of body to the right */}
-      <path d="M225,28 C300,18 385,34 420,84 C448,124 440,178 452,232 C462,278 478,318 470,356 C464,386 440,404 414,402 L452,446 L300,446 C318,408 306,378 282,352 C238,306 196,292 178,238 C160,184 176,58 225,28 Z"
-        fill="url(#sexed-skin)" opacity="0.5" stroke="rgba(238,195,158,.7)" strokeWidth="2" />
-      <text x="330" y="52" fontSize="14" fill="#dbe4f5">front of body →</text>
-      {/* rectum (back side) */}
-      <path d="M252,190 C238,252 252,322 306,384" stroke="#a85a4c" strokeWidth="20" fill="none" strokeLinecap="round" opacity="0.85" />
-      {/* bladder (front side, below uterus) */}
-      <ellipse cx="405" cy="242" rx="33" ry="27" fill="#e6c46a" stroke="rgba(90,30,40,.45)" />
-      {/* uterus */}
-      <path d="M292,128 C330,118 362,146 356,188 C351,226 330,252 306,246 C282,240 272,140 292,128 Z"
-        fill="url(#sexed-uterus)" stroke="rgba(90,30,40,.45)" />
-      <path d="M306,158 C322,150 340,162 339,184 C338,204 324,218 311,212 C298,205 296,168 306,158 Z" fill="#e8a7b8" />
-      {/* cervix */}
-      <ellipse cx="318" cy="252" rx="15" ry="11" fill="#b45a6e" stroke="rgba(90,30,40,.45)" />
-      {/* fallopian tube and ovary */}
-      <path d="M352,150 C384,134 412,142 422,164" stroke="#c96a7d" strokeWidth="8" fill="none" strokeLinecap="round" />
-      <ellipse cx="430" cy="174" rx="16" ry="12" fill="#e8d8e2" stroke="rgba(90,30,40,.45)" />
-      {/* vagina canal: cervix to opening */}
-      <path d="M322,256 C360,292 402,322 445,348" stroke="#8a4f3e" strokeWidth="38" fill="none" strokeLinecap="round" />
-      <path d="M322,256 C360,292 402,322 445,348" stroke="#d98a9b" strokeWidth="26" fill="none" strokeLinecap="round" />
-      {/* pubic bone */}
-      <ellipse cx="438" cy="298" rx="15" ry="22" fill="#e8edf5" opacity="0.9" transform="rotate(22 428 306)" />
-      {/* clitoris, above the vaginal opening */}
-      <circle cx="464" cy="336" r={aroused ? 10 : 7} fill="#9c5f4c" className={aroused ? 'sexed-glow' : ''} />
-      {/* penis: glans inside the vagina when penetrating */}
-      <g className={penetrating ? 'sexed-penis' : ''} opacity={step >= 1 ? 1 : 0.35}>
-        {penetrating ? (
-          <g>
-            <path d="M392,304 L584,444" stroke="url(#sexed-skin2)" strokeWidth="34" strokeLinecap="round" fill="none" />
-            <path d="M392,304 L584,444" stroke="rgba(120,72,40,.35)" strokeWidth="34" strokeLinecap="round" fill="none" opacity="0.25" />
-            <ellipse cx="388" cy="301" rx="19" ry="14" fill="#c98a72" transform="rotate(36 388 301)" />
-          </g>
-        ) : (
-          <g>
-            <path d="M512,408 L606,392" stroke="url(#sexed-skin2)" strokeWidth="30" strokeLinecap="round" fill="none" />
-            <ellipse cx="508" cy="409" rx="17" ry="13" fill="#c98a72" transform="rotate(-10 508 409)" />
-          </g>
-        )}
-        <ellipse cx="578" cy="448" rx="19" ry="13" fill="#cf9470" />
-        <ellipse cx="606" cy="434" rx="16" ry="12" fill="#cf9470" />
-      </g>
-      {/* sperm journey: vagina, cervix, uterus, tube, egg */}
-      {ejaculating && (
-        <g fill="#ffffff">
-          {[0, 0.5, 1, 1.5, 2].map((delay) => (
-            <circle key={delay} r="4.5">
-              <animateMotion dur="3.4s" begin={`${delay}s`} repeatCount="indefinite"
-                path="M398,306 C372,284 344,268 322,254 C314,232 316,204 330,184 C356,160 398,156 428,172" />
-            </circle>
-          ))}
-        </g>
-      )}
-      {/* labels, kept apart */}
-      <g fontSize="17" fontWeight="600" fill="#eef3ff" fontFamily="inherit">
-        <text x="28" y="92">Uterus (womb)</text><path d="M168,88 L282,150" stroke="#7c83ff" strokeWidth="1.5" />
-        <text x="28" y="140">Rectum</text><path d="M104,136 L238,236" stroke="#7c83ff" strokeWidth="1.5" />
-        <text x="28" y="300">Cervix: closed door</text><path d="M196,296 L304,258" stroke="#7c83ff" strokeWidth="1.5" />
-        <text x="452" y="96">Ovary and tube</text><path d="M508,104 L440,164" stroke="#7c83ff" strokeWidth="1.5" />
-        <text x="492" y="228">Bladder</text><path d="M490,234 L440,242" stroke="#7c83ff" strokeWidth="1.5" />
-        <text x="500" y="292">Vagina</text><path d="M498,298 L432,330" stroke="#7c83ff" strokeWidth="1.5" />
-        <text x="500" y="336">Clitoris</text><path d="M498,332 L474,336" stroke="#7c83ff" strokeWidth="1.5" />
-        <text x="548" y="404">Penis</text>
-        <g>
-          <circle cx="445" cy="348" r="13" fill="#f59e0b" /><text x="445" y="354" textAnchor="middle" fontSize="15" fill="#141c30">4</text>
-          <circle cx="464" cy="312" r="13" fill="#f59e0b" /><text x="464" y="318" textAnchor="middle" fontSize="15" fill="#141c30">5</text>
-          <circle cx="430" cy="174" r="13" fill="#f59e0b" /><text x="430" y="180" textAnchor="middle" fontSize="15" fill="#141c30">7</text>
-        </g>
-        <path d="M574,372 L522,408" stroke="#f59e0b" strokeWidth="4" markerEnd="url(#sexed-arrow)" className="sexed-arrow-anim" />
-        <text x="528" y="364" fill="#fbbf24">movement</text>
-      </g>
-    </svg>
-  );
-}
+const LEGEND: Array<[number, string, string]> = [
+  [1, 'ভগাঙ্কুরের মাথা', 'glans of clitoris'],
+  [2, 'ভগাঙ্কুরের দেহ', 'body of clitoris'],
+  [3, 'প্যারা-ইউরেথ্রাল গ্রন্থি', 'paraurethral glands'],
+  [4, 'জরায়ু', 'uterus'],
+  [5, 'ফ্যালোপিয়ান নালী', 'uterine tubes'],
+  [6, 'ডিম্বাশয়', 'ovary'],
+  [7, 'যোনি', 'vagina'],
+  [8, 'যোনির ঠোঁট', 'labia'],
+  [9, 'সেমিনাল ভেসিকল', 'seminal vesicles'],
+  [10, 'শুক্রনালীর প্রসারিত অংশ', 'ampulla of ductus deferens'],
+  [11, 'বীর্যবাহী নালী', 'ejaculatory duct'],
+  [12, 'প্রোস্টেট গ্রন্থি', 'prostate'],
+  [13, 'পুরুষাঙ্গের গোড়া', 'bulb of penis'],
+  [14, 'মূত্রনালী', 'urethra'],
+  [15, 'এপিডিডাইমিস', 'epididymis'],
+  [16, 'অণ্ডকোষের ভেতরের গ্রন্থি', 'testicle'],
+  [17, 'অণ্ডথলি', 'scrotum'],
+  [18, 'পুরুষাঙ্গের দেহ', 'body of penis'],
+  [19, 'পুরুষাঙ্গের মাথা', 'glans of penis'],
+];
 
 export default function SexEducation() {
   const [step, setStep] = useState(3);
   const [playing, setPlaying] = useState(true);
   useEffect(() => {
     if (!playing) return;
-    const timer = window.setInterval(() => setStep((s) => (s + 1) % STEPS.length), 4200);
+    const timer = window.setInterval(() => setStep((s) => (s + 1) % STEPS.length), 6000);
     return () => window.clearInterval(timer);
   }, [playing]);
 
@@ -158,25 +94,37 @@ export default function SexEducation() {
     <div className="sexed">
       <div className="anatomy-intro">
         <div>
-          <h2>Intimacy and Personal Health</h2>
-          <p>For adults. What actually happens when two people have vaginal intercourse, what goes where, how to do it safely, and what happens inside the body. Scientific diagrams only.</p>
+          <h2>ঘনিষ্ঠতা ও ব্যক্তিগত স্বাস্থ্য</h2>
+          <p>প্রাপ্তবয়স্কদের জন্য। দুজন মানুষের মিলনে আসলে কী হয়, কোনটা কোথায় যায়, কীভাবে নিরাপদে করতে হয়, ধাপে ধাপে সহজ বাংলায়। ছবিগুলো প্রকাশিত চিকিৎসা-চিত্র, কার্টুন নয়। <span className="sexed-en">Intimacy and Personal Health, explained step by step.</span></p>
         </div>
       </div>
 
       <div className="sexed-stage">
-        <CrossSection step={step} playing={playing} />
+        <figure className="sexed-plate">
+          <img
+            src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Human_sexual_intercourse_%28drawing%29.png/960px-Human_sexual_intercourse_%28drawing%29.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20211007124119"
+            alt="মিলনের পার্শ্ব-ছেদ চিকিৎসা-চিত্র, নম্বর দেওয়া অংশসহ"
+            loading="lazy"
+          />
+          <figcaption>
+            মিলনের পার্শ্ব-ছেদ: নারীর জরায়ু, যোনি ও ভগাঙ্কুর এবং পুরুষের পুরুষাঙ্গ, প্রোস্টেট ও অণ্ডকোষ একই ছবিতে। নম্বরগুলোর অর্থ নিচের তালিকায়।
+            <span className="sexed-en"> Cross-section during intercourse. Drawing by Robert L. Dickinson, via Wikimedia Commons.</span>
+          </figcaption>
+        </figure>
+
         <div className="sexed-panel" aria-live="polite">
-          <h3>{STEPS[step].title}</h3>
-          <p>{STEPS[step].body}</p>
-          <p className="sexed-bn">{STEPS[step].bn}</p>
+          <h3>{STEPS[step].bnTitle}</h3>
+          <p className="sexed-en-title">{STEPS[step].enTitle}</p>
+          <p>{STEPS[step].bn}</p>
+          <p className="sexed-en">{STEPS[step].en}</p>
           <div className="sexed-controls">
-            <button onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause animation' : 'Play animation'}</button>
-            <button onClick={() => { setPlaying(false); setStep((s) => (s + STEPS.length - 1) % STEPS.length); }}>Previous</button>
-            <button onClick={() => { setPlaying(false); setStep((s) => (s + 1) % STEPS.length); }}>Next step</button>
+            <button onClick={() => setPlaying((p) => !p)}>{playing ? 'থামান' : 'চালান'}</button>
+            <button onClick={() => { setPlaying(false); setStep((s) => (s + STEPS.length - 1) % STEPS.length); }}>আগের ধাপ</button>
+            <button onClick={() => { setPlaying(false); setStep((s) => (s + 1) % STEPS.length); }}>পরের ধাপ</button>
           </div>
-          <div className="sexed-dots" role="tablist" aria-label="Steps">
+          <div className="sexed-dots" role="tablist" aria-label="ধাপসমূহ">
             {STEPS.map((s, i) => (
-              <button key={s.title} className={i === step ? 'active' : ''} aria-label={s.title}
+              <button key={s.bnTitle} className={i === step ? 'active' : ''} aria-label={s.bnTitle}
                 onClick={() => { setPlaying(false); setStep(i); }} />
             ))}
           </div>
@@ -184,57 +132,82 @@ export default function SexEducation() {
       </div>
 
       <section className="sexed-card">
-        <h3>What goes where</h3>
-        <ul>
-          <li><b>Penis into vagina:</b> vaginal intercourse. Can cause pregnancy. Condoms prevent pregnancy and STIs.</li>
-          <li><b>Mouth on penis or vulva:</b> oral sex. No pregnancy risk, but STIs including herpes, gonorrhoea, syphilis and HPV can pass. Condoms or dental dams reduce risk.</li>
-          <li><b>Penis into anus:</b> anal sex. The anus does not lubricate itself, so lots of lubricant and slow, gentle entry are essential, with a condom. Never go from anus to vagina without changing the condom, because of infection risk.</li>
-          <li><b>Hands and fingers:</b> on the vulva, clitoris or penis, or fingers in the vagina. Clean hands, short nails, lubricant helps. Lowest risk activity.</li>
-          <li><b>Never:</b> anything into the urethra, and never continue through pain, bleeding or a partner saying stop.</li>
-        </ul>
+        <h3>ছবির নম্বরগুলোর অর্থ</h3>
+        <div className="sexed-legend">
+          {LEGEND.map(([n, bn, en]) => (
+            <div key={n} className="sexed-legend-item">
+              <span className="sexed-num">{n}</span>
+              <span><b>{bn}</b> <span className="sexed-en">{en}</span></span>
+            </div>
+          ))}
+        </div>
       </section>
 
+      <div className="sexed-stage">
+        <figure className="sexed-plate">
+          <img
+            src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Gray1139.png/573px-Gray1139.png"
+            alt="নারীর পেলভিসের মধ্য-পার্শ্ব ছেদ, Gray's Anatomy প্লেট ১১৩৯"
+            loading="lazy"
+          />
+          <figcaption>
+            নারীর পেলভিসের ছেদ: সামনে মূত্রথলি, মাঝখানে জরায়ু ও যোনি, পেছনে মলনালী।
+            <span className="sexed-en"> Gray's Anatomy plate 1139, public domain, via Wikimedia Commons.</span>
+          </figcaption>
+        </figure>
+        <section className="sexed-card">
+          <h3>কোনটা কোথায় যায়</h3>
+          <ul>
+            <li><b>পুরুষাঙ্গ যোনিতে:</b> সাধারণ মিলন। গর্ভধারণ হতে পারে। কনডম গর্ভধারণ ও যৌনরোগ দুটোই আটকায়।</li>
+            <li><b>মুখ দিয়ে:</b> গর্ভধারণের ঝুঁকি নেই, কিন্তু হারপিস, গনোরিয়া, সিফিলিস ও HPV ছড়াতে পারে।</li>
+            <li><b>পুরুষাঙ্গ মলদ্বারে:</b> মলদ্বার নিজে পিচ্ছিল হয় না, তাই প্রচুর লুব্রিকেন্ট, কনডম এবং খুব ধীরে শুরু করা জরুরি। মলদ্বারের পর কনডম না বদলে যোনিতে যাওয়া যাবে না, সংক্রমণ হবে।</li>
+            <li><b>হাত ও আঙুল:</b> ভগাঙ্কুর, যোনি বা পুরুষাঙ্গে স্পর্শ। পরিষ্কার হাত, ছোট নখ, লুব্রিকেন্ট সাহায্য করে। সবচেয়ে কম ঝুঁকির উপায়।</li>
+            <li><b>কখনো নয়:</b> মূত্রনালীতে কিছু ঢোকানো, এবং ব্যথা, রক্তপাত বা সঙ্গী থামতে বললে চালিয়ে যাওয়া।</li>
+          </ul>
+        </section>
+      </div>
+
       <section className="sexed-card">
-        <h3>How to do it, practically</h3>
+        <h3>বাস্তবে কীভাবে করতে হয়</h3>
         <ol>
-          <li>Agree clearly, decide contraception first. Put a condom on the erect penis before any genital contact: pinch the tip, roll it fully down, use water-based lubricant outside.</li>
-          <li>Spend time on arousal. Penetration before lubrication and relaxation is the main cause of pain.</li>
-          <li>Start shallow and slow. The receiving partner controlling depth and speed, for example on top, is often most comfortable for beginners.</li>
-          <li>Common positions: face to face with the man on top (missionary), woman on top (she controls depth and clitoral contact), side by side (gentle, shallow), rear entry (deeper, so go slower). Comfort and communication matter more than position.</li>
-          <li>Keep checking in. Sounds and movement are feedback, silence or tensing can mean discomfort. Ask.</li>
-          <li>After ejaculation, withdraw while still erect holding the condom, then aftercare: water, urination, rest, talk.</li>
+          <li>স্পষ্টভাবে রাজি হোন, জন্মনিয়ন্ত্রণ আগে ঠিক করুন। যৌনাঙ্গের সংস্পর্শের আগেই শক্ত পুরুষাঙ্গে কনডম পরুন: মাথা চেপে ধরে পুরোটা গড়িয়ে নামান, বাইরে পানি-ভিত্তিক লুব্রিকেন্ট দিন।</li>
+          <li>উত্তেজনা ও পিচ্ছিল হওয়ার জন্য সময় দিন। তাড়াহুড়া করে প্রবেশই ব্যথার প্রধান কারণ।</li>
+          <li>অল্প গভীরতা ও ধীর গতি দিয়ে শুরু করুন। যিনি গ্রহণ করছেন তিনি গভীরতা নিয়ন্ত্রণ করলে, যেমন উপরে থাকলে, নতুনদের জন্য আরামদায়ক হয়।</li>
+          <li>সাধারণ ভঙ্গি: মুখোমুখি পুরুষ উপরে, নারী উপরে (গভীরতা ও ভগাঙ্কুরের সংস্পর্শ তার নিয়ন্ত্রণে), পাশাপাশি শুয়ে (কোমল ও অগভীর), পেছন থেকে (গভীরতর, তাই আরও ধীরে)। ভঙ্গির চেয়ে আরাম ও কথা বলা বেশি জরুরি।</li>
+          <li>বারবার খোঁজ নিন। শব্দ ও নড়াচড়া প্রতিক্রিয়া; চুপ করে যাওয়া বা শরীর শক্ত হয়ে যাওয়া অস্বস্তির লক্ষণ হতে পারে। জিজ্ঞেস করুন।</li>
+          <li>বীর্যপাতের পর শক্ত থাকা অবস্থায় কনডম ধরে বের করুন। তারপর পানি, প্রস্রাব, বিশ্রাম ও কথা।</li>
         </ol>
       </section>
 
       <section className="sexed-card">
-        <h3>Pregnancy, contraception and STIs</h3>
+        <h3>গর্ভধারণ, জন্মনিয়ন্ত্রণ ও যৌনরোগ</h3>
         <ul>
-          <li>Most effective: implant and IUDs, over 99%. Pill, patch and ring about 93% with typical use. Condoms about 87% typical use for pregnancy, and the only method that also prevents STIs.</li>
-          <li>Withdrawal and period-tracking apps are among the least effective methods. Pre-ejaculate can contain sperm.</li>
-          <li>Emergency contraception works best immediately and up to 3 to 5 days depending on type. A copper IUD is the most effective emergency option.</li>
-          <li>Many STIs have no symptoms. Test with new partners, vaccinate against HPV and hepatitis B, and use condoms until you have both tested and agreed exclusivity.</li>
-          <li>Pain, bleeding after sex, unusual discharge, sores or burning urination need a clinic visit, not embarrassment.</li>
+          <li>সবচেয়ে কার্যকর: ইমপ্লান্ট ও IUD, ৯৯%-এর বেশি। বড়ি, প্যাচ ও রিং সাধারণ ব্যবহারে প্রায় ৯৩%। কনডম প্রায় ৮৭%, এবং একমাত্র উপায় যা যৌনরোগও আটকায়।</li>
+          <li>বীর্যপাতের আগে বের করে নেওয়া ও পিরিয়ড-ট্র্যাকিং অ্যাপ সবচেয়ে কম কার্যকর। বীর্যপাতের আগের তরলেও শুক্রাণু থাকতে পারে।</li>
+          <li>জরুরি জন্মনিয়ন্ত্রণ যত তাড়াতাড়ি নেওয়া যায় তত ভালো, ধরন অনুযায়ী ৩ থেকে ৫ দিন পর্যন্ত। কপার IUD সবচেয়ে কার্যকর জরুরি উপায়।</li>
+          <li>অনেক যৌনরোগের কোনো লক্ষণ থাকে না। নতুন সঙ্গীর সঙ্গে পরীক্ষা করুন, HPV ও হেপাটাইটিস B-এর টিকা নিন, দুজনের পরীক্ষা ও একনিষ্ঠতার সিদ্ধান্ত না হওয়া পর্যন্ত কনডম ব্যবহার করুন।</li>
+          <li>ব্যথা, মিলনের পর রক্তপাত, অস্বাভাবিক স্রাব, ঘা বা প্রস্রাবে জ্বালা হলে লজ্জা না পেয়ে ক্লিনিকে যান।</li>
         </ul>
       </section>
 
       <section className="sexed-card">
-        <h3>Words made simple · শব্দগুলো সহজ করে</h3>
+        <h3>শব্দগুলো সহজ করে</h3>
         <ul>
-          <li><b>Penis</b> পুরুষাঙ্গ: male organ, urine and semen pass through it.</li>
-          <li><b>Vagina</b> যোনি: elastic canal where the penis enters and a baby is born.</li>
-          <li><b>Clitoris</b> ভগাঙ্কুর: small, very sensitive organ above the vagina, main source of female pleasure.</li>
-          <li><b>Uterus</b> জরায়ু: where a baby grows. Nothing enters it during sex.</li>
-          <li><b>Cervix</b> জরায়ুমুখ: closed door between vagina and uterus, sperm pass through its mucus.</li>
-          <li><b>Ovary and egg</b> ডিম্বাশয় ও ডিম্বাণু: egg released about once a month.</li>
-          <li><b>Sperm</b> শুক্রাণু: male cells in semen that swim to the egg.</li>
-          <li><b>Orgasm</b> চরম আনন্দ: peak pleasure with rhythmic muscle contractions.</li>
-          <li><b>Condom</b> কনডম: thin cover on the penis preventing pregnancy and infections.</li>
+          <li><b>পুরুষাঙ্গ</b> (penis): পুরুষের অঙ্গ, প্রস্রাব ও বীর্য এর ভেতর দিয়ে বের হয়।</li>
+          <li><b>যোনি</b> (vagina): স্থিতিস্থাপক নালী, পুরুষাঙ্গ এখানে ঢোকে এবং সন্তান এখান দিয়ে জন্মায়।</li>
+          <li><b>ভগাঙ্কুর</b> (clitoris): যোনির উপরে ছোট, অত্যন্ত সংবেদনশীল অঙ্গ, নারীর আনন্দের প্রধান উৎস।</li>
+          <li><b>জরায়ু</b> (uterus): যেখানে সন্তান বড় হয়। মিলনের সময় এখানে কিছু ঢোকে না।</li>
+          <li><b>জরায়ুমুখ</b> (cervix): যোনি ও জরায়ুর মাঝের বন্ধ দরজা, শুক্রাণু এর শ্লেষ্মা পেরিয়ে যায়।</li>
+          <li><b>ডিম্বাশয় ও ডিম্বাণু</b> (ovary and egg): প্রায় মাসে একবার ডিম্বাণু বের হয়।</li>
+          <li><b>শুক্রাণু</b> (sperm): বীর্যের ভেতরের পুরুষ কোষ, ডিম্বাণুর দিকে সাঁতার কাটে।</li>
+          <li><b>চরম আনন্দ</b> (orgasm): ছন্দময় পেশি-সংকোচনসহ আনন্দের চূড়া।</li>
+          <li><b>কনডম</b> (condom): পুরুষাঙ্গের পাতলা আবরণ, গর্ভধারণ ও সংক্রমণ আটকায়।</li>
         </ul>
       </section>
 
       <p className="anatomy-disclaimer">
-        Educational information for adults, not medical advice. Laws on age of consent differ by country; this section assumes consenting adults.
-        For personal contraception, pain, fertility or STI concerns, see a clinician or sexual health clinic.
+        এটি প্রাপ্তবয়স্কদের জন্য শিক্ষামূলক তথ্য, চিকিৎসা পরামর্শ নয়। সম্মতির বয়সের আইন দেশভেদে আলাদা; এখানে সম্মত প্রাপ্তবয়স্কদের কথা ধরা হয়েছে।
+        নিজের জন্মনিয়ন্ত্রণ, ব্যথা, সন্তান ধারণ বা যৌনরোগ নিয়ে প্রশ্ন থাকলে চিকিৎসক বা যৌনস্বাস্থ্য ক্লিনিকে যান।
       </p>
     </div>
   );

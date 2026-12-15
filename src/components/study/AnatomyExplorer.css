@@ -171,3 +171,4 @@
 .anatomy-tone-dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.65); vertical-align: middle; }
 .anatomy-tones button { padding: .45rem .55rem; }
 .anatomy-stage .anatomy-svg, .anatomy-photo { transition: opacity .25s ease; }
+.anatomy-en-name { opacity: .6; font-size: .72em; font-weight: 500; }

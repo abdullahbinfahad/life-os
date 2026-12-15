@@ -39,3 +39,14 @@
   .sexed-arrow-anim { animation: sexed-arrow-move 1.7s ease-in-out infinite; }
   @keyframes sexed-arrow-move { 0%,100% { transform: translate(0,0); opacity:.65; } 50% { transform: translate(-14px,9px); opacity:1; } }
 }
+.sexed-plate { margin: 0; border: 1px solid var(--study-border, #e2e8f0); border-radius: 1.35rem; overflow: hidden;
+  background: #fff; }
+.sexed-plate img { display: block; width: 100%; height: auto; }
+.sexed-plate figcaption { padding: .9rem 1.1rem; line-height: 1.6; color: #1e293b; background: #f8fafc; }
+.sexed-en { opacity: .65; font-size: .92em; }
+.sexed-en-title { opacity: .6; margin: -.3rem 0 .6rem !important; font-size: .95rem; }
+.sexed-legend { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: .55rem .9rem; }
+.sexed-legend-item { display: flex; gap: .6rem; align-items: baseline; }
+.sexed-num { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: inline-flex;
+  align-items: center; justify-content: center; font-weight: 700; font-size: .85rem;
+  background: color-mix(in srgb, var(--study-cyan, #7c83ff) 16%, transparent); color: var(--study-cyan, #635bff); }

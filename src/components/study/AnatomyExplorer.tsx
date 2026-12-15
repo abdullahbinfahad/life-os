@@ -37,6 +37,85 @@ const P = (
   summary: string, structure: string, fn: string, facts: string, health: string,
 ): Part => ({ id, name, latin, system, sex, side, views, x, y, summary, structure, fn, facts: facts.split('|'), health });
 
+const BN_NAMES: Record<string, string> = {
+  'brain': 'মস্তিষ্ক',
+  'skull': 'মাথার খুলি',
+  'eye': 'চোখ',
+  'ear': 'কান',
+  'nose': 'নাক ও সাইনাস',
+  'mouth': 'মুখ ও ঠোঁট',
+  'teeth': 'দাঁত',
+  'tongue': 'জিহ্বা',
+  'neck': 'ঘাড়',
+  'thyroid': 'থাইরয়েড গ্রন্থি',
+  'larynx': 'স্বরযন্ত্র ও শ্বাসনালী',
+  'lungs': 'ফুসফুস',
+  'heart': 'হৃদপিণ্ড',
+  'ribs': 'পাঁজরের হাড়',
+  'diaphragm': 'ডায়াফ্রাম',
+  'liver': 'যকৃত',
+  'gallbladder': 'পিত্তথলি',
+  'stomach': 'পাকস্থলী',
+  'spleen': 'প্লীহা',
+  'pancreas': 'অগ্ন্যাশয়',
+  'kidneys': 'কিডনি',
+  'small-intestine': 'ক্ষুদ্রান্ত্র',
+  'large-intestine': 'বৃহদন্ত্র',
+  'bladder': 'মূত্রথলি',
+  'rectum-anus': 'মলনালী ও মলদ্বার',
+  'skin': 'ত্বক',
+  'hair-scalp': 'চুল ও মাথার ত্বক',
+  'shoulder': 'কাঁধ',
+  'upper-arm': 'বাহু',
+  'elbow': 'কনুই',
+  'forearm': 'কনুই থেকে কবজি',
+  'wrist': 'কবজি',
+  'hand': 'হাত',
+  'fingers': 'আঙুল ও নখ',
+  'spine': 'মেরুদণ্ড',
+  'spinal-cord': 'সুষুম্না কাণ্ড ও স্নায়ু',
+  'pelvis-hip': 'পেলভিস ও নিতম্বের হাড়',
+  'buttocks': 'নিতম্বের পেশি',
+  'thigh': 'উরু',
+  'knee': 'হাঁটু',
+  'lower-leg': 'পায়ের নিচের অংশ',
+  'ankle': 'গোড়ালি',
+  'foot': 'পায়ের পাতা',
+  'toes': 'পায়ের আঙুল',
+  'blood-vessels': 'রক্তনালী ও রক্ত',
+  'lymph-immune': 'লসিকা ও রোগপ্রতিরোধ ব্যবস্থা',
+  'bones': 'কঙ্কাল',
+  'muscles': 'পেশি ব্যবস্থা',
+  'breasts': 'স্তন',
+  'penis': 'পুরুষাঙ্গ',
+  'scrotum-testes': 'অণ্ডথলি ও অণ্ডকোষ',
+  'prostate': 'প্রোস্টেট গ্রন্থি',
+  'vas-seminal': 'শুক্রনালী ও সেমিনাল ভেসিকল',
+  'vulva': 'যোনিদ্বার (ভালভা)',
+  'clitoris': 'ভগাঙ্কুর',
+  'vagina': 'যোনি',
+  'cervix': 'জরায়ুমুখ',
+  'uterus': 'জরায়ু',
+  'ovaries-tubes': 'ডিম্বাশয় ও ফ্যালোপিয়ান নালী',
+  'hormones': 'হরমোন',
+  'pituitary': 'পিটুইটারি গ্রন্থি',
+  'adrenals': 'অ্যাড্রিনাল গ্রন্থি',
+  'testosterone': 'টেস্টোস্টেরন',
+  'estrogen-progesterone': 'ইস্ট্রোজেন ও প্রোজেস্টেরন',
+  'cranial-nerves': 'ক্রেনিয়াল স্নায়ু',
+  'peripheral-nerves': 'প্রান্তীয় স্নায়ু',
+  'autonomic': 'স্বয়ংক্রিয় স্নায়ুতন্ত্র',
+  'touch-receptors': 'স্পর্শ ও ব্যথার গ্রাহক',
+  'puberty': 'বয়ঃসন্ধি',
+  'sexual-response': 'যৌন প্রতিক্রিয়ার ধাপ',
+  'intercourse': 'মিলন',
+  'erection-ejaculation': 'উত্থান ও বীর্যপাত',
+  'arousal-orgasm-female': 'নারীর উত্তেজনা ও চরম আনন্দ',
+  'menstrual-cycle': 'মাসিক চক্র',
+  'fertilization-pregnancy': 'নিষেক, গর্ভধারণ ও প্রসব',
+  'contraception-sti': 'জন্মনিয়ন্ত্রণ ও যৌনরোগ প্রতিরোধ',
+};
+
 const PARTS: Part[] = [
   // ---- Head, brain and senses ----
   P('brain', 'Brain', 'Encephalon', 'Nervous', 'both', 'both', 'O', 200, 52,
@@ -755,7 +834,7 @@ function BodyFigure({ tone = SKIN_TONES[0], sex, side, layer, uid, viewBox = '0 
         const active = part.id === selectedId;
         return (
           <g key={part.id} className="anatomy-hotspot" onClick={() => onPick?.(part)}>
-            <title>{part.name}</title>
+            <title>{BN_NAMES[part.id] ?? part.name}</title>
             <circle cx={part.x} cy={part.y} r="17" fill="transparent" />
             {active && <circle cx={part.x} cy={part.y} r="15" className="anatomy-pulse" />}
             <circle cx={part.x} cy={part.y} r={active ? 7 : 5} className={active ? 'anatomy-dot active' : 'anatomy-dot'} />
@@ -937,7 +1016,7 @@ export default function AnatomyExplorer() {
                             const active = !quiz && part.id === selected.id;
                             return (
                               <g key={part.id} className="anatomy-hotspot" onClick={() => pickOnFigure(part)}>
-                                <title>{part.name}</title>
+                                <title>{BN_NAMES[part.id] ?? part.name}</title>
                                 <circle cx={part.x} cy={part.y} r="17" fill="transparent" />
                                 {active && <circle cx={part.x} cy={part.y} r="15" className="anatomy-pulse" />}
                                 <circle cx={part.x} cy={part.y} r={active ? 7 : 5} className={active ? 'anatomy-dot active' : 'anatomy-dot'} />
@@ -961,7 +1040,7 @@ export default function AnatomyExplorer() {
           <div className="anatomy-detail-head">
             <div>
               <span className="anatomy-system">{selected.system} system</span>
-              <h3>{selected.name}</h3>
+              <h3>{BN_NAMES[selected.id] ?? selected.name} <span className="anatomy-en-name">{selected.name}</span></h3>
               <p className="anatomy-latin">{selected.latin}</p>
             </div>
             <div className="anatomy-zoom">
@@ -998,7 +1077,7 @@ export default function AnatomyExplorer() {
             <div className="anatomy-chips">
               {listParts.filter((p) => p.system === system).map((part) => (
                 <button key={part.id} className={part.id === selected.id ? 'active' : ''} onClick={() => pickFromList(part)}>
-                  {part.name}
+                  {BN_NAMES[part.id] ?? part.name}
                 </button>
               ))}
             </div>
