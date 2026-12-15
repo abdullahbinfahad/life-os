@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import './SexEducation.css';
 
 /**
- * Sex education for adults: what happens during vaginal intercourse,
+ * Intimacy and personal health for adults: what happens during vaginal intercourse,
  * step by step, with an animated scientific cross-section diagram.
  */
 
@@ -128,7 +128,7 @@ export default function SexEducation() {
     <div className="sexed">
       <div className="anatomy-intro">
         <div>
-          <h2>Sex Education</h2>
+          <h2>Intimacy and Personal Health</h2>
           <p>For adults. What actually happens when two people have vaginal intercourse, what goes where, how to do it safely, and what happens inside the body. Scientific diagrams only.</p>
         </div>
       </div>
