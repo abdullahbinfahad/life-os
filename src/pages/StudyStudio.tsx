@@ -29,6 +29,7 @@ import './StudyStudio.css';
 import './StudyStudio.redesign.css';
 import StudyDashboard from '../components/study/StudyDashboard';
 import AnatomyExplorer from '../components/study/AnatomyExplorer';
+import KnowledgeHub from '../components/study/KnowledgeHub';
 
 const sections = [
   ['overview', 'Overview'],
@@ -37,6 +38,7 @@ const sections = [
   ['notebooks', 'Notebooks'],
   ['practice', 'Practice'],
   ['anatomy', 'Anatomy'],
+  ['knowledge', 'Knowledge'],
   ['revision', 'Revision'],
   ['analytics', 'Analytics'],
   ['settings', 'Settings'],
@@ -48,6 +50,7 @@ const sectionDescriptions: Record<string, string> = {
   notebooks: 'Think on paper',
   practice: 'Practice retrieval',
   anatomy: 'The complete human body, structure by structure.',
+  knowledge: '10 subjects, 2,000+ questions with answers.',
   revision: 'Review what’s ready',
   analytics: 'Recorded totals',
   settings: 'Set a kind, workable rhythm.',
@@ -160,6 +163,7 @@ export default function StudyStudio() {
           {current === 'notebooks' && <Notebooks study={study} update={setStudy} />}
           {current === 'practice' && <Practice study={study} update={setStudy} />}
           {current === 'anatomy' && <AnatomyExplorer />}
+          {current === 'knowledge' && <KnowledgeHub />}
           {current === 'revision' && <Revision study={study} update={setStudy} />}
           {current === 'analytics' && <Analytics study={study} />}
           {current === 'settings' && (
