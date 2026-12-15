@@ -507,7 +507,14 @@ const LAYERS: { id: Layer; label: string; code: string; hint: string }[] = [
   { id: 'xray', label: 'X-ray', code: 'X', hint: 'Skeleton, 206 bones' },
 ];
 
+const SKIN_TONES = [
+  { name: 'Light', light: '#f6d7b8', mid: '#eec39e', dark: '#d99e73', deep: '#b97a4e' },
+  { name: 'Medium', light: '#eec39e', mid: '#dda273', dark: '#c07f52', deep: '#96603a' },
+  { name: 'Tan', light: '#dda273', mid: '#c07f52', dark: '#9c6238', deep: '#774826' },
+  { name: 'Deep', light: '#b97a4e', mid: '#96603a', dark: '#774826', deep: '#57331a' },
+];
 interface FigureProps {
+  tone?: typeof SKIN_TONES[number];
   sex: Sex;
   side: Side;
   layer: Layer;
@@ -518,7 +525,7 @@ interface FigureProps {
   onPick?: (part: Part) => void;
 }
 
-function BodyFigure({ sex, side, layer, uid, viewBox = '0 0 400 800', hotspots = [], selectedId, onPick }: FigureProps) {
+function BodyFigure({ tone = SKIN_TONES[0], sex, side, layer, uid, viewBox = '0 0 400 800', hotspots = [], selectedId, onPick }: FigureProps) {
   const female = sex === 'female';
   const xray = layer === 'xray';
   const skin = xray ? '#101827' : layer === 'muscles' ? `url(#muscle-${uid})` : layer === 'organs' ? 'rgba(232,184,150,0.34)' : `url(#skin-${uid})`;
@@ -539,7 +546,7 @@ function BodyFigure({ sex, side, layer, uid, viewBox = '0 0 400 800', hotspots =
     <svg className="anatomy-svg" viewBox={viewBox} role="img" aria-label={`${sex} human body, ${side} view, ${layer} layer`}>
       <defs>
         <linearGradient id={`skin-${uid}`} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#c98a5f" /><stop offset="0.28" stopColor="#e5b088" /><stop offset="0.5" stopColor="#f2c9a4" /><stop offset="0.72" stopColor="#e5b088" /><stop offset="1" stopColor="#c98a5f" />
+          <stop offset="0" stopColor={tone.dark} /><stop offset="0.28" stopColor={tone.mid} /><stop offset="0.5" stopColor={tone.light} /><stop offset="0.72" stopColor={tone.mid} /><stop offset="1" stopColor={tone.dark} />
         </linearGradient>
         <linearGradient id={`muscle-${uid}`} x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#7e272e" /><stop offset="0.5" stopColor="#b83a42" /><stop offset="1" stopColor="#7e272e" />
@@ -548,7 +555,7 @@ function BodyFigure({ sex, side, layer, uid, viewBox = '0 0 400 800', hotspots =
           <stop offset="0" stopColor="#f2a49b" /><stop offset="1" stopColor="#c75b63" />
         </radialGradient>
         <radialGradient id={`breast-${uid}`} cx="0.5" cy="0.38" r="0.75">
-          <stop offset="0" stopColor="#f6d2ae" /><stop offset="0.75" stopColor="#eab48c" /><stop offset="1" stopColor="#d69a6e" />
+          <stop offset="0" stopColor={tone.light} /><stop offset="0.75" stopColor={tone.mid} /><stop offset="1" stopColor={tone.dark} />
         </radialGradient>
         <filter id={`soft-${uid}`} x="-40%" y="-40%" width="180%" height="180%">
           <feGaussianBlur stdDeviation="5" />
@@ -613,6 +620,15 @@ function BodyFigure({ sex, side, layer, uid, viewBox = '0 0 400 800', hotspots =
               <path d="M168,356 C180,392 190,416 196,436 M232,356 C220,392 210,416 204,436" stroke="rgba(120,72,40,0.25)" strokeWidth="3.5" fill="none" />
             </g>
           )}
+          <g stroke="rgba(120,72,40,0.30)" strokeWidth="2.4" fill="none" strokeLinecap="round">
+            <path d="M200,158 C182,150 164,150 150,160 M200,158 C218,150 236,150 250,160" />
+            <path d="M200,168 L200,196" strokeWidth="2" />
+            <path d="M156,262 C168,274 184,280 198,280 M244,262 C232,274 216,280 202,280" strokeWidth="2" />
+            <path d="M152,398 C164,390 180,388 192,394 M248,398 C236,390 220,388 208,394" />
+            <path d="M172,470 C168,520 168,556 172,586 M228,470 C232,520 232,556 228,586" strokeWidth="2" />
+            <path d="M162,626 C166,660 166,694 164,722 M238,626 C234,660 234,694 236,722" strokeWidth="2" />
+            <path d="M186,128 C190,140 196,146 200,148 C204,146 210,140 214,128" strokeWidth="2" />
+          </g>
           <ellipse cx="200" cy="350" rx="3.6" ry="5.5" fill="rgba(120,72,40,0.55)" />
           {female ? (
             <g>
@@ -761,10 +777,14 @@ export default function AnatomyExplorer() {
   const [mode, setMode] = useState<'2d' | '3d'>('3d');
   const [angle, setAngle] = useState(24);
   const [spinning, setSpinning] = useState(false);
+  const [toneIndex, setToneIndex] = useState(0);
   const dragRef = useRef<{ startX: number; startAngle: number } | null>(null);
+  // Owner-supplied anatomy plate images live in public/anatomy/ and replace
+  // the drawn figure when present; the diagram is the fallback.
+  const [photoState, setPhotoState] = useState<Record<string, 'loaded' | 'missing'>>({});
   useEffect(() => {
     if (!spinning || mode !== '3d') return;
-    const timer = window.setInterval(() => setAngle((a) => (a + 2) % 360), 40);
+    const timer = window.setInterval(() => setAngle((a) => (a + 0.9) % 360), 16);
     return () => window.clearInterval(timer);
   }, [spinning, mode]);
   const normalized = ((angle % 360) + 360) % 360;
@@ -860,6 +880,13 @@ export default function AnatomyExplorer() {
             <button key={l.id} className={layer === l.id ? 'active' : ''} onClick={() => { setLayer(l.id); setQuiz(null); }} title={l.hint}>{l.label}</button>
           ))}
         </div>
+        <div className="anatomy-seg anatomy-tones" role="group" aria-label="Skin tone">
+          {SKIN_TONES.map((tone, i) => (
+            <button key={tone.name} className={toneIndex === i ? 'active' : ''} onClick={() => setToneIndex(i)} title={`${tone.name} skin tone`} aria-label={`${tone.name} skin tone`}>
+              <span className="anatomy-tone-dot" style={{ background: tone.mid }} />
+            </button>
+          ))}
+        </div>
         <button className="anatomy-quiz-btn" onClick={() => (quiz ? setQuiz(null) : startQuiz())}>
           {quiz ? 'Stop quiz' : 'Test yourself'}
         </button>
@@ -884,7 +911,43 @@ export default function AnatomyExplorer() {
           >
             <div className="anatomy-turntable" style={{ transform: `scaleX(${scaleX})` }}>
               <div className="anatomy-breathe">
-                <BodyFigure sex={sex} side={displaySide} layer={layer} uid="main" hotspots={figureParts} selectedId={quiz ? undefined : selected.id} onPick={pickOnFigure} />
+                {(() => {
+                  const photoKey = layer === 'surface' ? `${sex}-${displaySide}` : `${sex}-${displaySide}-${layer}`;
+                  const photoSrc = `${import.meta.env.BASE_URL}anatomy/${photoKey}.jpg`;
+                  if (photoState[photoKey] === 'missing') {
+                    return <BodyFigure tone={SKIN_TONES[toneIndex]} sex={sex} side={displaySide} layer={layer} uid="main" hotspots={figureParts} selectedId={quiz ? undefined : selected.id} onPick={pickOnFigure} />;
+                  }
+                  return (
+                    <div className="anatomy-photo-wrap">
+                      <img
+                        className="anatomy-photo"
+                        src={photoSrc}
+                        alt={`${sex} human body, ${displaySide} view, ${layer}`}
+                        style={{ opacity: photoState[photoKey] === 'loaded' ? 1 : 0 }}
+                        onLoad={() => setPhotoState((s) => ({ ...s, [photoKey]: 'loaded' }))}
+                        onError={() => setPhotoState((s) => ({ ...s, [photoKey]: 'missing' }))}
+                      />
+                      {photoState[photoKey] !== 'loaded' && (
+                        <BodyFigure tone={SKIN_TONES[toneIndex]} sex={sex} side={displaySide} layer={layer} uid="main" hotspots={figureParts} selectedId={quiz ? undefined : selected.id} onPick={pickOnFigure} />
+                      )}
+                      {photoState[photoKey] === 'loaded' && (
+                        <svg className="anatomy-photo-overlay" viewBox="0 0 400 800" aria-hidden="true">
+                          {figureParts.map((part) => {
+                            const active = !quiz && part.id === selected.id;
+                            return (
+                              <g key={part.id} className="anatomy-hotspot" onClick={() => pickOnFigure(part)}>
+                                <title>{part.name}</title>
+                                <circle cx={part.x} cy={part.y} r="17" fill="transparent" />
+                                {active && <circle cx={part.x} cy={part.y} r="15" className="anatomy-pulse" />}
+                                <circle cx={part.x} cy={part.y} r={active ? 7 : 5} className={active ? 'anatomy-dot active' : 'anatomy-dot'} />
+                              </g>
+                            );
+                          })}
+                        </svg>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
               {shade > 0.02 && <div className="anatomy-shade" style={{ opacity: shade }} />}
             </div>
@@ -901,7 +964,7 @@ export default function AnatomyExplorer() {
               <p className="anatomy-latin">{selected.latin}</p>
             </div>
             <div className="anatomy-zoom">
-              <BodyFigure sex={sex} side={selected.side === 'both' ? side : selected.side} layer={zoomLayer} uid="zoom"
+              <BodyFigure tone={SKIN_TONES[toneIndex]} sex={sex} side={selected.side === 'both' ? side : selected.side} layer={zoomLayer} uid="zoom"
                 viewBox={`${zoomX} ${zoomY} 150 150`} hotspots={[selected]} selectedId={selected.id} />
             </div>
           </div>

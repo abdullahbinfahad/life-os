@@ -162,3 +162,12 @@
   .anatomy-index { padding: 1rem; }
   .anatomy-index-head input { flex-basis: 100%; max-width: 100%; }
 }
+
+/* Owner-supplied anatomy plate images */
+.anatomy-photo-wrap { position: relative; width: min(100%, 36vh); aspect-ratio: 1 / 2; margin: 0 auto; }
+.anatomy-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 1rem; transition: opacity .3s ease; }
+.anatomy-photo-overlay { position: absolute; inset: 0; width: 100%; height: 100%; }
+@media (max-width: 860px) { .anatomy-photo-wrap { width: min(100%, 28vh); } }
+.anatomy-tone-dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.65); vertical-align: middle; }
+.anatomy-tones button { padding: .45rem .55rem; }
+.anatomy-stage .anatomy-svg, .anatomy-photo { transition: opacity .25s ease; }
