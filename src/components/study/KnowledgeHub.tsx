@@ -1,0 +1,224 @@
+import { useMemo, useState } from 'react';
+import './KnowledgeHub.css';
+import { QUESTIONS as generalKnowledge } from '../../data/knowledge/general-knowledge';
+import { QUESTIONS as science } from '../../data/knowledge/science';
+import { QUESTIONS as history } from '../../data/knowledge/history';
+import { QUESTIONS as geography } from '../../data/knowledge/geography';
+import { QUESTIONS as mathematics } from '../../data/knowledge/mathematics';
+import { QUESTIONS as english } from '../../data/knowledge/english';
+import { QUESTIONS as computerScience } from '../../data/knowledge/computer-science';
+import { QUESTIONS as biology } from '../../data/knowledge/biology';
+import { QUESTIONS as physics } from '../../data/knowledge/physics';
+import { QUESTIONS as chemistry } from '../../data/knowledge/chemistry';
+
+interface Subject {
+  id: string;
+  name: string;
+  icon: string;
+  details: string;
+  topics: string[];
+  questions: Array<[string, string]>;
+}
+
+const SUBJECTS: Subject[] = [
+  {
+    id: 'general-knowledge', name: 'General Knowledge', icon: 'GK',
+    details: 'The facts every educated person is expected to know: world organisations, inventions, famous books and people, awards, sports and everyday science. Best used daily, 20 questions at a time, until recall is instant.',
+    topics: ['World organisations', 'Inventions', 'Books and authors', 'Awards', 'Sports', 'Famous people'],
+    questions: generalKnowledge,
+  },
+  {
+    id: 'science', name: 'Science', icon: 'Sc',
+    details: 'General science across physics, chemistry, biology, earth and space. The foundation under every engineering subject: units, energy, matter, life and the universe, explained through questions.',
+    topics: ['Energy and matter', 'Earth and space', 'Life science', 'Everyday science'],
+    questions: science,
+  },
+  {
+    id: 'history', name: 'History', icon: 'Hi',
+    details: 'World history with Bangladesh and China included: ancient civilisations, empires, wars, independence movements and the events that shaped the modern world. Dates matter here, learn them in chains, not alone.',
+    topics: ['Ancient world', 'Empires', 'World wars', 'Bangladesh', 'China', 'Modern era'],
+    questions: history,
+  },
+  {
+    id: 'geography', name: 'Geography', icon: 'Ge',
+    details: 'Capitals, rivers, mountains, oceans, deserts and countries. Geography is memory plus map sense: always picture where the place is while you answer.',
+    topics: ['Capitals', 'Rivers and mountains', 'Oceans', 'Countries', 'Physical geography'],
+    questions: geography,
+  },
+  {
+    id: 'mathematics', name: 'Mathematics', icon: 'Ma',
+    details: 'Concepts, formulas and worked problems from school level to early undergraduate: arithmetic, algebra, geometry, trigonometry, calculus and linear algebra basics. Solve before you reveal the answer.',
+    topics: ['Arithmetic', 'Algebra', 'Geometry', 'Trigonometry', 'Calculus', 'Linear algebra'],
+    questions: mathematics,
+  },
+  {
+    id: 'english', name: 'English', icon: 'En',
+    details: 'Grammar, vocabulary, synonyms and antonyms, idioms and sentence correction. The English that exams, interviews and professional writing actually test.',
+    topics: ['Grammar', 'Vocabulary', 'Synonyms and antonyms', 'Idioms', 'Sentence correction'],
+    questions: english,
+  },
+  {
+    id: 'computer-science', name: 'Computer Science', icon: 'CS',
+    details: 'Programming, data structures, operating systems, networks, databases and AI basics. Core concepts every software and automation engineer must be able to explain without notes.',
+    topics: ['Programming', 'Data structures', 'Operating systems', 'Networks', 'Databases', 'AI basics'],
+    questions: computerScience,
+  },
+  {
+    id: 'biology', name: 'Biology', icon: 'Bi',
+    details: 'Cells, genetics, the human body, plants, animals, ecology and evolution. Pairs naturally with the Anatomy section: structure there, living processes here.',
+    topics: ['Cells', 'Genetics', 'Human body', 'Plants and animals', 'Ecology', 'Evolution'],
+    questions: biology,
+  },
+  {
+    id: 'physics', name: 'Physics', icon: 'Ph',
+    details: 'Mechanics, electricity, optics, waves, thermodynamics and modern physics, with units, formulas and numeric problems. Direct support for Circuit Analysis, Analog Circuits and College Physics.',
+    topics: ['Mechanics', 'Electricity', 'Optics', 'Waves', 'Thermodynamics', 'Modern physics'],
+    questions: physics,
+  },
+  {
+    id: 'chemistry', name: 'Chemistry', icon: 'Ch',
+    details: 'Elements and the periodic table, bonding, acids and bases, reactions and organic basics. Learn element symbols and common compounds until they are automatic.',
+    topics: ['Periodic table', 'Bonding', 'Acids and bases', 'Reactions', 'Organic basics'],
+    questions: chemistry,
+  },
+];
+
+const PAGE = 20;
+
+export default function KnowledgeHub() {
+  const [subjectId, setSubjectId] = useState(SUBJECTS[0].id);
+  const [query, setQuery] = useState('');
+  const [shown, setShown] = useState(PAGE);
+  const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  const [showAll, setShowAll] = useState(false);
+  const [quizIndex, setQuizIndex] = useState<number | null>(null);
+  const [quizRevealed, setQuizRevealed] = useState(false);
+  const [quizScore, setQuizScore] = useState({ right: 0, total: 0 });
+
+  const subject = SUBJECTS.find((s) => s.id === subjectId) ?? SUBJECTS[0];
+  const totalQuestions = SUBJECTS.reduce((sum, s) => sum + s.questions.length, 0);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return subject.questions
+      .map((qa, i) => ({ qa, i }))
+      .filter(({ qa }) => !q || qa[0].toLowerCase().includes(q) || qa[1].toLowerCase().includes(q));
+  }, [subject, query]);
+
+  const pickSubject = (id: string) => {
+    setSubjectId(id);
+    setQuery('');
+    setShown(PAGE);
+    setRevealed(new Set());
+    setShowAll(false);
+    setQuizIndex(null);
+  };
+
+  const toggleReveal = (i: number) => {
+    setRevealed((prev) => {
+      const next = new Set(prev);
+      if (next.has(i)) next.delete(i); else next.add(i);
+      return next;
+    });
+  };
+
+  const nextQuiz = () => {
+    setQuizIndex(Math.floor(Math.random() * subject.questions.length));
+    setQuizRevealed(false);
+  };
+
+  const markQuiz = (right: boolean) => {
+    setQuizScore((s) => ({ right: s.right + (right ? 1 : 0), total: s.total + 1 }));
+    nextQuiz();
+  };
+
+  return (
+    <div className="knowledge">
+      <div className="anatomy-intro">
+        <div>
+          <h2>Knowledge</h2>
+          <p>10 subjects, {totalQuestions.toLocaleString()}+ questions with answers. Pick a subject, read the details, then test yourself before revealing each answer.</p>
+        </div>
+      </div>
+
+      <div className="knowledge-subjects" role="tablist" aria-label="Subjects">
+        {SUBJECTS.map((s) => (
+          <button key={s.id} role="tab" aria-selected={s.id === subjectId}
+            className={`knowledge-subject ${s.id === subjectId ? 'active' : ''}`}
+            onClick={() => pickSubject(s.id)}>
+            <span className="knowledge-icon">{s.icon}</span>
+            <span className="knowledge-subject-name">{s.name}</span>
+            <span className="knowledge-count">{s.questions.length} Q&amp;A</span>
+          </button>
+        ))}
+      </div>
+
+      <section className="knowledge-details">
+        <h3>{subject.name}</h3>
+        <p>{subject.details}</p>
+        <div className="knowledge-topics">
+          {subject.topics.map((t) => <span key={t}>{t}</span>)}
+        </div>
+      </section>
+
+      <section className="knowledge-quiz">
+        <div className="knowledge-quiz-head">
+          <h3>Random test</h3>
+          <span>{quizScore.total > 0 ? `Score ${quizScore.right}/${quizScore.total}` : 'No questions answered yet'}</span>
+        </div>
+        {quizIndex === null ? (
+          <button className="knowledge-btn" onClick={nextQuiz}>Start random test</button>
+        ) : (
+          <div>
+            <p className="knowledge-quiz-q">{subject.questions[quizIndex][0]}</p>
+            {quizRevealed ? (
+              <>
+                <p className="knowledge-answer">{subject.questions[quizIndex][1]}</p>
+                <div className="knowledge-controls">
+                  <button className="knowledge-btn" onClick={() => markQuiz(true)}>I knew it</button>
+                  <button className="knowledge-btn secondary" onClick={() => markQuiz(false)}>I did not know</button>
+                </div>
+              </>
+            ) : (
+              <button className="knowledge-btn" onClick={() => setQuizRevealed(true)}>Reveal answer</button>
+            )}
+          </div>
+        )}
+      </section>
+
+      <div className="knowledge-toolbar">
+        <input
+          type="search" value={query} placeholder={`Search ${subject.name} questions`}
+          onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
+          aria-label="Search questions"
+        />
+        <button className="knowledge-btn secondary" onClick={() => setShowAll((v) => !v)}>
+          {showAll ? 'Hide all answers' : 'Show all answers'}
+        </button>
+        <span className="knowledge-found">{filtered.length} questions</span>
+      </div>
+
+      <ol className="knowledge-list">
+        {filtered.slice(0, shown).map(({ qa, i }) => {
+          const open = showAll || revealed.has(i);
+          return (
+            <li key={i} className="knowledge-item">
+              <button className="knowledge-q" onClick={() => toggleReveal(i)} aria-expanded={open}>
+                <span className="knowledge-num">{i + 1}</span>
+                <span>{qa[0]}</span>
+                <span className="knowledge-toggle">{open ? 'Hide' : 'Answer'}</span>
+              </button>
+              {open && <p className="knowledge-answer">{qa[1]}</p>}
+            </li>
+          );
+        })}
+      </ol>
+
+      {shown < filtered.length && (
+        <button className="knowledge-btn" onClick={() => setShown((v) => v + PAGE)}>
+          Show more ({filtered.length - shown} remaining)
+        </button>
+      )}
+    </div>
+  );
+}
