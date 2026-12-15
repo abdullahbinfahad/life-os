@@ -31,3 +31,11 @@
   .sexed-stage { grid-template-columns: minmax(0, 1fr); }
   .sexed-panel, .sexed-card { padding: 1rem; }
 }
+.sexed-bn { margin-top: .7rem !important; padding: .7rem .9rem; border-radius: .8rem; font-size: 1.02rem;
+  background: color-mix(in srgb, var(--study-cyan, #7c83ff) 10%, transparent); }
+.sexed-panel h3 { font-size: 1.25rem; }
+.sexed-panel p { font-size: 1.02rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .sexed-arrow-anim { animation: sexed-arrow-move 1.7s ease-in-out infinite; }
+  @keyframes sexed-arrow-move { 0%,100% { transform: translate(0,0); opacity:.65; } 50% { transform: translate(-14px,9px); opacity:1; } }
+}
