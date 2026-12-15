@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './AnatomyExplorer.css';
+import SexEducation from './SexEducation';
 
 /**
  * Human Anatomy explorer for Study Studio.
@@ -1010,6 +1011,8 @@ export default function AnatomyExplorer() {
         Educational anatomy only, drawn as scientific diagrams. Real bodies vary in size, shape and proportions, and that variation is normal.
         This section does not diagnose or treat anything; for symptoms, see a clinician.
       </p>
+
+      <SexEducation />
     </div>
   );
 }
