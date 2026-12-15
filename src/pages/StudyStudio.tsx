@@ -50,7 +50,7 @@ const sectionDescriptions: Record<string, string> = {
   notebooks: 'Think on paper',
   practice: 'Practice retrieval',
   anatomy: 'The complete human body, structure by structure.',
-  knowledge: '10 subjects, 2,000+ questions with answers.',
+  knowledge: 'Pick a subject, guess, reveal, enjoy.',
   revision: 'Review what’s ready',
   analytics: 'Recorded totals',
   settings: 'Set a kind, workable rhythm.',
