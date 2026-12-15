@@ -69,3 +69,22 @@
   .knowledge-details, .knowledge-quiz { padding: 1rem; }
   .knowledge-answer { padding-left: 1rem; }
 }
+/* Mobile web ratio: full-width, no overflow, thumb-friendly */
+@media (max-width: 640px) {
+  .knowledge { gap: .8rem; }
+  .knowledge-subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .knowledge-subject { padding: .75rem .8rem; border-radius: 1rem; }
+  .knowledge-icon { width: 34px; height: 34px; border-radius: 10px; }
+  .knowledge-subject-name { font-size: .95rem; line-height: 1.25; }
+  .knowledge-toolbar { flex-direction: column; align-items: stretch; }
+  .knowledge-toolbar input, .knowledge-toolbar .knowledge-btn { width: 100%; }
+  .knowledge-found { text-align: center; }
+  .knowledge-q { padding: .8rem .85rem; gap: .55rem; font-size: .98rem; }
+  .knowledge-answer { padding: 0 .85rem .9rem; }
+  .knowledge-btn { min-height: 44px; }
+  .knowledge-controls .knowledge-btn { flex: 1 1 140px; }
+}
+@media (max-width: 380px) {
+  .knowledge-subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .knowledge-subject-name { font-size: .9rem; }
+}

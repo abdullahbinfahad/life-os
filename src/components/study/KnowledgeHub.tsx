@@ -86,7 +86,8 @@ const SUBJECTS: Subject[] = [
 const PAGE = 20;
 
 export default function KnowledgeHub() {
-  const [subjectId, setSubjectId] = useState(SUBJECTS[0].id);
+  const [subjectId, setSubjectId] = useState(() => SUBJECTS[Math.floor(Math.random() * SUBJECTS.length)].id);
+  const [shuffleSeed, setShuffleSeed] = useState(() => Math.random());
   const [query, setQuery] = useState('');
   const [shown, setShown] = useState(PAGE);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
@@ -100,10 +101,16 @@ export default function KnowledgeHub() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return subject.questions
-      .map((qa, i) => ({ qa, i }))
-      .filter(({ qa }) => !q || qa[0].toLowerCase().includes(q) || qa[1].toLowerCase().includes(q));
-  }, [subject, query]);
+    const order = subject.questions.map((qa, i) => ({ qa, i }));
+    // Random first page every visit: shuffle question order on mount and on demand.
+    let seed = shuffleSeed;
+    for (let k = order.length - 1; k > 0; k--) {
+      seed = (seed * 9301 + 49297) % 233280;
+      const j = Math.floor((seed / 233280) * (k + 1));
+      [order[k], order[j]] = [order[j], order[k]];
+    }
+    return order.filter(({ qa }) => !q || qa[0].toLowerCase().includes(q) || qa[1].toLowerCase().includes(q));
+  }, [subject, query, shuffleSeed]);
 
   const pickSubject = (id: string) => {
     setSubjectId(id);
@@ -137,7 +144,7 @@ export default function KnowledgeHub() {
       <div className="anatomy-intro">
         <div>
           <h2>Knowledge</h2>
-          <p>10 subjects, {totalQuestions.toLocaleString()}+ questions with answers. Pick a subject, read the details, then test yourself before revealing each answer.</p>
+          <p>10 subjects, {totalQuestions.toLocaleString()}+ questions with answers. A random subject and shuffled questions greet you every visit. Test yourself before revealing each answer.</p>
         </div>
       </div>
 
@@ -192,6 +199,9 @@ export default function KnowledgeHub() {
           onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
           aria-label="Search questions"
         />
+        <button className="knowledge-btn secondary" onClick={() => { setShuffleSeed(Math.random()); setShown(PAGE); setRevealed(new Set()); }}>
+          Shuffle questions
+        </button>
         <button className="knowledge-btn secondary" onClick={() => setShowAll((v) => !v)}>
           {showAll ? 'Hide all answers' : 'Show all answers'}
         </button>
