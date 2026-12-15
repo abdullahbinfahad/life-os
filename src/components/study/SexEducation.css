@@ -50,3 +50,16 @@
 .sexed-num { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 50%; display: inline-flex;
   align-items: center; justify-content: center; font-weight: 700; font-size: .85rem;
   background: color-mix(in srgb, var(--study-cyan, #7c83ff) 16%, transparent); color: var(--study-cyan, #635bff); }
+.sexed-animated-note { margin: .6rem 0 0; opacity: .7; font-size: .92rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .ap-thrust { animation: ap-thrust 1.55s ease-in-out infinite; }
+  @keyframes ap-thrust { 0%,100% { transform: translate(0,0); } 50% { transform: translate(-19px,-14px); } }
+  .ap-uterus-lift { animation: ap-lift 3.2s ease-in-out infinite; }
+  @keyframes ap-lift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+  .ap-drop { animation: ap-drop 1.8s ease-in infinite; }
+  .ap-drop-2 { animation-delay: .5s; } .ap-drop-3 { animation-delay: 1s; }
+  @keyframes ap-drop { 0% { transform: translateY(0); opacity: .95; } 100% { transform: translateY(16px); opacity: 0; } }
+  .ap-ring { animation: ap-ring 1.25s ease-out infinite; transform-origin: center; transform-box: fill-box; }
+  .ap-ring-2 { animation-delay: .6s; }
+  @keyframes ap-ring { 0% { transform: scale(.55); opacity: .95; } 100% { transform: scale(1.7); opacity: 0; } }
+}

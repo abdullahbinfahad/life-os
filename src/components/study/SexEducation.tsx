@@ -65,6 +65,149 @@ const LEGEND: Array<[number, string]> = [
   [19, 'Glans of penis'],
 ];
 
+function AnimatedProcess({ step, playing }: { step: number; playing: boolean }) {
+  const aroused = step >= 1 && step <= 6;
+  const penetrating = step >= 3 && step <= 6;
+  const thrusting = (step === 4 || step === 5) && playing;
+  const orgasm = step === 5;
+  const ejaculating = step === 6;
+  return (
+    <svg className={`sexed-svg ${playing ? 'is-playing' : ''}`} viewBox="0 0 640 470" role="img"
+      aria-label="Animated realistic cross-section of the full process, side view">
+      <defs>
+        <linearGradient id="ap-skin" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#f6d3ae" /><stop offset="0.55" stopColor="#e8b48c" /><stop offset="1" stopColor="#cf9268" />
+        </linearGradient>
+        <linearGradient id="ap-skin-m" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#eec39e" /><stop offset="0.55" stopColor="#dda273" /><stop offset="1" stopColor="#bd7f52" />
+        </linearGradient>
+        <radialGradient id="ap-uterus" cx="0.38" cy="0.3" r="0.95">
+          <stop offset="0" stopColor="#eda0ae" /><stop offset="0.6" stopColor="#cd6a7e" /><stop offset="1" stopColor="#9c4256" />
+        </radialGradient>
+        <radialGradient id="ap-bladder" cx="0.4" cy="0.35" r="0.9">
+          <stop offset="0" stopColor="#f2dd9a" /><stop offset="1" stopColor="#d3ac4e" />
+        </radialGradient>
+        <linearGradient id="ap-vagina" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#e79aab" /><stop offset="1" stopColor="#b95f74" />
+        </linearGradient>
+        <linearGradient id="ap-muscle" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#c96a5e" /><stop offset="1" stopColor="#9c453c" />
+        </linearGradient>
+        <filter id="ap-soft" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="3" />
+        </filter>
+      </defs>
+      <rect width="640" height="470" rx="18" fill="#10182b" />
+      <ellipse cx="330" cy="448" rx="270" ry="16" fill="#000" opacity="0.35" filter="url(#ap-soft)" />
+      <text x="28" y="40" fontSize="15" fill="#aebadb">Side cross-section · front of body to the right</text>
+
+      {/* Female body: waist, belly, buttock, thigh */}
+      <path d="M232,58 C312,44 398,66 432,118 C458,158 450,214 464,268 C474,308 492,344 482,382 C476,410 448,428 420,424 L458,458 L292,458 C314,420 304,388 278,360 C232,312 192,296 174,240 C156,184 178,72 232,58 Z"
+        fill="url(#ap-skin)" stroke="rgba(120,72,40,.45)" strokeWidth="2" />
+      {/* fat and muscle layers under skin */}
+      <path d="M240,78 C306,66 378,84 408,128 C430,162 424,212 436,260" fill="none" stroke="#f2dd9a" strokeWidth="9" opacity="0.55" />
+      <path d="M252,96 C310,86 366,102 392,140 C410,170 406,214 416,256" fill="none" stroke="url(#ap-muscle)" strokeWidth="8" opacity="0.6" />
+      {/* sacrum and spine */}
+      <g fill="#e9edf5" stroke="rgba(90,100,130,.5)">
+        <ellipse cx="240" cy="122" rx="19" ry="13" transform="rotate(-24 238 120)" />
+        <ellipse cx="232" cy="152" rx="20" ry="14" transform="rotate(-18 228 156)" />
+        <path d="M214,182 C246,196 262,228 258,264 C254,296 232,318 206,322 C222,292 226,252 214,182 Z" />
+      </g>
+      {/* rectum */}
+      <path d="M258,196 C244,258 260,328 314,390" stroke="#a85a4c" strokeWidth="21" fill="none" strokeLinecap="round" />
+      <path d="M258,196 C244,258 260,328 314,390" stroke="#c47a68" strokeWidth="9" fill="none" strokeLinecap="round" opacity="0.8" />
+      {/* bladder */}
+      <ellipse cx="408" cy="244" rx="35" ry="28" fill="url(#ap-bladder)" stroke="rgba(90,30,40,.4)" />
+      <path d="M424,268 C438,292 450,312 462,328" stroke="#d3ac4e" strokeWidth="7" fill="none" strokeLinecap="round" />
+      {/* uterus, lifts slightly when aroused */}
+      <g className={aroused ? 'ap-uterus-lift' : ''}>
+        <path d="M296,126 C336,114 370,144 364,188 C359,228 336,256 310,250 C284,244 274,140 296,126 Z"
+          fill="url(#ap-uterus)" stroke="rgba(90,30,40,.45)" strokeWidth="1.6" />
+        <path d="M310,156 C328,147 348,161 347,185 C346,207 330,222 315,215 C301,207 299,167 310,156 Z" fill="#f0bcc6" />
+        <ellipse cx="322" cy="254" rx="16" ry="12" fill="#a84a5e" stroke="rgba(90,30,40,.45)" />
+        <path d="M358,148 C392,130 422,140 432,164" stroke="#cd6a7e" strokeWidth="9" fill="none" strokeLinecap="round" />
+        <ellipse cx="440" cy="174" rx="17" ry="13" fill="#efe0e8" stroke="rgba(90,30,40,.4)" />
+        <circle cx="436" cy="170" r="3.4" fill="#d9a7b8" /><circle cx="446" cy="178" r="2.8" fill="#d9a7b8" />
+      </g>
+      {/* blood vessels */}
+      {/* vagina canal with folded walls */}
+      <path d="M326,258 C364,296 406,326 448,350" stroke="#7e3f4e" strokeWidth="42" fill="none" strokeLinecap="round" />
+      <path d="M326,258 C364,296 406,326 448,350" stroke="url(#ap-vagina)" strokeWidth="30" fill="none" strokeLinecap="round" />
+      <path d="M340,272 C372,302 406,328 440,348" stroke="rgba(255,220,228,.75)" strokeWidth="3" fill="none" strokeDasharray="5 7" />
+      {/* pubic bone, labia, clitoris */}
+      <ellipse cx="442" cy="300" rx="11" ry="17" fill="#e9edf5" transform="rotate(22 442 300)" />
+      <path d="M452,330 C470,340 476,358 468,374 C458,362 452,348 452,330 Z" fill="#d99e73" stroke="rgba(120,72,40,.4)" />
+      <circle cx="468" cy="336" r={aroused ? 11 : 7} fill="#b96a5e" className={aroused && playing ? 'sexed-glow' : ''} />
+      {/* lubrication */}
+      {step >= 2 && step <= 6 && (
+        <g fill="#cfe8ff" opacity="0.9">
+          <circle cx="438" cy="356" r="4" className="ap-drop" />
+          <circle cx="452" cy="366" r="3" className="ap-drop ap-drop-2" />
+          <circle cx="426" cy="346" r="2.6" className="ap-drop ap-drop-3" />
+        </g>
+      )}
+      {/* orgasm contraction rings */}
+      {orgasm && playing && (
+        <g fill="none" stroke="#f59e0b" strokeWidth="3">
+          <circle cx="392" cy="312" r="26" className="ap-ring" />
+          <circle cx="392" cy="312" r="26" className="ap-ring ap-ring-2" />
+        </g>
+      )}
+      {/* male: hip, thigh, penis, scrotum */}
+      
+      <g className={thrusting ? 'ap-thrust' : ''} opacity={step >= 1 ? 1 : 0.4}>
+        {penetrating ? (
+          <g>
+            <path d="M396,306 L592,448" stroke="url(#ap-skin-m)" strokeWidth="37" strokeLinecap="round" fill="none" />
+            <path d="M420,322 L574,436" stroke="rgba(140,80,50,.45)" strokeWidth="3" fill="none" />
+            <path d="M452,318 C478,344 506,372 534,398" stroke="rgba(120,90,160,.5)" strokeWidth="2.4" fill="none" />
+            <ellipse cx="392" cy="303" rx="21" ry="15" fill="#c98a72" transform="rotate(36 392 303)" />
+            <ellipse cx="386" cy="298" rx="9" ry="6" fill="#dda28a" transform="rotate(36 386 298)" />
+          </g>
+        ) : (
+          <g>
+            <path d="M516,412 L612,394" stroke="url(#ap-skin-m)" strokeWidth="33" strokeLinecap="round" fill="none" />
+            <ellipse cx="512" cy="413" rx="19" ry="14" fill="#c98a72" transform="rotate(-10 512 413)" />
+          </g>
+        )}
+        <ellipse cx="584" cy="452" rx="21" ry="15" fill="#cf9470" />
+        <ellipse cx="614" cy="438" rx="18" ry="13" fill="#cf9470" />
+        <path d="M572,446 C582,440 594,442 602,450" stroke="rgba(120,72,40,.4)" strokeWidth="2" fill="none" />
+      </g>
+      {/* sperm journey */}
+      {ejaculating && (
+        <g fill="#ffffff">
+          {[0, 0.45, 0.9, 1.35, 1.8, 2.25].map((delay) => (
+            <g key={delay}>
+              <circle r="4.6">
+                <animateMotion dur="3.6s" begin={`${delay}s`} repeatCount="indefinite"
+                  path="M402,308 C374,284 346,268 324,256 C316,232 318,204 334,184 C362,158 404,154 436,172" />
+              </circle>
+            </g>
+          ))}
+        </g>
+      )}
+      {/* labels */}
+      <g fontSize="16" fontWeight="600" fill="#eef3ff" fontFamily="inherit">
+        <text x="24" y="92">Uterus</text><path d="M88,88 L282,146" stroke="#7c83ff" strokeWidth="1.5" />
+        <text x="24" y="140">Rectum</text><path d="M96,136 L244,238" stroke="#7c83ff" strokeWidth="1.5" />
+        <text x="24" y="302">Cervix</text><path d="M88,298 L306,260" stroke="#7c83ff" strokeWidth="1.5" />
+        <text x="470" y="96">Ovary and tube</text><path d="M520,104 L452,164" stroke="#7c83ff" strokeWidth="1.5" />
+        <text x="500" y="222">Bladder</text><path d="M498,228 L444,240" stroke="#7c83ff" strokeWidth="1.5" />
+        <text x="508" y="286">Vagina</text><path d="M506,292 L440,328" stroke="#7c83ff" strokeWidth="1.5" />
+        <text x="508" y="330">Clitoris</text><path d="M506,326 L480,334" stroke="#7c83ff" strokeWidth="1.5" />
+        <text x="552" y="398">Penis</text>
+      </g>
+      {/* step banner */}
+      <rect x="24" y="416" width="330" height="38" rx="19" fill="rgba(20,28,48,.85)" stroke="#f59e0b" />
+      <text x="44" y="441" fontSize="17" fontWeight="700" fill="#fbbf24">
+        {['Step 1 · Consent', 'Step 2 · Arousal', 'Step 3 · Lubrication', 'Step 4 · Penetration',
+          'Step 5 · Movement', 'Step 6 · Orgasm', 'Step 7 · Ejaculation', 'Step 8 · Aftercare'][step]}
+      </text>
+    </svg>
+  );
+}
+
 export default function SexEducation() {
   const [step, setStep] = useState(3);
   const [playing, setPlaying] = useState(true);
@@ -84,17 +227,10 @@ export default function SexEducation() {
       </div>
 
       <div className="sexed-stage">
-        <figure className="sexed-plate">
-          <img
-            src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Human_sexual_intercourse_%28drawing%29.png/960px-Human_sexual_intercourse_%28drawing%29.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20211007124119"
-            alt="Medical cross-section drawing of intercourse with numbered parts"
-            loading="lazy"
-          />
-          <figcaption>
-            Cross-section during intercourse: uterus, vagina and clitoris, and penis, prostate and testicles in one plate. The numbers are explained in the list below.
-            <span className="sexed-en"> Drawing by Robert L. Dickinson, via Wikimedia Commons.</span>
-          </figcaption>
-        </figure>
+        <div className="sexed-animated">
+          <AnimatedProcess step={step} playing={playing} />
+          <p className="sexed-animated-note">Animated full process, synced with the steps. Published medical plates are below for reference.</p>
+        </div>
 
         <div className="sexed-panel" aria-live="polite">
           <h3>{STEPS[step].title}</h3>
@@ -112,6 +248,18 @@ export default function SexEducation() {
           </div>
         </div>
       </div>
+
+      <figure className="sexed-plate">
+        <img
+          src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Human_sexual_intercourse_%28drawing%29.png/960px-Human_sexual_intercourse_%28drawing%29.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20211007124119"
+          alt="Medical cross-section drawing of intercourse with numbered parts"
+          loading="lazy"
+        />
+        <figcaption>
+          Reference plate: cross-section during intercourse, numbered 1 to 19.
+          <span className="sexed-en"> Drawing by Robert L. Dickinson, via Wikimedia Commons.</span>
+        </figcaption>
+      </figure>
 
       <section className="sexed-card">
         <h3>What the numbers in the plate mean</h3>
