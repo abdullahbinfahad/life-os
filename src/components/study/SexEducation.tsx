@@ -2,83 +2,67 @@ import { useEffect, useState } from 'react';
 import './SexEducation.css';
 
 /**
- * ঘনিষ্ঠতা ও ব্যক্তিগত স্বাস্থ্য (Intimacy and Personal Health)
- * Bangla-first education for adults with published medical plates.
+ * Intimacy and Personal Health
+ * English education for adults with published medical plates.
  * Plates: Dickinson cross-section drawing and Gray's Anatomy plate 1139,
  * both via Wikimedia Commons (public domain / free licence, credited below).
  */
 
 const STEPS = [
   {
-    bnTitle: '১. সম্মতি ও কথা বলা',
-    enTitle: 'Consent and communication',
-    bn: 'দুজন প্রাপ্তবয়স্ক মানুষ স্পষ্টভাবে রাজি হলেই শুরু হবে। যেকোনো সময় যেকেউ থামতে বললে থামতে হবে। আগে থেকে ঠিক করুন: কনডম ব্যবহার হবে কি না, গর্ভধারণ এড়াতে হবে কি না, কার কী পছন্দ বা অপছন্দ। মদ বা চাপের কারণে সত্যিকারের সম্মতি না থাকলে এগোনো যাবে না।',
-    en: 'Both adults freely agree and can stop at any time. Decide contraception and boundaries first.',
+    title: '1. Consent and communication',
+    body: 'Both adults freely agree, and either can stop at any point. Decide first: condom or not, contraception, boundaries, likes and dislikes. If alcohol or pressure removes real choice, there is no consent and nothing should start.',
   },
   {
-    bnTitle: '২. উত্তেজনা',
-    enTitle: 'Arousal',
-    bn: 'চুমু, স্পর্শ আর আদরে শরীর উত্তেজিত হয়। যৌনাঙ্গে রক্তপ্রবাহ অনেক বেড়ে যায়। পুরুষাঙ্গ শক্ত ও খাড়া হয়। নারীর ভগাঙ্কুর (clitoris) ও যোনির মুখ ফুলে ওঠে। হৃদস্পন্দন ও শ্বাস দ্রুত হয়। এই ধাপে তাড়াহুড়া করলে পরের ধাপে ব্যথা হতে পারে।',
-    en: 'Blood flow to the genitals rises: erection in the man, swelling of clitoris and vulva in the woman.',
+    title: '2. Arousal',
+    body: 'Kissing, touching and stimulation raise blood flow to the genitals. The penis becomes erect. The clitoris and vulva swell. Heart rate and breathing rise. Rushing this stage is the main cause of pain later.',
   },
   {
-    bnTitle: '৩. পিচ্ছিল হওয়া',
-    enTitle: 'Lubrication',
-    bn: 'উত্তেজিত হলে যোনি নিজে থেকে পিচ্ছিল তরল তৈরি করে এবং ভেতরের অংশ প্রসারিত হয়, জরায়ু একটু উপরে উঠে যায়। এতে মিলন আরামদায়ক হয়। পিচ্ছিল কম হলে পানি-ভিত্তিক লুব্রিকেন্ট ব্যবহার করুন। কনডমের সঙ্গে তেল-ভিত্তিক লুব্রিকেন্ট ব্যবহার করা যাবে না, কনডম ফেটে যেতে পারে।',
-    en: 'The vagina lubricates and expands. Add water-based lubricant if needed; never oil with latex condoms.',
+    title: '3. Lubrication',
+    body: 'The vagina produces lubrication and its inner part expands; the uterus lifts slightly. This makes intercourse comfortable. If lubrication is not enough, add water-based lubricant. Never use oil-based lubricant with latex condoms, it can break them.',
   },
   {
-    bnTitle: '৪. প্রবেশ: কোনটা কোথায় যায়',
-    enTitle: 'Penetration: what goes where',
-    bn: 'শক্ত পুরুষাঙ্গ ধীরে ধীরে যোনির ভেতরে ঢোকে। যোনি স্থিতিস্থাপক, তাই এটি পুরুষাঙ্গের আকার অনুযায়ী প্রসারিত হয়। পুরুষাঙ্গ জরায়ুর ভেতরে যায় না, কারণ জরায়ুমুখ (cervix) সেই পথ বন্ধ রাখে। মূত্রনালী আলাদা ছিদ্র, সেখানে কিছু ঢোকানো হয় না। ব্যথা হলে থামুন, লুব্রিকেন্ট বাড়ান, কোণ বদলান, অথবা পুরোপুরি থামুন।',
-    en: 'The erect penis enters the vagina slowly. It never enters the uterus; the cervix blocks that opening. Pain means stop.',
+    title: '4. Penetration: what goes where',
+    body: 'The erect penis enters the vagina slowly, only as far as feels good. The vagina is elastic and stretches around it. The penis does not enter the uterus, because the cervix blocks that opening. The urethra is a separate opening and is never penetrated. Pain means stop, add lubricant, change angle, or stop completely.',
   },
   {
-    bnTitle: '৫. নড়াচড়া ও আনন্দ',
-    enTitle: 'Movement and stimulation',
-    bn: 'ছন্দময় নড়াচড়ায় ঘর্ষণ ও চাপ তৈরি হয়, এখান থেকে আনন্দ আসে। বেশিরভাগ নারীর চরম আনন্দের জন্য ভগাঙ্কুরে সরাসরি স্পর্শ দরকার, হাত, শরীরের সংস্পর্শ বা ভাইব্রেটর দিয়ে। গতি, গভীরতা আর কোণ সঙ্গীর প্রতিক্রিয়া দেখে ঠিক করুন, জোর করে নয়।',
-    en: 'Rhythmic movement creates friction. Most women also need direct clitoral stimulation to orgasm.',
+    title: '5. Movement and stimulation',
+    body: 'Rhythmic movement creates friction and pressure, and that is where pleasure comes from. Most women need direct clitoral stimulation to orgasm, by hand, body contact or a vibrator, during or instead of penetration. Adjust speed, depth and angle by feedback, never by force.',
   },
   {
-    bnTitle: '৬. চরম আনন্দ',
-    enTitle: 'Orgasm',
-    bn: 'চরম আনন্দের মুহূর্তে পেলভিক পেশি প্রতি ০.৮ সেকেন্ডে ছন্দে সংকুচিত হয় এবং শরীরে অক্সিটোসিন হরমোন ছড়িয়ে পড়ে। পুরুষের ক্ষেত্রে এটি সাধারণত বীর্যপাতের সঙ্গে হয়। নারীর ক্ষেত্রে একবার বা কয়েকবার হতে পারে। গর্ভধারণের জন্য নারীর চরম আনন্দ জরুরি নয়।',
-    en: 'Rhythmic pelvic contractions about every 0.8 seconds, with oxytocin release.',
+    title: '6. Orgasm',
+    body: 'At orgasm the pelvic floor muscles contract rhythmically, about every 0.8 seconds, and oxytocin is released. In men it usually happens with ejaculation. In women it can happen once or several times. Female orgasm is not required for pregnancy.',
   },
   {
-    bnTitle: '৭. বীর্যপাত ও শুক্রাণুর যাত্রা',
-    enTitle: 'Ejaculation and the sperm journey',
-    bn: 'বীর্য যোনির ভেতরে জরায়ুমুখের কাছে পড়ে। কোটি কোটি শুক্রাণু জরায়ুমুখের শ্লেষ্মা পেরিয়ে জরায়ু হয়ে ফ্যালোপিয়ান নালীতে সাঁতার কাটে। ডিম্বাণু বের হওয়ার এক দিনের মধ্যে থাকলে একটি শুক্রাণু তাকে নিষিক্ত করতে পারে। শুক্রাণু ৫ দিন পর্যন্ত বাঁচতে পারে, তাই ডিম্বাণু বের হওয়ার আগের মিলনেও গর্ভধারণ হতে পারে।',
-    en: 'Sperm swim through cervix and uterus to the tubes. They survive up to 5 days.',
+    title: '7. Ejaculation and the sperm journey',
+    body: 'Semen is released inside the vagina near the cervix. Millions of sperm swim through the cervical mucus, the uterus and into the fallopian tubes. If an egg was released within the last day, one sperm can fertilize it in the tube. Sperm survive up to 5 days, so pregnancy is possible from sex before ovulation.',
   },
   {
-    bnTitle: '৮. পরে যত্ন ও নিরাপত্তা',
-    enTitle: 'Aftercare and safety',
-    bn: 'কনডমের গোড়া ধরে পুরুষাঙ্গ বের করুন, কনডম বেঁধে ময়লার ঝুড়িতে ফেলুন। হাত ও যৌনাঙ্গ পানি দিয়ে ধুয়ে নিন, প্রস্রাব করুন, এতে মূত্রনালীর সংক্রমণের ঝুঁকি কমে। বিশ্রাম নিন, সঙ্গীর সঙ্গে কথা বলুন। কনডম ফেটে গেলে বা জন্মনিয়ন্ত্রণ বাদ পড়লে যত তাড়াতাড়ি সম্ভব জরুরি জন্মনিয়ন্ত্রণ ও পরীক্ষা দরকার।',
-    en: 'Hold the condom while withdrawing, wash, urinate, rest and talk. Emergency contraception works best immediately.',
+    title: '8. Aftercare and safety check',
+    body: 'Hold the condom base while withdrawing, tie it and bin it. Wash hands and genitals with water and urinate, which lowers urinary infection risk. Rest and talk. If a condom broke or contraception was missed, emergency contraception works best as soon as possible, and STI testing is advised.',
   },
 ];
 
-const LEGEND: Array<[number, string, string]> = [
-  [1, 'ভগাঙ্কুরের মাথা', 'glans of clitoris'],
-  [2, 'ভগাঙ্কুরের দেহ', 'body of clitoris'],
-  [3, 'প্যারা-ইউরেথ্রাল গ্রন্থি', 'paraurethral glands'],
-  [4, 'জরায়ু', 'uterus'],
-  [5, 'ফ্যালোপিয়ান নালী', 'uterine tubes'],
-  [6, 'ডিম্বাশয়', 'ovary'],
-  [7, 'যোনি', 'vagina'],
-  [8, 'যোনির ঠোঁট', 'labia'],
-  [9, 'সেমিনাল ভেসিকল', 'seminal vesicles'],
-  [10, 'শুক্রনালীর প্রসারিত অংশ', 'ampulla of ductus deferens'],
-  [11, 'বীর্যবাহী নালী', 'ejaculatory duct'],
-  [12, 'প্রোস্টেট গ্রন্থি', 'prostate'],
-  [13, 'পুরুষাঙ্গের গোড়া', 'bulb of penis'],
-  [14, 'মূত্রনালী', 'urethra'],
-  [15, 'এপিডিডাইমিস', 'epididymis'],
-  [16, 'অণ্ডকোষের ভেতরের গ্রন্থি', 'testicle'],
-  [17, 'অণ্ডথলি', 'scrotum'],
-  [18, 'পুরুষাঙ্গের দেহ', 'body of penis'],
-  [19, 'পুরুষাঙ্গের মাথা', 'glans of penis'],
+const LEGEND: Array<[number, string]> = [
+  [1, 'Glans of clitoris'],
+  [2, 'Body of clitoris'],
+  [3, 'Paraurethral glands'],
+  [4, 'Uterus'],
+  [5, 'Uterine (fallopian) tubes'],
+  [6, 'Ovary'],
+  [7, 'Vagina'],
+  [8, 'Labia'],
+  [9, 'Seminal vesicles'],
+  [10, 'Ampulla of ductus deferens'],
+  [11, 'Ejaculatory duct'],
+  [12, 'Prostate'],
+  [13, 'Bulb of penis'],
+  [14, 'Urethra'],
+  [15, 'Epididymis'],
+  [16, 'Testicle'],
+  [17, 'Scrotum'],
+  [18, 'Body of penis'],
+  [19, 'Glans of penis'],
 ];
 
 export default function SexEducation() {
@@ -94,8 +78,8 @@ export default function SexEducation() {
     <div className="sexed">
       <div className="anatomy-intro">
         <div>
-          <h2>ঘনিষ্ঠতা ও ব্যক্তিগত স্বাস্থ্য</h2>
-          <p>প্রাপ্তবয়স্কদের জন্য। দুজন মানুষের মিলনে আসলে কী হয়, কোনটা কোথায় যায়, কীভাবে নিরাপদে করতে হয়, ধাপে ধাপে সহজ বাংলায়। ছবিগুলো প্রকাশিত চিকিৎসা-চিত্র, কার্টুন নয়। <span className="sexed-en">Intimacy and Personal Health, explained step by step.</span></p>
+          <h2>Intimacy and Personal Health</h2>
+          <p>For adults. What actually happens when two people have intercourse, what goes where, and how to do it safely, step by step in plain English. The images are published medical plates, not cartoons.</p>
         </div>
       </div>
 
@@ -103,28 +87,26 @@ export default function SexEducation() {
         <figure className="sexed-plate">
           <img
             src="https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Human_sexual_intercourse_%28drawing%29.png/960px-Human_sexual_intercourse_%28drawing%29.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail&_=20211007124119"
-            alt="মিলনের পার্শ্ব-ছেদ চিকিৎসা-চিত্র, নম্বর দেওয়া অংশসহ"
+            alt="Medical cross-section drawing of intercourse with numbered parts"
             loading="lazy"
           />
           <figcaption>
-            মিলনের পার্শ্ব-ছেদ: নারীর জরায়ু, যোনি ও ভগাঙ্কুর এবং পুরুষের পুরুষাঙ্গ, প্রোস্টেট ও অণ্ডকোষ একই ছবিতে। নম্বরগুলোর অর্থ নিচের তালিকায়।
-            <span className="sexed-en"> Cross-section during intercourse. Drawing by Robert L. Dickinson, via Wikimedia Commons.</span>
+            Cross-section during intercourse: uterus, vagina and clitoris, and penis, prostate and testicles in one plate. The numbers are explained in the list below.
+            <span className="sexed-en"> Drawing by Robert L. Dickinson, via Wikimedia Commons.</span>
           </figcaption>
         </figure>
 
         <div className="sexed-panel" aria-live="polite">
-          <h3>{STEPS[step].bnTitle}</h3>
-          <p className="sexed-en-title">{STEPS[step].enTitle}</p>
-          <p>{STEPS[step].bn}</p>
-          <p className="sexed-en">{STEPS[step].en}</p>
+          <h3>{STEPS[step].title}</h3>
+          <p>{STEPS[step].body}</p>
           <div className="sexed-controls">
-            <button onClick={() => setPlaying((p) => !p)}>{playing ? 'থামান' : 'চালান'}</button>
-            <button onClick={() => { setPlaying(false); setStep((s) => (s + STEPS.length - 1) % STEPS.length); }}>আগের ধাপ</button>
-            <button onClick={() => { setPlaying(false); setStep((s) => (s + 1) % STEPS.length); }}>পরের ধাপ</button>
+            <button onClick={() => setPlaying((p) => !p)}>{playing ? 'Pause' : 'Play'}</button>
+            <button onClick={() => { setPlaying(false); setStep((s) => (s + STEPS.length - 1) % STEPS.length); }}>Previous step</button>
+            <button onClick={() => { setPlaying(false); setStep((s) => (s + 1) % STEPS.length); }}>Next step</button>
           </div>
-          <div className="sexed-dots" role="tablist" aria-label="ধাপসমূহ">
+          <div className="sexed-dots" role="tablist" aria-label="Steps">
             {STEPS.map((s, i) => (
-              <button key={s.bnTitle} className={i === step ? 'active' : ''} aria-label={s.bnTitle}
+              <button key={s.title} className={i === step ? 'active' : ''} aria-label={s.title}
                 onClick={() => { setPlaying(false); setStep(i); }} />
             ))}
           </div>
@@ -132,12 +114,12 @@ export default function SexEducation() {
       </div>
 
       <section className="sexed-card">
-        <h3>ছবির নম্বরগুলোর অর্থ</h3>
+        <h3>What the numbers in the plate mean</h3>
         <div className="sexed-legend">
-          {LEGEND.map(([n, bn, en]) => (
+          {LEGEND.map(([n, name]) => (
             <div key={n} className="sexed-legend-item">
               <span className="sexed-num">{n}</span>
-              <span><b>{bn}</b> <span className="sexed-en">{en}</span></span>
+              <span><b>{name}</b></span>
             </div>
           ))}
         </div>
@@ -147,67 +129,67 @@ export default function SexEducation() {
         <figure className="sexed-plate">
           <img
             src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Gray1139.png/573px-Gray1139.png"
-            alt="নারীর পেলভিসের মধ্য-পার্শ্ব ছেদ, Gray's Anatomy প্লেট ১১৩৯"
+            alt="Median sagittal section of the female pelvis, Gray's Anatomy plate 1139"
             loading="lazy"
           />
           <figcaption>
-            নারীর পেলভিসের ছেদ: সামনে মূত্রথলি, মাঝখানে জরায়ু ও যোনি, পেছনে মলনালী।
+            Section of the female pelvis: bladder at the front, uterus and vagina in the middle, rectum at the back.
             <span className="sexed-en"> Gray's Anatomy plate 1139, public domain, via Wikimedia Commons.</span>
           </figcaption>
         </figure>
         <section className="sexed-card">
-          <h3>কোনটা কোথায় যায়</h3>
+          <h3>What goes where</h3>
           <ul>
-            <li><b>পুরুষাঙ্গ যোনিতে:</b> সাধারণ মিলন। গর্ভধারণ হতে পারে। কনডম গর্ভধারণ ও যৌনরোগ দুটোই আটকায়।</li>
-            <li><b>মুখ দিয়ে:</b> গর্ভধারণের ঝুঁকি নেই, কিন্তু হারপিস, গনোরিয়া, সিফিলিস ও HPV ছড়াতে পারে।</li>
-            <li><b>পুরুষাঙ্গ মলদ্বারে:</b> মলদ্বার নিজে পিচ্ছিল হয় না, তাই প্রচুর লুব্রিকেন্ট, কনডম এবং খুব ধীরে শুরু করা জরুরি। মলদ্বারের পর কনডম না বদলে যোনিতে যাওয়া যাবে না, সংক্রমণ হবে।</li>
-            <li><b>হাত ও আঙুল:</b> ভগাঙ্কুর, যোনি বা পুরুষাঙ্গে স্পর্শ। পরিষ্কার হাত, ছোট নখ, লুব্রিকেন্ট সাহায্য করে। সবচেয়ে কম ঝুঁকির উপায়।</li>
-            <li><b>কখনো নয়:</b> মূত্রনালীতে কিছু ঢোকানো, এবং ব্যথা, রক্তপাত বা সঙ্গী থামতে বললে চালিয়ে যাওয়া।</li>
+            <li><b>Penis into vagina:</b> vaginal intercourse. Pregnancy is possible. Condoms prevent pregnancy and STIs.</li>
+            <li><b>Mouth on penis or vulva:</b> oral sex. No pregnancy risk, but herpes, gonorrhoea, syphilis and HPV can pass.</li>
+            <li><b>Penis into anus:</b> anal sex. The anus does not lubricate itself, so lots of lubricant, a condom and a slow, gentle start are essential. Never go from anus to vagina without changing the condom.</li>
+            <li><b>Hands and fingers:</b> on the clitoris, vulva or penis, or fingers in the vagina. Clean hands, short nails, lubricant helps. Lowest risk.</li>
+            <li><b>Never:</b> anything into the urethra, and never continue through pain, bleeding or a partner saying stop.</li>
           </ul>
         </section>
       </div>
 
       <section className="sexed-card">
-        <h3>বাস্তবে কীভাবে করতে হয়</h3>
+        <h3>How to do it, practically</h3>
         <ol>
-          <li>স্পষ্টভাবে রাজি হোন, জন্মনিয়ন্ত্রণ আগে ঠিক করুন। যৌনাঙ্গের সংস্পর্শের আগেই শক্ত পুরুষাঙ্গে কনডম পরুন: মাথা চেপে ধরে পুরোটা গড়িয়ে নামান, বাইরে পানি-ভিত্তিক লুব্রিকেন্ট দিন।</li>
-          <li>উত্তেজনা ও পিচ্ছিল হওয়ার জন্য সময় দিন। তাড়াহুড়া করে প্রবেশই ব্যথার প্রধান কারণ।</li>
-          <li>অল্প গভীরতা ও ধীর গতি দিয়ে শুরু করুন। যিনি গ্রহণ করছেন তিনি গভীরতা নিয়ন্ত্রণ করলে, যেমন উপরে থাকলে, নতুনদের জন্য আরামদায়ক হয়।</li>
-          <li>সাধারণ ভঙ্গি: মুখোমুখি পুরুষ উপরে, নারী উপরে (গভীরতা ও ভগাঙ্কুরের সংস্পর্শ তার নিয়ন্ত্রণে), পাশাপাশি শুয়ে (কোমল ও অগভীর), পেছন থেকে (গভীরতর, তাই আরও ধীরে)। ভঙ্গির চেয়ে আরাম ও কথা বলা বেশি জরুরি।</li>
-          <li>বারবার খোঁজ নিন। শব্দ ও নড়াচড়া প্রতিক্রিয়া; চুপ করে যাওয়া বা শরীর শক্ত হয়ে যাওয়া অস্বস্তির লক্ষণ হতে পারে। জিজ্ঞেস করুন।</li>
-          <li>বীর্যপাতের পর শক্ত থাকা অবস্থায় কনডম ধরে বের করুন। তারপর পানি, প্রস্রাব, বিশ্রাম ও কথা।</li>
+          <li>Agree clearly and decide contraception first. Put a condom on the erect penis before any genital contact: pinch the tip, roll it fully down, add water-based lubricant outside.</li>
+          <li>Give arousal and lubrication time. Penetration too early is the main cause of pain.</li>
+          <li>Start shallow and slow. The receiving partner controlling depth, for example on top, is often most comfortable for beginners.</li>
+          <li>Common positions: face to face with the man on top, woman on top (she controls depth and clitoral contact), side by side (gentle and shallow), rear entry (deeper, so go slower). Comfort and communication matter more than position.</li>
+          <li>Keep checking in. Sounds and movement are feedback; silence or tensing can mean discomfort. Ask.</li>
+          <li>After ejaculation, withdraw while still erect holding the condom. Then water, urination, rest and talk.</li>
         </ol>
       </section>
 
       <section className="sexed-card">
-        <h3>গর্ভধারণ, জন্মনিয়ন্ত্রণ ও যৌনরোগ</h3>
+        <h3>Pregnancy, contraception and STIs</h3>
         <ul>
-          <li>সবচেয়ে কার্যকর: ইমপ্লান্ট ও IUD, ৯৯%-এর বেশি। বড়ি, প্যাচ ও রিং সাধারণ ব্যবহারে প্রায় ৯৩%। কনডম প্রায় ৮৭%, এবং একমাত্র উপায় যা যৌনরোগও আটকায়।</li>
-          <li>বীর্যপাতের আগে বের করে নেওয়া ও পিরিয়ড-ট্র্যাকিং অ্যাপ সবচেয়ে কম কার্যকর। বীর্যপাতের আগের তরলেও শুক্রাণু থাকতে পারে।</li>
-          <li>জরুরি জন্মনিয়ন্ত্রণ যত তাড়াতাড়ি নেওয়া যায় তত ভালো, ধরন অনুযায়ী ৩ থেকে ৫ দিন পর্যন্ত। কপার IUD সবচেয়ে কার্যকর জরুরি উপায়।</li>
-          <li>অনেক যৌনরোগের কোনো লক্ষণ থাকে না। নতুন সঙ্গীর সঙ্গে পরীক্ষা করুন, HPV ও হেপাটাইটিস B-এর টিকা নিন, দুজনের পরীক্ষা ও একনিষ্ঠতার সিদ্ধান্ত না হওয়া পর্যন্ত কনডম ব্যবহার করুন।</li>
-          <li>ব্যথা, মিলনের পর রক্তপাত, অস্বাভাবিক স্রাব, ঘা বা প্রস্রাবে জ্বালা হলে লজ্জা না পেয়ে ক্লিনিকে যান।</li>
+          <li>Most effective: implant and IUDs, over 99%. Pill, patch and ring about 93% with typical use. Condoms about 87% for pregnancy, and the only method that also prevents STIs.</li>
+          <li>Withdrawal and period-tracking apps are among the least effective methods. Pre-ejaculate can contain sperm.</li>
+          <li>Emergency contraception works best immediately, and up to 3 to 5 days depending on type. A copper IUD is the most effective emergency option.</li>
+          <li>Many STIs have no symptoms. Test with new partners, vaccinate against HPV and hepatitis B, and use condoms until you have both tested and agreed exclusivity.</li>
+          <li>Pain, bleeding after sex, unusual discharge, sores or burning urination need a clinic visit, not embarrassment.</li>
         </ul>
       </section>
 
       <section className="sexed-card">
-        <h3>শব্দগুলো সহজ করে</h3>
+        <h3>Words made simple</h3>
         <ul>
-          <li><b>পুরুষাঙ্গ</b> (penis): পুরুষের অঙ্গ, প্রস্রাব ও বীর্য এর ভেতর দিয়ে বের হয়।</li>
-          <li><b>যোনি</b> (vagina): স্থিতিস্থাপক নালী, পুরুষাঙ্গ এখানে ঢোকে এবং সন্তান এখান দিয়ে জন্মায়।</li>
-          <li><b>ভগাঙ্কুর</b> (clitoris): যোনির উপরে ছোট, অত্যন্ত সংবেদনশীল অঙ্গ, নারীর আনন্দের প্রধান উৎস।</li>
-          <li><b>জরায়ু</b> (uterus): যেখানে সন্তান বড় হয়। মিলনের সময় এখানে কিছু ঢোকে না।</li>
-          <li><b>জরায়ুমুখ</b> (cervix): যোনি ও জরায়ুর মাঝের বন্ধ দরজা, শুক্রাণু এর শ্লেষ্মা পেরিয়ে যায়।</li>
-          <li><b>ডিম্বাশয় ও ডিম্বাণু</b> (ovary and egg): প্রায় মাসে একবার ডিম্বাণু বের হয়।</li>
-          <li><b>শুক্রাণু</b> (sperm): বীর্যের ভেতরের পুরুষ কোষ, ডিম্বাণুর দিকে সাঁতার কাটে।</li>
-          <li><b>চরম আনন্দ</b> (orgasm): ছন্দময় পেশি-সংকোচনসহ আনন্দের চূড়া।</li>
-          <li><b>কনডম</b> (condom): পুরুষাঙ্গের পাতলা আবরণ, গর্ভধারণ ও সংক্রমণ আটকায়।</li>
+          <li><b>Penis:</b> male organ; urine and semen pass through it.</li>
+          <li><b>Vagina:</b> elastic canal where the penis enters and a baby is born.</li>
+          <li><b>Clitoris:</b> small, very sensitive organ above the vagina; the main source of female pleasure.</li>
+          <li><b>Uterus:</b> where a baby grows. Nothing enters it during sex.</li>
+          <li><b>Cervix:</b> the closed door between vagina and uterus; sperm pass through its mucus.</li>
+          <li><b>Ovary and egg:</b> an egg is released about once a month.</li>
+          <li><b>Sperm:</b> male cells in semen that swim to the egg.</li>
+          <li><b>Orgasm:</b> peak pleasure with rhythmic muscle contractions.</li>
+          <li><b>Condom:</b> thin cover on the penis preventing pregnancy and infections.</li>
         </ul>
       </section>
 
       <p className="anatomy-disclaimer">
-        এটি প্রাপ্তবয়স্কদের জন্য শিক্ষামূলক তথ্য, চিকিৎসা পরামর্শ নয়। সম্মতির বয়সের আইন দেশভেদে আলাদা; এখানে সম্মত প্রাপ্তবয়স্কদের কথা ধরা হয়েছে।
-        নিজের জন্মনিয়ন্ত্রণ, ব্যথা, সন্তান ধারণ বা যৌনরোগ নিয়ে প্রশ্ন থাকলে চিকিৎসক বা যৌনস্বাস্থ্য ক্লিনিকে যান।
+        Educational information for adults, not medical advice. Age-of-consent laws differ by country; this section assumes consenting adults.
+        For personal contraception, pain, fertility or STI concerns, see a clinician or sexual health clinic.
       </p>
     </div>
   );
