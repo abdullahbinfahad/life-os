@@ -88,3 +88,22 @@
   .knowledge-subjects { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .knowledge-subject-name { font-size: .9rem; }
 }
+/* Readable enjoy mode */
+.knowledge { font-size: 18px; }
+.knowledge-details p, .knowledge-answer { font-size: 1.08rem; line-height: 1.75; }
+.knowledge-quiz { padding: 1.6rem 1.4rem; text-align: center; }
+.knowledge-quiz-head { justify-content: center; flex-direction: column; align-items: center; gap: .2rem; }
+.knowledge-quiz-q { font-size: 1.55rem; line-height: 1.5; font-weight: 700; margin: 1rem 0; }
+.knowledge-quiz .knowledge-answer { font-size: 1.3rem; line-height: 1.65; font-weight: 600; }
+.knowledge-quiz .knowledge-btn { font-size: 1.05rem; padding: .85rem 1.6rem; border-radius: 999px; }
+.knowledge-controls { justify-content: center; }
+.knowledge-q { font-size: 1.12rem; line-height: 1.6; padding: 1.05rem 1.1rem; }
+.knowledge-toolbar input { font-size: 1.15rem; padding: 1rem 1.1rem; border-radius: 999px; border-width: 2px; }
+.knowledge-subject-name { font-size: 1.05rem; }
+@media (max-width: 640px) {
+  .knowledge { font-size: 18px; }
+  .knowledge-quiz-q { font-size: 1.4rem; }
+  .knowledge-quiz .knowledge-answer { font-size: 1.2rem; }
+  .knowledge-q { font-size: 1.1rem; }
+  .knowledge-toolbar input { font-size: 1.15rem; }
+}
