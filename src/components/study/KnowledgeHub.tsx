@@ -124,6 +124,7 @@ export default function KnowledgeHub() {
   const suppressClickUntil = useRef(0);
   const cardRefs = useRef(new Map<number, HTMLLIElement>());
   const quizHistory = useRef<number[]>([]);
+  const subjectsRef = useRef<HTMLDivElement>(null);
 
   const subject = SUBJECTS.find((s) => s.id === subjectId) ?? SUBJECTS[0];
 
@@ -177,6 +178,15 @@ export default function KnowledgeHub() {
     return () => cancelAnimationFrame(raf);
   }, [focusPos, focusKey, shown]);
 
+  useEffect(() => {
+    const bar = subjectsRef.current;
+    const active = bar?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (!bar || !active) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const left = bar.scrollLeft + (active.getBoundingClientRect().left - bar.getBoundingClientRect().left) - (bar.clientWidth - active.clientWidth) / 2;
+    bar.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+  }, [subjectId]);
+
   const stepSubject = (dir: 1 | -1) => {
     const idx = SUBJECTS.findIndex((s) => s.id === subjectId);
     const next = SUBJECTS[(idx + dir + SUBJECTS.length) % SUBJECTS.length];
@@ -190,7 +200,7 @@ export default function KnowledgeHub() {
     const item = target.closest('.knowledge-item') as HTMLElement | null;
     const zone = item ? 'question'
       : target.closest('.knowledge-quiz') ? 'quiz'
-      : target.closest('.knowledge-details, .anatomy-intro') ? 'subject'
+      : target.closest('.knowledge-details') ? 'subject'
       : '';
     if (!zone) { touchStart.current = null; return; }
     const t = e.touches[0];
@@ -253,16 +263,9 @@ export default function KnowledgeHub() {
 
   return (
     <div className={`knowledge ${slideDir ? `slide-${slideDir}` : ''}`} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
-      <div className="anatomy-intro">
-        <div>
-          <h2>Knowledge</h2>
-          <p>Pick a subject and enjoy. A surprise subject and shuffled questions greet you every visit. Guess first, then reveal the answer.</p>
-        </div>
-      </div>
-
       <div className="knowledge-subject-bar">
         <button type="button" className="knowledge-arrow" aria-label="Previous subject" onClick={() => stepSubject(-1)}>&#8249;</button>
-      <div className="knowledge-subjects" role="tablist" aria-label="Subjects">
+      <div className="knowledge-subjects" role="tablist" aria-label="Subjects" ref={subjectsRef}>
         {SUBJECTS.map((s) => (
           <button key={s.id} role="tab" aria-selected={s.id === subjectId}
             className={`knowledge-subject ${s.id === subjectId ? 'active' : ''}`}
@@ -274,7 +277,7 @@ export default function KnowledgeHub() {
       </div>
         <button type="button" className="knowledge-arrow" aria-label="Next subject" onClick={() => stepSubject(1)}>&#8250;</button>
       </div>
-      <p className="knowledge-swipe-hint">Swipe a question left for the next one, right for the previous. Swipe the subject card to change subject.</p>
+      <p className="knowledge-swipe-hint">Swipe questions &#8249; &#8250; &middot; swipe subject card to change</p>
 
       <section className="knowledge-details knowledge-swap" key={`details-${subjectId}`}>
         <h3>{subject.name}</h3>
