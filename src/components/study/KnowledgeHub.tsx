@@ -168,7 +168,7 @@ export default function KnowledgeHub() {
         ))}
       </div>
 
-      <section className="knowledge-details">
+      <section className="knowledge-details knowledge-swap" key={`details-${subjectId}`}>
         <h3>{subject.name}</h3>
         <p>{subject.details}</p>
         <div className="knowledge-topics">
@@ -176,7 +176,7 @@ export default function KnowledgeHub() {
         </div>
       </section>
 
-      <section className="knowledge-quiz">
+      <section className="knowledge-quiz knowledge-swap" key={`quiz-${subjectId}`}>
         <div className="knowledge-quiz-head">
           <h3>Enjoy a random question</h3>
           <span>Just enjoy, no pressure</span>
@@ -185,16 +185,18 @@ export default function KnowledgeHub() {
           <button className="knowledge-btn" onClick={nextQuiz}>Give me a question</button>
         ) : (
           <div>
-            <p className="knowledge-quiz-q">{subject.questions[quizIndex][0]}</p>
-            {quizRevealed ? (
+            <button type="button" className="knowledge-quiz-tap" aria-expanded={quizRevealed}
+              onClick={() => setQuizRevealed((v) => !v)}>
+              <span className="knowledge-quiz-q">{subject.questions[quizIndex][0]}</span>
+              <span className={`knowledge-chevron ${quizRevealed ? 'open' : ''}`} aria-hidden="true" />
+            </button>
+            {quizRevealed && (
               <>
-                <p className="knowledge-answer">{subject.questions[quizIndex][1]}</p>
+                <p className="knowledge-answer knowledge-reveal">{subject.questions[quizIndex][1]}</p>
                 <div className="knowledge-controls">
                   <button className="knowledge-btn" onClick={() => markQuiz(true)}>Next question</button>
                 </div>
               </>
-            ) : (
-              <button className="knowledge-btn" onClick={() => setQuizRevealed(true)}>Reveal answer</button>
             )}
           </div>
         )}
@@ -214,16 +216,16 @@ export default function KnowledgeHub() {
         </button>
       </div>
 
-      <ol className="knowledge-list">
-        {filtered.slice(0, shown).map(({ qa, i }) => {
+      <ol className="knowledge-list" key={`${subjectId}-${shuffleSeed}`}>
+        {filtered.slice(0, shown).map(({ qa, i }, pos) => {
           const open = showAll || revealed.has(i);
           return (
-            <li key={i} className="knowledge-item">
+            <li key={i} className={`knowledge-item ${open ? 'open' : ''}`} style={{ animationDelay: `${Math.min(pos, 11) * 45}ms` }}>
               <button className="knowledge-q" onClick={() => toggleReveal(i)} aria-expanded={open}>
                 <span>{qa[0]}</span>
-                <span className="knowledge-toggle">{open ? 'Hide' : 'Answer'}</span>
+                <span className={`knowledge-chevron ${open ? 'open' : ''}`} aria-hidden="true" />
               </button>
-              {open && <p className="knowledge-answer">{qa[1]}</p>}
+              {open && <p className="knowledge-answer knowledge-reveal">{qa[1]}</p>}
             </li>
           );
         })}

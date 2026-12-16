@@ -153,3 +153,81 @@
 .knowledge-details, .knowledge-quiz { box-sizing: border-box; max-width: 100%; }
 /* Keep last cards clear of the floating sparkle button + bottom nav */
 .knowledge { padding-bottom: 5.5rem; }
+
+/* ---- 2026-12-16 motion graphics + no Answer/Hide label ---- */
+/* Chevron cue only, no text on question cards */
+.knowledge-toggle { display: none; }
+.knowledge-chevron {
+  flex: 0 0 auto; width: 30px; height: 30px; border-radius: 999px; position: relative;
+  background: color-mix(in srgb, var(--study-cyan, #7c83ff) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--study-cyan, #7c83ff) 35%, transparent);
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), background .25s ease;
+}
+.knowledge-chevron::before {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
+  border-right: 2.5px solid var(--study-cyan, #635bff);
+  border-bottom: 2.5px solid var(--study-cyan, #635bff);
+  transform: translate(-50%, -65%) rotate(45deg);
+  transition: transform .35s cubic-bezier(.34,1.56,.64,1), border-color .25s ease;
+}
+.knowledge-chevron.open { transform: rotate(180deg); background: var(--accent-grad, linear-gradient(135deg,#635bff,#8b5cf6)); }
+.knowledge-chevron.open::before { border-color: #fff; }
+.knowledge-q { -webkit-tap-highlight-color: transparent; transition: transform .15s ease; }
+.knowledge-q:active { transform: scale(.985); }
+.knowledge-item.open { border-color: color-mix(in srgb, var(--study-cyan, #7c83ff) 55%, transparent); }
+/* Staggered card entrance (delay capped in TSX at 11 steps) */
+@keyframes knowledge-card-in {
+  from { opacity: 0; transform: translateY(18px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.knowledge-item { animation: knowledge-card-in .45s cubic-bezier(.22,1,.36,1) both; will-change: transform, opacity; }
+/* Answer reveal: height + fade + gentle flip */
+@keyframes knowledge-reveal-in {
+  from { opacity: 0; max-height: 0; transform: translateY(-6px) rotateX(55deg); }
+  60% { opacity: 1; }
+  to { opacity: 1; max-height: 60rem; transform: translateY(0) rotateX(0); }
+}
+.knowledge-reveal {
+  overflow: hidden; transform-origin: top center;
+  animation: knowledge-reveal-in .5s cubic-bezier(.22,1,.36,1) both;
+}
+/* Subject change: details + enjoy card fade-slide in */
+@keyframes knowledge-swap-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.knowledge-swap { animation: knowledge-swap-in .45s cubic-bezier(.22,1,.36,1) both; }
+.knowledge-quiz { animation-delay: .07s; position: relative; overflow: hidden; }
+/* Subtle sheen sweep on enjoy card + selected subject */
+.knowledge-quiz::after, .knowledge-subject.active::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 50%, transparent 70%);
+  transform: translateX(-120%); animation: knowledge-sheen 3.2s ease-in-out infinite;
+}
+@keyframes knowledge-sheen { 0%,55% { transform: translateX(-120%);} 85%,100% { transform: translateX(120%);} }
+.knowledge-subject { position: relative; overflow: hidden; transition: transform .25s cubic-bezier(.34,1.56,.64,1), background .25s ease, color .25s ease, box-shadow .25s ease; -webkit-tap-highlight-color: transparent; }
+.knowledge-subject:active { transform: scale(.94); }
+.knowledge-subject.active { transform: scale(1.04); }
+.knowledge-subjects { scroll-behavior: smooth; }
+/* Quiz tap area */
+.knowledge-quiz-tap {
+  display: flex; align-items: center; gap: .8rem; width: 100%; text-align: center;
+  background: transparent; border: 0; color: inherit; font: inherit; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; transition: transform .15s ease;
+}
+.knowledge-quiz-tap:active { transform: scale(.985); }
+.knowledge-quiz-tap .knowledge-quiz-q { flex: 1; }
+/* Buttons: press + shuffle feel */
+.knowledge-btn { transition: transform .18s cubic-bezier(.34,1.56,.64,1), background .2s ease; -webkit-tap-highlight-color: transparent; }
+.knowledge-btn:active { transform: scale(.95); }
+.knowledge-topics span { animation: knowledge-card-in .4s cubic-bezier(.22,1,.36,1) both; }
+.knowledge-topics span:nth-child(2){animation-delay:.05s}.knowledge-topics span:nth-child(3){animation-delay:.1s}
+.knowledge-topics span:nth-child(4){animation-delay:.15s}.knowledge-topics span:nth-child(5){animation-delay:.2s}
+.knowledge-topics span:nth-child(6){animation-delay:.25s}
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-item, .knowledge-reveal, .knowledge-swap, .knowledge-topics span,
+  .knowledge-quiz::after, .knowledge-subject.active::after { animation: none !important; }
+  .knowledge-chevron, .knowledge-chevron::before, .knowledge-subject, .knowledge-btn,
+  .knowledge-q, .knowledge-quiz-tap { transition: none !important; }
+  .knowledge-subjects { scroll-behavior: auto; }
+}
