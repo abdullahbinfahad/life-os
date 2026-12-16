@@ -1,0 +1,76 @@
+/* ===== 3D viewer ===== */
+.a3d {
+  position: relative; width: 100%; aspect-ratio: 3 / 4; max-height: 78vh; min-height: 420px;
+  border-radius: 1.1rem; overflow: hidden; isolation: isolate; touch-action: none; user-select: none;
+  background:
+    radial-gradient(120% 70% at 50% 8%, rgba(124, 131, 255, .34), transparent 60%),
+    radial-gradient(80% 50% at 50% 100%, rgba(244, 114, 182, .14), transparent 70%),
+    linear-gradient(180deg, #171c3a 0%, #0b0e22 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07), inset 0 -60px 80px rgba(0, 0, 0, .35);
+  transition: background .5s ease;
+}
+.a3d--organs { background: radial-gradient(120% 70% at 50% 8%, rgba(244, 114, 182, .26), transparent 60%), linear-gradient(180deg, #1c1630 0%, #0c0a1a 100%); }
+.a3d--xray { background: radial-gradient(120% 70% at 50% 8%, rgba(56, 189, 248, .22), transparent 60%), linear-gradient(180deg, #06101e 0%, #02060d 100%); }
+.a3d-mount { position: absolute; inset: 0; }
+.a3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; outline: none; }
+.a3d-canvas:active { cursor: grabbing; }
+.a3d-label {
+  position: absolute; left: 0; top: 0; z-index: 3; pointer-events: none; opacity: 0;
+  padding: .3rem .65rem; border-radius: 99px; white-space: nowrap; font-size: .8rem; font-weight: 700; color: #fff;
+  background: rgba(15, 18, 40, .82); border: 1px solid rgba(255, 255, 255, .18);
+  backdrop-filter: blur(6px); transition: opacity .15s ease; will-change: transform;
+}
+.a3d-hint {
+  position: absolute; left: .8rem; bottom: .7rem; z-index: 2; pointer-events: none;
+  font-size: .72rem; color: rgba(226, 232, 255, .7); text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
+}
+.a3d-tools { position: absolute; right: .7rem; bottom: .6rem; z-index: 4; display: flex; gap: .4rem; }
+.a3d-tools button {
+  border: 1px solid rgba(255, 255, 255, .22); border-radius: .7rem; padding: .38rem .7rem; font: inherit; font-size: .76rem; font-weight: 600;
+  color: #fff; cursor: pointer; background: rgba(255, 255, 255, .1); backdrop-filter: blur(6px);
+  transition: background-color .2s ease, transform .15s ease;
+}
+.a3d-tools button:hover { background: rgba(255, 255, 255, .2); }
+.a3d-tools button:active { transform: scale(.95); }
+.a3d-badge {
+  position: absolute; left: .8rem; top: .7rem; z-index: 4; padding: .25rem .6rem; border-radius: 99px;
+  font-size: .72rem; font-weight: 700; color: #052e16; background: #86efac;
+}
+.a3d-loading {
+  position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: .8rem;
+  text-align: center; padding: 1.5rem; color: #dbe4ff; font-size: .9rem; background: rgba(11, 14, 34, .7);
+}
+.a3d-spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .2); border-top-color: #7c83ff; animation: a3d-spin .9s linear infinite; }
+@keyframes a3d-spin { to { transform: rotate(360deg); } }
+
+/* ===== page-wide depth ===== */
+.anatomy { perspective: 1400px; position: relative; }
+.anatomy::before {
+  content: ''; position: absolute; inset: -2rem -1rem auto; height: 420px; z-index: -1; pointer-events: none;
+  background: radial-gradient(40% 60% at 20% 20%, rgba(124, 131, 255, .16), transparent 70%), radial-gradient(35% 55% at 85% 10%, rgba(244, 114, 182, .12), transparent 70%);
+  filter: blur(20px);
+}
+.tilt3d {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .28s cubic-bezier(.2, .7, .2, 1), box-shadow .28s ease;
+  will-change: transform; position: relative;
+}
+.tilt3d:hover { box-shadow: 0 30px 60px rgba(2, 6, 23, .22), 0 6px 14px rgba(2, 6, 23, .1); }
+.tilt3d::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+  background: radial-gradient(420px circle at var(--gx, 50%) var(--gy, 0%), rgba(255, 255, 255, .13), transparent 60%);
+}
+.tilt3d:hover::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .anatomy-figure { animation: a3d-rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+  /* 'backwards' (not 'both') so the finished animation does not pin transform and block the tilt */
+  .anatomy-detail { animation: a3d-rise .55s .08s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .anatomy-index { animation: a3d-rise .55s .16s cubic-bezier(.2, .7, .2, 1) backwards; }
+  .anatomy-chips button:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(99, 91, 255, .2); }
+  @keyframes a3d-rise { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+}
+.anatomy-figure:has(.a3d) { padding: .6rem; }
+@media (max-width: 860px) { .a3d { aspect-ratio: 4 / 5; min-height: 380px; } .a3d-hint { display: none; } }
+
+/* the 3D viewer zooms to the selection itself, so the small 2D zoom thumbnail is redundant */
+.anatomy:has(.a3d) .anatomy-zoom { display: none; }

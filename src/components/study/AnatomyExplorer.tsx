@@ -1,6 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import './AnatomyExplorer.css';
 import SexEducation from './SexEducation';
+import Tilt from './Tilt3D';
+import './Anatomy3D.css';
+
+// three.js is loaded on demand so it never bloats the main bundle
+const Anatomy3D = lazy(() => import('./Anatomy3D'));
 
 /**
  * Human Anatomy explorer for Study Studio.
@@ -778,16 +783,12 @@ export default function AnatomyExplorer() {
   const [mode, setMode] = useState<'2d' | '3d'>('3d');
   const [angle, setAngle] = useState(24);
   const [spinning, setSpinning] = useState(false);
+  const [faceNonce, setFaceNonce] = useState(0);
   const [toneIndex, setToneIndex] = useState(0);
   const dragRef = useRef<{ startX: number; startAngle: number } | null>(null);
   // Owner-supplied anatomy plate images live in public/anatomy/ and replace
   // the drawn figure when present; the diagram is the fallback.
   const [photoState, setPhotoState] = useState<Record<string, 'loaded' | 'missing'>>({});
-  useEffect(() => {
-    if (!spinning || mode !== '3d') return;
-    const timer = window.setInterval(() => setAngle((a) => (a + 0.9) % 360), 16);
-    return () => window.clearInterval(timer);
-  }, [spinning, mode]);
   const normalized = ((angle % 360) + 360) % 360;
   const displaySide: Side = mode === '3d' ? (normalized > 90 && normalized < 270 ? 'back' : 'front') : side;
   const scaleX = mode === '3d' ? Math.max(0.16, Math.abs(Math.cos((normalized * Math.PI) / 180))) : 1;
@@ -799,6 +800,7 @@ export default function AnatomyExplorer() {
     () => sexParts.filter((p) => (p.side === 'both' || p.side === displaySide) && p.views.includes(code)),
     [sexParts, displaySide, code],
   );
+  const parts3d = useMemo(() => sexParts.filter((p) => p.views.includes(code)), [sexParts, code]);
   const selected = sexParts.find((p) => p.id === selectedId) ?? sexParts[0];
   const listParts = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -859,8 +861,8 @@ export default function AnatomyExplorer() {
           <button className={sex === 'male' ? 'active' : ''} onClick={() => changeSex('male')}>Male</button>
         </div>
         <div className="anatomy-seg" role="group" aria-label="Side">
-          <button className={displaySide === 'front' ? 'active' : ''} onClick={() => { setSide('front'); setAngle(0); }}>Front</button>
-          <button className={displaySide === 'back' ? 'active' : ''} onClick={() => { setSide('back'); setAngle(180); }}>Back</button>
+          <button className={displaySide === 'front' ? 'active' : ''} onClick={() => { setSide('front'); setAngle(0); setFaceNonce((n) => n + 1); }}>Front</button>
+          <button className={displaySide === 'back' ? 'active' : ''} onClick={() => { setSide('back'); setAngle(180); setFaceNonce((n) => n + 1); }}>Back</button>
         </div>
         <div className="anatomy-seg" role="group" aria-label="View mode">
           <button className={mode === '3d' ? 'active' : ''} onClick={() => setMode('3d')}>3D view</button>
@@ -868,11 +870,6 @@ export default function AnatomyExplorer() {
         </div>
         {mode === '3d' && (
           <>
-            <label className="anatomy-rotate">
-              Rotate
-              <input type="range" min="0" max="359" value={Math.round(normalized)} onChange={(e) => setAngle(Number(e.target.value))} aria-label="Rotate body" />
-              <span>{Math.round(normalized)}°</span>
-            </label>
             <button className="anatomy-quiz-btn" onClick={() => setSpinning((s) => !s)}>{spinning ? 'Stop rotation' : 'Auto-rotate'}</button>
           </>
         )}
@@ -903,6 +900,22 @@ export default function AnatomyExplorer() {
 
       <div className="anatomy-grid">
         <div className={`anatomy-figure ${layer === 'xray' ? 'is-xray' : ''}`}>
+          {(mode as string) === '3d' ? (
+            <Suspense fallback={<div className="a3d"><div className="a3d-loading"><span className="a3d-spinner" />Loading 3D engine…</div></div>}>
+              <Anatomy3D
+                sex={sex}
+                layer={layer}
+                parts={parts3d}
+                selectedId={quiz ? undefined : selected.id}
+                quiz={!!quiz}
+                skinColor={SKIN_TONES[toneIndex].mid}
+                autoRotate={spinning}
+                facing={displaySide}
+                facingNonce={faceNonce}
+                onPick={(id) => { const part = sexParts.find((x) => x.id === id); if (part) pickOnFigure(part); }}
+              />
+            </Suspense>
+          ) : (
           <div
             className={`anatomy-stage ${mode === '3d' ? 'is-3d' : ''}`}
             onPointerDown={(e) => { if (mode === '3d') dragRef.current = { startX: e.clientX, startAngle: angle }; }}
@@ -954,10 +967,11 @@ export default function AnatomyExplorer() {
             </div>
             {mode === '3d' && <div className="anatomy-floor" />}
           </div>
-          <p>{sex === 'female' ? 'Adult female' : 'Adult male'}, {displaySide} view{mode === '3d' ? `, rotated ${Math.round(normalized)} degrees. Drag the body or use the slider to turn it` : ''}, {LAYERS.find((l) => l.id === layer)?.label.toLowerCase()}. Diagram is schematic, proportions vary between people.</p>
+          )}
+          <p>{sex === 'female' ? 'Adult female' : 'Adult male'}, {displaySide} view{mode === '3d' ? '. Real-time 3D: drag to orbit, scroll to zoom, tap a dot' : ''}, {LAYERS.find((l) => l.id === layer)?.label.toLowerCase()}. Diagram is schematic, proportions vary between people.</p>
         </div>
 
-        <article className="anatomy-detail" aria-live="polite">
+        <Tilt key={selected.id} as="article" className="anatomy-detail" aria-live="polite">
           <div className="anatomy-detail-head">
             <div>
               <span className="anatomy-system">{selected.system} system</span>
@@ -984,10 +998,10 @@ export default function AnatomyExplorer() {
           >
             Copy study notes
           </button>
-        </article>
+        </Tilt>
       </div>
 
-      <div className="anatomy-index">
+      <Tilt className="anatomy-index" max={1.6}>
         <div className="anatomy-index-head">
           <h3>Every structure, A to Z by system</h3>
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search: heart, vagina, femur, thyroid..." aria-label="Search body structures" />
@@ -1005,7 +1019,7 @@ export default function AnatomyExplorer() {
           </div>
         ))}
         {listParts.length === 0 && <p>No structure matches that search.</p>}
-      </div>
+      </Tilt>
 
       <p className="anatomy-disclaimer">
         Educational anatomy only, drawn as scientific diagrams. Real bodies vary in size, shape and proportions, and that variation is normal.
