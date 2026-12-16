@@ -337,3 +337,27 @@
   background: color-mix(in srgb, var(--study-surface, #1b2130) 95%, transparent);
 }
 .knowledge-qnav button { width: 2.1rem; height: 2.1rem; font-size: 1.3rem; }
+
+/* ---- 2026-12-16 fixed chevron size (desktop screenshot) ----
+   Root cause: legacy `.knowledge-q > span:nth-child(2) { flex: 1 }` was written
+   when child 2 was the question text (after a number badge). The badge was
+   removed, so child 2 became the chevron and it stretched into a giant bar. */
+.knowledge-q > span:first-child { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.knowledge-q > span:nth-child(2) { flex: 0 0 auto; }
+.knowledge-chevron,
+.knowledge-q .knowledge-chevron,
+.knowledge-quiz-tap .knowledge-chevron {
+  flex: 0 0 auto;
+  width: 2.25rem; height: 2.25rem;
+  min-width: 2.25rem; min-height: 2.25rem;
+  max-width: 2.25rem; max-height: 2.25rem;
+  margin-left: auto; align-self: center;
+  box-sizing: border-box;
+}
+.knowledge-quiz-tap .knowledge-quiz-q { flex: 1 1 auto; min-width: 0; }
+/* Desktop: sensible card width, floating pill sits low, clear of card text */
+@media (min-width: 900px) {
+  .knowledge { max-width: 1100px; margin-inline: auto; padding-bottom: 6rem; }
+  .knowledge-q { padding: .9rem 1.1rem; }
+  .knowledge-qnav { bottom: 1.25rem; }
+}
