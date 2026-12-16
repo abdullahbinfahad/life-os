@@ -172,3 +172,11 @@
 .anatomy-tones button { padding: .45rem .55rem; }
 .anatomy-stage .anatomy-svg, .anatomy-photo { transition: opacity .25s ease; }
 .anatomy-en-name { opacity: .6; font-size: .72em; font-weight: 500; }
+
+/* 2026-12-16 clarity: sticky figure must not let text bleed through on phone */
+@media (max-width: 900px) {
+  .anatomy-figure { position: static; }
+}
+.anatomy-figure { background: #121722; }
+html:not(.dark) .anatomy-figure { background: #ffffff; }
+.anatomy-figure.is-xray { background: #070d18; }

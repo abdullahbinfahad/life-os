@@ -107,3 +107,49 @@
   .knowledge-q { font-size: 1.1rem; }
   .knowledge-toolbar input { font-size: 1.15rem; }
 }
+
+/* ---- 2026-12-16 clarity fix (phone screenshots) ---- */
+/* Subjects: one swipeable row, compact one-line chips */
+.knowledge-subjects {
+  display: flex; flex-flow: row nowrap; gap: .55rem;
+  overflow-x: auto; overflow-y: hidden; max-width: 100%;
+  padding: .25rem .1rem .7rem; margin: 0 -.1rem;
+  scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+.knowledge-subjects::-webkit-scrollbar { display: none; }
+.knowledge-subject {
+  flex: 0 0 auto; scroll-snap-align: start;
+  display: inline-flex; flex-flow: row nowrap; align-items: center; gap: .55rem;
+  padding: .5rem .95rem .5rem .55rem; border-radius: 999px; white-space: nowrap;
+}
+.knowledge-subject .knowledge-icon { width: 34px; height: 34px; border-radius: 999px; flex: 0 0 auto; font-size: .9rem; }
+.knowledge-subject-name { white-space: nowrap; font-size: 1rem; line-height: 1.2; }
+.knowledge-subject.active {
+  background: var(--accent-grad, linear-gradient(135deg, #635bff, #8b5cf6));
+  border-color: transparent; color: #fff;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--study-cyan, #7c83ff) 35%, transparent);
+}
+.knowledge-subject.active .knowledge-icon { background: rgba(255,255,255,.22); }
+/* Search: normal single-line input, never a tall card */
+.knowledge-toolbar { flex-direction: row; align-items: center; }
+.knowledge-toolbar input {
+  flex: 1 1 100%; width: 100%; height: 54px; min-height: 54px; max-height: 54px;
+  box-sizing: border-box; padding: 0 1.15rem;
+  background: var(--study-surface, rgba(127,127,160,.08));
+}
+.knowledge-toolbar .knowledge-btn { flex: 1 1 0; min-height: 50px; }
+/* Question cards: Answer always fully inside the card */
+.knowledge-list, .knowledge-item { max-width: 100%; box-sizing: border-box; }
+.knowledge-q { box-sizing: border-box; max-width: 100%; align-items: center; }
+.knowledge-q > span:nth-child(2) { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; }
+.knowledge-toggle {
+  flex: 0 0 auto; white-space: nowrap; opacity: 1;
+  padding: .35rem .8rem; border-radius: 999px; font-size: .92rem;
+  color: var(--study-cyan, #635bff);
+  background: color-mix(in srgb, var(--study-cyan, #7c83ff) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--study-cyan, #7c83ff) 35%, transparent);
+}
+.knowledge-details, .knowledge-quiz { box-sizing: border-box; max-width: 100%; }
+/* Keep last cards clear of the floating sparkle button + bottom nav */
+.knowledge { padding-bottom: 5.5rem; }
