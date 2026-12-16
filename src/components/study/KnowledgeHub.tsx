@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import './KnowledgeHub.css';
 import { QUESTIONS as generalKnowledge } from '../../data/knowledge/general-knowledge';
 import { QUESTIONS as generalKnowledgeMore } from '../../data/knowledge/general-knowledge-more';
@@ -116,7 +116,14 @@ export default function KnowledgeHub() {
   const [quizRevealed, setQuizRevealed] = useState(false);
   const [quizScore, setQuizScore] = useState({ right: 0, total: 0 });
   const [slideDir, setSlideDir] = useState<'left' | 'right' | ''>('');
-  const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
+  const [focusPos, setFocusPos] = useState<number | null>(null);
+  const [focusKey, setFocusKey] = useState(0);
+  const [qDir, setQDir] = useState<'left' | 'right' | ''>('');
+  const [drag, setDrag] = useState<{ zone: string; pos: number; dx: number } | null>(null);
+  const touchStart = useRef<{ x: number; y: number; t: number; zone: string; pos: number } | null>(null);
+  const suppressClickUntil = useRef(0);
+  const cardRefs = useRef(new Map<number, HTMLLIElement>());
+  const quizHistory = useRef<number[]>([]);
 
   const subject = SUBJECTS.find((s) => s.id === subjectId) ?? SUBJECTS[0];
 
@@ -140,7 +147,35 @@ export default function KnowledgeHub() {
     setRevealed(new Set());
     setShowAll(false);
     setQuizIndex(null);
+    setFocusPos(null);
+    quizHistory.current = [];
   };
+
+  // Comfortable question reading: swipe/arrows move through the shuffled list.
+  const focusQuestion = (pos: number, dir: 1 | -1) => {
+    if (!filtered.length) return;
+    const target = ((pos % filtered.length) + filtered.length) % filtered.length;
+    if (target >= shown) setShown(Math.ceil((target + 1) / PAGE) * PAGE);
+    setQDir(dir === 1 ? 'left' : 'right');
+    setFocusPos(target);
+    setFocusKey((k) => k + 1);
+  };
+
+  const stepQuestion = (dir: 1 | -1, fromPos?: number) => {
+    const basePos = fromPos ?? focusPos ?? (dir === 1 ? -1 : 0);
+    focusQuestion(basePos + dir, dir);
+  };
+
+  useEffect(() => {
+    if (focusPos === null || focusKey === 0) return;
+    const el = cardRefs.current.get(focusPos);
+    if (!el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const raf = requestAnimationFrame(() => {
+      el.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [focusPos, focusKey, shown]);
 
   const stepSubject = (dir: 1 | -1) => {
     const idx = SUBJECTS.findIndex((s) => s.id === subjectId);
@@ -151,24 +186,46 @@ export default function KnowledgeHub() {
 
   const onTouchStart = (e: React.TouchEvent) => {
     const target = e.target as HTMLElement;
-    if (target.closest('.knowledge-subjects, input, textarea, select')) { touchStart.current = null; return; }
+    if (target.closest('.knowledge-subjects, .knowledge-qnav, input, textarea, select')) { touchStart.current = null; return; }
+    const item = target.closest('.knowledge-item') as HTMLElement | null;
+    const zone = item ? 'question'
+      : target.closest('.knowledge-quiz') ? 'quiz'
+      : target.closest('.knowledge-details, .anatomy-intro') ? 'subject'
+      : '';
+    if (!zone) { touchStart.current = null; return; }
     const t = e.touches[0];
-    touchStart.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+    touchStart.current = { x: t.clientX, y: t.clientY, t: Date.now(), zone, pos: item ? Number(item.dataset.pos ?? 0) : 0 };
+  };
+
+  const onTouchMove = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    if (!start || start.zone === 'subject') return;
+    const t = e.touches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) > 12 && Math.abs(dy) < Math.abs(dx) * 0.7) {
+      setDrag({ zone: start.zone, pos: start.pos, dx: Math.max(-110, Math.min(110, dx)) });
+    }
   };
 
   const onTouchEnd = (e: React.TouchEvent) => {
     const start = touchStart.current;
     touchStart.current = null;
+    setDrag(null);
     if (!start) return;
     const t = e.changedTouches[0];
     const dx = t.clientX - start.x;
     const dy = t.clientY - start.y;
-    if (Date.now() - start.t < 700 && Math.abs(dx) > 70 && Math.abs(dy) < Math.abs(dx) * 0.6) {
-      stepSubject(dx < 0 ? 1 : -1);
-    }
+    if (Date.now() - start.t >= 800 || Math.abs(dx) <= 55 || Math.abs(dy) >= Math.abs(dx) * 0.6) return;
+    suppressClickUntil.current = Date.now() + 400;
+    const dir = dx < 0 ? 1 : -1;
+    if (start.zone === 'question') stepQuestion(dir as 1 | -1, start.pos);
+    else if (start.zone === 'quiz') stepQuiz(dir as 1 | -1);
+    else stepSubject(dir as 1 | -1);
   };
 
   const toggleReveal = (i: number) => {
+    if (Date.now() < suppressClickUntil.current) return;
     setRevealed((prev) => {
       const next = new Set(prev);
       if (next.has(i)) next.delete(i); else next.add(i);
@@ -177,8 +234,16 @@ export default function KnowledgeHub() {
   };
 
   const nextQuiz = () => {
+    if (quizIndex !== null) quizHistory.current.push(quizIndex);
     setQuizIndex(Math.floor(Math.random() * subject.questions.length));
     setQuizRevealed(false);
+  };
+
+  const stepQuiz = (dir: 1 | -1) => {
+    if (dir === 1) { nextQuiz(); return; }
+    const prev = quizHistory.current.pop();
+    if (prev !== undefined) { setQuizIndex(prev); setQuizRevealed(false); }
+    else nextQuiz();
   };
 
   const markQuiz = (right: boolean) => {
@@ -187,7 +252,7 @@ export default function KnowledgeHub() {
   };
 
   return (
-    <div className={`knowledge ${slideDir ? `slide-${slideDir}` : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <div className={`knowledge ${slideDir ? `slide-${slideDir}` : ''}`} onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd}>
       <div className="anatomy-intro">
         <div>
           <h2>Knowledge</h2>
@@ -209,7 +274,7 @@ export default function KnowledgeHub() {
       </div>
         <button type="button" className="knowledge-arrow" aria-label="Next subject" onClick={() => stepSubject(1)}>&#8250;</button>
       </div>
-      <p className="knowledge-swipe-hint">Swipe left or right anywhere to change subject</p>
+      <p className="knowledge-swipe-hint">Swipe a question left for the next one, right for the previous. Swipe the subject card to change subject.</p>
 
       <section className="knowledge-details knowledge-swap" key={`details-${subjectId}`}>
         <h3>{subject.name}</h3>
@@ -227,9 +292,10 @@ export default function KnowledgeHub() {
         {quizIndex === null ? (
           <button className="knowledge-btn" onClick={nextQuiz}>Give me a question</button>
         ) : (
-          <div>
+          <div className="knowledge-quiz-body"
+            style={drag?.zone === 'quiz' ? { transform: `translateX(${drag.dx * 0.55}px)`, transition: 'none' } : undefined}>
             <button type="button" className="knowledge-quiz-tap" aria-expanded={quizRevealed}
-              onClick={() => setQuizRevealed((v) => !v)}>
+              onClick={() => { if (Date.now() < suppressClickUntil.current) return; setQuizRevealed((v) => !v); }}>
               <span className="knowledge-quiz-q">{subject.questions[quizIndex][0]}</span>
               <span className={`knowledge-chevron ${quizRevealed ? 'open' : ''}`} aria-hidden="true" />
             </button>
@@ -241,6 +307,10 @@ export default function KnowledgeHub() {
                 </div>
               </>
             )}
+            <div className="knowledge-quiz-nav">
+              <button type="button" className="knowledge-arrow" aria-label="Previous question" onClick={() => stepQuiz(-1)}>&#8249;</button>
+              <button type="button" className="knowledge-arrow" aria-label="Next question" onClick={() => stepQuiz(1)}>&#8250;</button>
+            </div>
           </div>
         )}
       </section>
@@ -248,10 +318,10 @@ export default function KnowledgeHub() {
       <div className="knowledge-toolbar">
         <input
           type="search" value={query} placeholder={`Search ${subject.name} questions`}
-          onChange={(e) => { setQuery(e.target.value); setShown(PAGE); }}
+          onChange={(e) => { setQuery(e.target.value); setShown(PAGE); setFocusPos(null); }}
           aria-label="Search questions"
         />
-        <button className="knowledge-btn secondary" onClick={() => { setShuffleSeed(Math.random()); setShown(PAGE); setRevealed(new Set()); }}>
+        <button className="knowledge-btn secondary" onClick={() => { setShuffleSeed(Math.random()); setShown(PAGE); setRevealed(new Set()); setFocusPos(null); }}>
           Shuffle questions
         </button>
         <button className="knowledge-btn secondary" onClick={() => setShowAll((v) => !v)}>
@@ -263,7 +333,15 @@ export default function KnowledgeHub() {
         {filtered.slice(0, shown).map(({ qa, i }, pos) => {
           const open = showAll || revealed.has(i);
           return (
-            <li key={i} className={`knowledge-item ${open ? 'open' : ''}`} style={{ animationDelay: `${Math.min(pos, 11) * 45}ms` }}>
+            <li key={pos === focusPos ? `${i}-f${focusKey}` : i} data-pos={pos}
+              ref={(el) => { if (el) cardRefs.current.set(pos, el); else cardRefs.current.delete(pos); }}
+              className={`knowledge-item ${open ? 'open' : ''} ${pos === focusPos ? `focused qslide-${qDir}` : ''}`}
+              style={{
+                animationDelay: pos === focusPos ? '0ms' : `${Math.min(pos, 11) * 45}ms`,
+                ...(drag?.zone === 'question' && drag.pos === pos
+                  ? { transform: `translateX(${drag.dx * 0.55}px)`, transition: 'none', animation: 'none' }
+                  : {}),
+              }}>
               <button className="knowledge-q" onClick={() => toggleReveal(i)} aria-expanded={open}>
                 <span>{qa[0]}</span>
                 <span className={`knowledge-chevron ${open ? 'open' : ''}`} aria-hidden="true" />
@@ -279,6 +357,12 @@ export default function KnowledgeHub() {
           Show more
         </button>
       )}
+
+      <div className="knowledge-qnav" aria-label="Question navigation">
+        <button type="button" aria-label="Previous question" onClick={() => stepQuestion(-1)}>&#8249;</button>
+        <span>Question</span>
+        <button type="button" aria-label="Next question" onClick={() => stepQuestion(1)}>&#8250;</button>
+      </div>
     </div>
   );
 }

@@ -253,3 +253,39 @@
   .knowledge.slide-right .knowledge-details, .knowledge.slide-right .knowledge-quiz, .knowledge.slide-right .knowledge-list { animation: none; }
   .knowledge-arrow { transition: none; }
 }
+
+/* ---- 2026-12-16 question swipe reading ---- */
+.knowledge-item { touch-action: pan-y; scroll-margin-block: 22vh; }
+.knowledge-quiz-body { touch-action: pan-y; transition: transform .25s ease; }
+.knowledge-item.focused {
+  border-color: var(--study-cyan, #7c83ff);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--study-cyan, #7c83ff) 45%, transparent),
+    0 14px 34px color-mix(in srgb, var(--study-cyan, #7c83ff) 22%, transparent);
+}
+@keyframes knowledge-q-in-left { from { opacity: .2; transform: translateX(56px) scale(.985); } to { opacity: 1; transform: translateX(0) scale(1); } }
+@keyframes knowledge-q-in-right { from { opacity: .2; transform: translateX(-56px) scale(.985); } to { opacity: 1; transform: translateX(0) scale(1); } }
+.knowledge-item.focused.qslide-left { animation: knowledge-q-in-left .38s cubic-bezier(.22,.9,.3,1) both; }
+.knowledge-item.focused.qslide-right { animation: knowledge-q-in-right .38s cubic-bezier(.22,.9,.3,1) both; }
+.knowledge-quiz-nav { display: flex; justify-content: space-between; margin-top: 1rem; }
+.knowledge-qnav {
+  position: fixed; left: 50%; transform: translateX(-50%);
+  bottom: calc(5.6rem + env(safe-area-inset-bottom, 0px)); z-index: 45;
+  display: flex; align-items: center; gap: .9rem;
+  padding: .4rem .9rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--study-surface, #1b2130) 88%, transparent);
+  border: 1px solid color-mix(in srgb, var(--study-cyan, #7c83ff) 45%, transparent);
+  box-shadow: 0 12px 30px rgba(0,0,0,.35); backdrop-filter: blur(10px);
+  font-size: .92rem; font-weight: 650;
+}
+.knowledge-qnav button {
+  width: 2.7rem; height: 2.7rem; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--accent-grad, linear-gradient(135deg,#635bff,#8b5cf6)); color: #fff;
+  font-size: 1.6rem; line-height: 1; display: grid; place-items: center;
+  transition: transform .15s ease; -webkit-tap-highlight-color: transparent;
+}
+.knowledge-qnav button:active { transform: scale(.9); }
+.knowledge { padding-bottom: 8.5rem; }
+@media (prefers-reduced-motion: reduce) {
+  .knowledge-item.focused.qslide-left, .knowledge-item.focused.qslide-right { animation: none; }
+  .knowledge-quiz-body, .knowledge-qnav button { transition: none; }
+}
