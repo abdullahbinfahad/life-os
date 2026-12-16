@@ -1,25 +1,35 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import './KnowledgeHub.css';
 import { QUESTIONS as generalKnowledge } from '../../data/knowledge/general-knowledge';
 import { QUESTIONS as generalKnowledgeMore } from '../../data/knowledge/general-knowledge-more';
+import { QUESTIONS as generalKnowledgeHard } from '../../data/knowledge/general-knowledge-hard';
 import { QUESTIONS as science } from '../../data/knowledge/science';
 import { QUESTIONS as scienceMore } from '../../data/knowledge/science-more';
+import { QUESTIONS as scienceHard } from '../../data/knowledge/science-hard';
 import { QUESTIONS as history } from '../../data/knowledge/history';
 import { QUESTIONS as historyMore } from '../../data/knowledge/history-more';
+import { QUESTIONS as historyHard } from '../../data/knowledge/history-hard';
 import { QUESTIONS as geography } from '../../data/knowledge/geography';
 import { QUESTIONS as geographyMore } from '../../data/knowledge/geography-more';
+import { QUESTIONS as geographyHard } from '../../data/knowledge/geography-hard';
 import { QUESTIONS as mathematics } from '../../data/knowledge/mathematics';
 import { QUESTIONS as mathematicsMore } from '../../data/knowledge/mathematics-more';
+import { QUESTIONS as mathematicsHard } from '../../data/knowledge/mathematics-hard';
 import { QUESTIONS as english } from '../../data/knowledge/english';
 import { QUESTIONS as englishMore } from '../../data/knowledge/english-more';
+import { QUESTIONS as englishHard } from '../../data/knowledge/english-hard';
 import { QUESTIONS as computerScience } from '../../data/knowledge/computer-science';
 import { QUESTIONS as computerScienceMore } from '../../data/knowledge/computer-science-more';
+import { QUESTIONS as computerScienceHard } from '../../data/knowledge/computer-science-hard';
 import { QUESTIONS as biology } from '../../data/knowledge/biology';
 import { QUESTIONS as biologyMore } from '../../data/knowledge/biology-more';
+import { QUESTIONS as biologyHard } from '../../data/knowledge/biology-hard';
 import { QUESTIONS as physics } from '../../data/knowledge/physics';
 import { QUESTIONS as physicsMore } from '../../data/knowledge/physics-more';
+import { QUESTIONS as physicsHard } from '../../data/knowledge/physics-hard';
 import { QUESTIONS as chemistry } from '../../data/knowledge/chemistry';
 import { QUESTIONS as chemistryMore } from '../../data/knowledge/chemistry-more';
+import { QUESTIONS as chemistryHard } from '../../data/knowledge/chemistry-hard';
 
 interface Subject {
   id: string;
@@ -35,61 +45,61 @@ const SUBJECTS: Subject[] = [
     id: 'general-knowledge', name: 'General Knowledge', icon: 'GK',
     details: 'The facts every educated person is expected to know: world organisations, inventions, famous books and people, awards, sports and everyday science. Best used daily, 20 questions at a time, until recall is instant.',
     topics: ['World organisations', 'Inventions', 'Books and authors', 'Awards', 'Sports', 'Famous people'],
-    questions: [...generalKnowledge, ...generalKnowledgeMore],
+    questions: [...generalKnowledge, ...generalKnowledgeMore, ...generalKnowledgeHard],
   },
   {
     id: 'science', name: 'Science', icon: 'Sc',
     details: 'General science across physics, chemistry, biology, earth and space. The foundation under every engineering subject: units, energy, matter, life and the universe, explained through questions.',
     topics: ['Energy and matter', 'Earth and space', 'Life science', 'Everyday science'],
-    questions: [...science, ...scienceMore],
+    questions: [...science, ...scienceMore, ...scienceHard],
   },
   {
     id: 'history', name: 'History', icon: 'Hi',
     details: 'World history with Bangladesh and China included: ancient civilisations, empires, wars, independence movements and the events that shaped the modern world. Dates matter here, learn them in chains, not alone.',
     topics: ['Ancient world', 'Empires', 'World wars', 'Bangladesh', 'China', 'Modern era'],
-    questions: [...history, ...historyMore],
+    questions: [...history, ...historyMore, ...historyHard],
   },
   {
     id: 'geography', name: 'Geography', icon: 'Ge',
     details: 'Capitals, rivers, mountains, oceans, deserts and countries. Geography is memory plus map sense: always picture where the place is while you answer.',
     topics: ['Capitals', 'Rivers and mountains', 'Oceans', 'Countries', 'Physical geography'],
-    questions: [...geography, ...geographyMore],
+    questions: [...geography, ...geographyMore, ...geographyHard],
   },
   {
     id: 'mathematics', name: 'Mathematics', icon: 'Ma',
     details: 'Concepts, formulas and worked problems from school level to early undergraduate: arithmetic, algebra, geometry, trigonometry, calculus and linear algebra basics. Solve before you reveal the answer.',
     topics: ['Arithmetic', 'Algebra', 'Geometry', 'Trigonometry', 'Calculus', 'Linear algebra'],
-    questions: [...mathematics, ...mathematicsMore],
+    questions: [...mathematics, ...mathematicsMore, ...mathematicsHard],
   },
   {
     id: 'english', name: 'English', icon: 'En',
     details: 'Grammar, vocabulary, synonyms and antonyms, idioms and sentence correction. The English that exams, interviews and professional writing actually test.',
     topics: ['Grammar', 'Vocabulary', 'Synonyms and antonyms', 'Idioms', 'Sentence correction'],
-    questions: [...english, ...englishMore],
+    questions: [...english, ...englishMore, ...englishHard],
   },
   {
     id: 'computer-science', name: 'Computer Science', icon: 'CS',
     details: 'Programming, data structures, operating systems, networks, databases and AI basics. Core concepts every software and automation engineer must be able to explain without notes.',
     topics: ['Programming', 'Data structures', 'Operating systems', 'Networks', 'Databases', 'AI basics'],
-    questions: [...computerScience, ...computerScienceMore],
+    questions: [...computerScience, ...computerScienceMore, ...computerScienceHard],
   },
   {
     id: 'biology', name: 'Biology', icon: 'Bi',
     details: 'Cells, genetics, the human body, plants, animals, ecology and evolution. Pairs naturally with the Anatomy section: structure there, living processes here.',
     topics: ['Cells', 'Genetics', 'Human body', 'Plants and animals', 'Ecology', 'Evolution'],
-    questions: [...biology, ...biologyMore],
+    questions: [...biology, ...biologyMore, ...biologyHard],
   },
   {
     id: 'physics', name: 'Physics', icon: 'Ph',
     details: 'Mechanics, electricity, optics, waves, thermodynamics and modern physics, with units, formulas and numeric problems. Direct support for Circuit Analysis, Analog Circuits and College Physics.',
     topics: ['Mechanics', 'Electricity', 'Optics', 'Waves', 'Thermodynamics', 'Modern physics'],
-    questions: [...physics, ...physicsMore],
+    questions: [...physics, ...physicsMore, ...physicsHard],
   },
   {
     id: 'chemistry', name: 'Chemistry', icon: 'Ch',
     details: 'Elements and the periodic table, bonding, acids and bases, reactions and organic basics. Learn element symbols and common compounds until they are automatic.',
     topics: ['Periodic table', 'Bonding', 'Acids and bases', 'Reactions', 'Organic basics'],
-    questions: [...chemistry, ...chemistryMore],
+    questions: [...chemistry, ...chemistryMore, ...chemistryHard],
   },
 ];
 
@@ -105,6 +115,8 @@ export default function KnowledgeHub() {
   const [quizIndex, setQuizIndex] = useState<number | null>(() => Math.floor(Math.random() * 200));
   const [quizRevealed, setQuizRevealed] = useState(false);
   const [quizScore, setQuizScore] = useState({ right: 0, total: 0 });
+  const [slideDir, setSlideDir] = useState<'left' | 'right' | ''>('');
+  const touchStart = useRef<{ x: number; y: number; t: number } | null>(null);
 
   const subject = SUBJECTS.find((s) => s.id === subjectId) ?? SUBJECTS[0];
 
@@ -130,6 +142,32 @@ export default function KnowledgeHub() {
     setQuizIndex(null);
   };
 
+  const stepSubject = (dir: 1 | -1) => {
+    const idx = SUBJECTS.findIndex((s) => s.id === subjectId);
+    const next = SUBJECTS[(idx + dir + SUBJECTS.length) % SUBJECTS.length];
+    setSlideDir(dir === 1 ? 'left' : 'right');
+    pickSubject(next.id);
+  };
+
+  const onTouchStart = (e: React.TouchEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('.knowledge-subjects, input, textarea, select')) { touchStart.current = null; return; }
+    const t = e.touches[0];
+    touchStart.current = { x: t.clientX, y: t.clientY, t: Date.now() };
+  };
+
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    if (!start) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Date.now() - start.t < 700 && Math.abs(dx) > 70 && Math.abs(dy) < Math.abs(dx) * 0.6) {
+      stepSubject(dx < 0 ? 1 : -1);
+    }
+  };
+
   const toggleReveal = (i: number) => {
     setRevealed((prev) => {
       const next = new Set(prev);
@@ -149,7 +187,7 @@ export default function KnowledgeHub() {
   };
 
   return (
-    <div className="knowledge">
+    <div className={`knowledge ${slideDir ? `slide-${slideDir}` : ''}`} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
       <div className="anatomy-intro">
         <div>
           <h2>Knowledge</h2>
@@ -157,6 +195,8 @@ export default function KnowledgeHub() {
         </div>
       </div>
 
+      <div className="knowledge-subject-bar">
+        <button type="button" className="knowledge-arrow" aria-label="Previous subject" onClick={() => stepSubject(-1)}>&#8249;</button>
       <div className="knowledge-subjects" role="tablist" aria-label="Subjects">
         {SUBJECTS.map((s) => (
           <button key={s.id} role="tab" aria-selected={s.id === subjectId}
@@ -167,6 +207,9 @@ export default function KnowledgeHub() {
           </button>
         ))}
       </div>
+        <button type="button" className="knowledge-arrow" aria-label="Next subject" onClick={() => stepSubject(1)}>&#8250;</button>
+      </div>
+      <p className="knowledge-swipe-hint">Swipe left or right anywhere to change subject</p>
 
       <section className="knowledge-details knowledge-swap" key={`details-${subjectId}`}>
         <h3>{subject.name}</h3>
