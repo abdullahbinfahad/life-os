@@ -1,6 +1,5 @@
 import { lazy, Suspense, useMemo, useRef, useState } from 'react';
 import './AnatomyExplorer.css';
-import SexEducation from './SexEducation';
 import Tilt from './Tilt3D';
 import './Anatomy3D.css';
 
@@ -1026,7 +1025,6 @@ export default function AnatomyExplorer() {
         This section does not diagnose or treat anything; for symptoms, see a clinician.
       </p>
 
-      <SexEducation />
     </div>
   );
 }
