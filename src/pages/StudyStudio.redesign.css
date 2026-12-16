@@ -225,3 +225,26 @@ html:not(.theme-paper) .study-studio .study-welcome .study-metrics span { opacit
 .study-dash-kpis b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .study-dash-kpis small { font-size: .7rem; font-weight: 500; opacity: .6; }
 html.theme-monochrome .study-studio .study-empty-symbol { color: #111; }
+
+/* ---- 2026-12-16 clarity fix: opaque sticky rail, no text bleed-through ---- */
+.study-studio .study-top-rail,
+.study-studio .study-mobile-rail {
+  background: #121722 !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  z-index: 40;
+  box-shadow: 0 10px 28px rgba(2, 6, 23, .35);
+}
+html:not(.dark) .study-studio .study-top-rail,
+html:not(.dark) .study-studio .study-mobile-rail {
+  background: #ffffff !important;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, .12);
+}
+@media (max-width: 1023px) {
+  .study-studio:not(.study-studio--focus) .study-top-rail,
+  .study-studio .study-mobile-rail {
+    top: calc(4.35rem + env(safe-area-inset-top));
+    margin-top: .6rem;
+  }
+  /* last content clears floating sparkle button and bottom nav */
+  .study-studio { padding-bottom: 6rem; }
+}
